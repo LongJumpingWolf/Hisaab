@@ -396,7 +396,7 @@
       title: 'New group',
       body: '<div id="ng-err" class="errors" hidden></div>' +
         '<div class="field"><label for="ng-name">Group name</label><input class="input" id="ng-name" maxlength="60" placeholder="Flat 402, Goa trip, Friday dinners" autocomplete="off"></div>' +
-        '<div class="field"><div class="label">Icon</div><div class="chips" id="ng-emoji" role="group" aria-label="Group icon">' + EMOJIS.map(function (e, i) { return '<button type="button" class="chip" data-emoji="' + e + '" aria-pressed="' + (i === 0) + '" aria-label="Icon ' + e + '">' + e + '</button>'; }).join('') + '</div></div>' +
+
         '<div class="field"><label for="ng-cur">Currency</label><select class="select" id="ng-cur">' + Object.keys(C.CURRENCIES).map(function (k) { return '<option value="' + k + '"' + (k === st().settings.currency ? ' selected' : '') + '>' + k + ' · ' + esc(C.CURRENCIES[k].name) + '</option>'; }).join('') + '</select></div>' +
         '<div class="field"><div class="label">People (the first one is you)</div><div id="ng-rows" class="stack-sm"></div><button type="button" class="btn btn-sm" id="ng-add">' + U.ICON.plus + ' Add person</button><div class="hint">UPI IDs are optional. You can add them later, they power the pay-by-UPI button.</div></div>',
       foot: '<button type="button" class="btn" data-close>Cancel</button><button type="button" class="btn btn-primary" id="ng-save">Create group</button>',
@@ -731,7 +731,7 @@
       title: g.name,
       body: '<div class="field"><label for="gs-name">Group name</label><input class="input" id="gs-name" maxlength="60" value="' + esc(g.name) + '"></div>' +
         '<div class="field"><label for="gs-cur">Currency</label><select class="select" id="gs-cur"' + (hasData ? ' disabled' : '') + '>' + Object.keys(C.CURRENCIES).map(function (k) { return '<option value="' + k + '"' + (k === g.currency ? ' selected' : '') + '>' + k + '</option>'; }).join('') + '</select>' + (hasData ? '<div class="hint">Currency is locked once expenses exist. Wipe the month to change it.</div>' : '') + '</div>' +
-        '<div class="field"><div class="label">Icon</div><div class="chips" id="gs-emoji">' + EMOJIS.map(function (e) { return '<button type="button" class="chip" data-emoji="' + e + '" aria-pressed="' + (e === g.emoji) + '">' + e + '</button>'; }).join('') + '</div></div>' +
+
         '<label class="check"><input type="checkbox" id="gs-simplify"' + (g.simplify !== false ? ' checked' : '') + '><span class="grow"><span>Simplify debts<div class="muted small">Fewest possible payments instead of pair-by-pair.</div></span></span></label>' +
         '<div class="stack-sm"><div class="label">Share and export</div><div class="row wrap">' +
         '<button class="btn btn-sm" data-g="share">' + U.ICON.share + ' Share with friends</button><button class="btn btn-sm" data-g="csv">' + U.ICON.download + ' Expenses CSV</button><button class="btn btn-sm" data-g="json">' + U.ICON.download + ' Backup file</button><button class="btn btn-sm" data-g="print">' + U.ICON.print + ' Print report</button></div></div>' +
