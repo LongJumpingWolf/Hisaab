@@ -27,3 +27,5 @@ jobs:
             git commit -m "Import project files from uploaded ZIP"
             git push
           fi
+
+# Trigger extraction from the repository's uploaded archive.
