@@ -401,3 +401,6 @@ button, .btn, .icon-btn, .tab, .chip, .check { touch-action: manipulation; }
 /* Quick entry: make the amount the obvious starting point. */
 .amount-primary .input-money { border-width: 2px; border-color: var(--accent); }
 .amount-primary .input-money input { min-height: 58px; font-size: 1.65rem; font-weight: 700; letter-spacing: -.03em; }
+
+/* Keep the product UI typographic and icon-led rather than emoji-led. */
+.emoji, .cat, .empty .big { display: none !important; }
