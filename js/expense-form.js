@@ -151,7 +151,7 @@
       }).join('');
     }
     function catOptions() {
-      return C.CATEGORIES.map(function (c) { return '<option value="' + c.id + '"' + (c.id === d.category ? ' selected' : '') + '>' + c.icon + ' ' + esc(c.label) + '</option>'; }).join('');
+      return C.CATEGORIES.map(function (c) { return '<option value="' + c.id + '"' + (c.id === d.category ? ' selected' : '') + '>' + esc(c.label) + '</option>'; }).join('');
     }
     function memberOptions() {
       return group.members.map(function (m) { return '<option value="' + esc(m.id) + '"' + (m.id === d.payer ? ' selected' : '') + '>' + esc(m.name) + '</option>'; }).join('');
