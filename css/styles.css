@@ -397,3 +397,7 @@ button, .btn, .icon-btn, .tab, .chip, .check { touch-action: manipulation; }
 @media (hover: none) {
   .group-card:hover { transform: none; }
 }
+
+/* Quick entry: make the amount the obvious starting point. */
+.amount-primary .input-money { border-width: 2px; border-color: var(--accent); }
+.amount-primary .input-money input { min-height: 58px; font-size: 1.65rem; font-weight: 700; letter-spacing: -.03em; }
