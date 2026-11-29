@@ -162,21 +162,19 @@
       var itemsMode = d.splitType === 'items';
       return '' +
         '<div id="ef-errors" class="errors" hidden></div>' +
-        '<div class="field"><label for="ef-desc">What was it for?</label><input class="input" id="ef-desc" data-f="desc" maxlength="120" autocomplete="off" placeholder="Dinner at the beach shack" value="' + esc(d.desc) + '"></div>' +
+        '<div class="field amount-primary"><label for="ef-amt">Amount</label><div class="input-money"><span id="ef-sym">' + esc(symbol(d.currency)) + '</span>' +
+          '<input id="ef-amt" data-f="amount" inputmode="decimal" autocomplete="off" placeholder="0.00" value="' + esc(d.amountStr) + '"' + (itemsMode ? ' readonly aria-describedby="ef-amt-note"' : '') + '></div>' +
+          (itemsMode ? '<div class="hint" id="ef-amt-note">Calculated from the items below.</div>' : '') + '</div>' +
+        '<div class="field"><label for="ef-desc">What was it for?</label><input class="input" id="ef-desc" data-f="desc" maxlength="120" autocomplete="off" placeholder="Dinner, groceries, taxi…" value="' + esc(d.desc) + '"></div>' +
         '<div class="grid2">' +
-          '<div class="field"><label for="ef-amt">Amount</label><div class="input-money"><span id="ef-sym">' + esc(symbol(d.currency)) + '</span>' +
-            '<input id="ef-amt" data-f="amount" inputmode="decimal" autocomplete="off" placeholder="0.00" value="' + esc(d.amountStr) + '"' + (itemsMode ? ' readonly aria-describedby="ef-amt-note"' : '') + '></div>' +
-            (itemsMode ? '<div class="hint" id="ef-amt-note">Calculated from the items below.</div>' : '') + '</div>' +
           '<div class="field"><label for="ef-cur">Currency</label><select class="select" id="ef-cur" data-f="currency">' + curOptions() + '</select></div>' +
+          '<div class="field"><label for="ef-date">Date</label><input class="input" type="date" id="ef-date" data-f="date" value="' + esc(d.date) + '"></div>' +
         '</div>' +
         '<div class="field" id="ef-rate-wrap"' + (foreign ? '' : ' hidden') + '><label for="ef-rate">Exchange rate (1 ' + esc(d.currency) + ' = ? ' + esc(group.currency) + ')</label>' +
           '<div class="row"><input class="input grow" id="ef-rate" data-f="rate" inputmode="decimal" autocomplete="off" value="' + esc(d.rateStr) + '">' +
           '<button type="button" class="btn btn-sm" data-act="rate-fetch">Get live rate</button></div>' +
           '<div class="hint" id="ef-rate-note"></div></div>' +
-        '<div class="grid2">' +
-          '<div class="field"><label for="ef-date">Date</label><input class="input" type="date" id="ef-date" data-f="date" value="' + esc(d.date) + '"></div>' +
-          '<div class="field"><label for="ef-cat">Category</label><select class="select" id="ef-cat" data-f="category">' + catOptions() + '</select></div>' +
-        '</div>' +
+        '<div class="field"><label for="ef-cat">Category</label><select class="select" id="ef-cat" data-f="category">' + catOptions() + '</select></div>' +
         '<div class="stack-sm"><div class="label">Paid by</div><div id="ef-paid"></div></div>' +
         '<div class="stack-sm"><div class="label">Split</div>' +
           '<div class="seg" role="group" aria-label="Split method" id="ef-types"></div>' +
@@ -356,7 +354,7 @@
         render();
         showRate();
         if (d.currency !== group.currency && !editing) fetchRate(false);
-        if (!editing) setTimeout(function () { var f = U.$('#ef-desc', el); if (f) f.focus(); }, 60);
+        if (!editing) setTimeout(function () { var f = U.$('#ef-amt', el); if (f) f.focus(); }, 60);
 
         el.addEventListener('input', function (e) {
           var t = e.target, v = t.value;

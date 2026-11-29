@@ -1,5 +1,5 @@
 /* Hisaab service worker: caches the app shell so it works offline. Bump VERSION on every release. */
-const VERSION = 'hisaab-v1.0.0';
+const VERSION = 'hisaab-v1.0.2';
 const SHELL = ['./', 'index.html', 'css/styles.css', 'js/core.js', 'js/store.js', 'js/ui-helpers.js', 'js/expense-form.js', 'js/app.js', 'vendor/qrcode.js', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {
