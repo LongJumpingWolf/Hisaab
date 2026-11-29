@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://api.frankfurter.dev https://open.er-api.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6f3ee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14150f" media="(prefers-color-scheme: dark)">
+<title>Hisaab: split, settle, start fresh</title>
+<meta name="description" content="Split expenses with friends, settle up over UPI, and wipe the slate clean every month. Free, private, no sign-up.">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<a class="skip" href="#app">Skip to content</a>
+
+<header class="topbar" id="topbar">
+  <button class="brand" data-action="home" aria-label="Hisaab home">
+    <svg class="brand-mark" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">
+      <rect width="32" height="32" rx="9" class="bm-bg"/>
+      <path d="M9 11h14M9 16h14M9 21h8" class="bm-lines"/>
+      <circle cx="23" cy="21" r="3.2" class="bm-dot"/>
+    </svg>
+    <span class="brand-name">Hisaab</span>
+  </button>
+  <div class="top-actions">
+    <button class="icon-btn" data-action="open-import" title="Import a group or backup" aria-label="Import">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+    </button>
+    <button class="icon-btn" data-action="toggle-theme" title="Switch theme" aria-label="Switch theme">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 019.5 4a8.5 8.5 0 1010.5 10.5z"/></svg>
+    </button>
+    <button class="icon-btn" data-action="open-settings" title="Settings" aria-label="Settings">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="app" tabindex="-1" aria-live="polite">
+  <noscript><div class="card pad"><h2>JavaScript is needed</h2><p>Hisaab runs entirely in your browser, so it needs JavaScript switched on.</p></div></noscript>
+  <div class="boot" id="boot">Loading your ledger…</div>
+</main>
+
+<div id="print-root" class="print-only" aria-hidden="true"></div>
+<div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+<dialog id="modal" class="modal"></dialog>
+
+<script src="vendor/qrcode.js"></script>
+<script src="js/core.js"></script>
+<script src="js/store.js"></script>
+<script src="js/ui-helpers.js"></script>
+<script src="js/expense-form.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
