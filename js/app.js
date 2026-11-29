@@ -46,6 +46,26 @@
     var t = st().settings.theme;
     document.documentElement.setAttribute('data-theme', t === 'light' || t === 'dark' ? t : 'system');
   }
+  function getA11yPrefs() {
+    try { return JSON.parse(localStorage.getItem('hisaab.a11y.v1') || '{}') || {}; }
+    catch (e) { return {}; }
+  }
+  function saveA11yPref(key, value) {
+    var prefs = getA11yPrefs();
+    prefs[key] = value;
+    try { localStorage.setItem('hisaab.a11y.v1', JSON.stringify(prefs)); } catch (e) { /* private browsing */ }
+    applyA11y();
+  }
+  function applyA11y() {
+    var prefs = getA11yPrefs();
+    var el = document.documentElement;
+    el.setAttribute('data-large-text', String(!!prefs.largeText));
+    el.setAttribute('data-high-contrast', String(!!prefs.highContrast));
+    var systemReduce = !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    var reduce = typeof prefs.reduceMotion === 'boolean' ? prefs.reduceMotion : systemReduce;
+    el.setAttribute('data-reduce-motion', String(reduce));
+  }
+
   function effectiveDark() {
     var t = st().settings.theme;
     if (t === 'dark') return true;
@@ -852,6 +872,10 @@
       body: '<div class="field"><label for="se-theme">Theme</label><select class="select" id="se-theme"><option value="system">Match my device</option><option value="light">Light</option><option value="dark">Dark</option></select></div>' +
         '<div class="field"><label for="se-cur">Default currency for new groups</label><select class="select" id="se-cur">' + Object.keys(C.CURRENCIES).map(function (k) { return '<option value="' + k + '"' + (k === s.currency ? ' selected' : '') + '>' + k + ' · ' + esc(C.CURRENCIES[k].name) + '</option>'; }).join('') + '</select></div>' +
         '<label class="check"><input type="checkbox" id="se-rates"' + (s.liveRates ? ' checked' : '') + '><span class="grow"><span>Look up live exchange rates<div class="muted small">Only when you pick a foreign currency. Asks a free public rates service for one currency pair. Turn off for fully offline use.</div></span></span></label>' +
+        '<div class="stack-sm"><div class="label">Accessibility</div>' +
+        '<label class="check"><input type="checkbox" id="se-large-text"><span class="grow"><span>Larger text<div class="muted small">Make labels and content easier to read.</div></span></span></label>' +
+        '<label class="check"><input type="checkbox" id="se-high-contrast"><span class="grow"><span>Higher contrast<div class="muted small">Strengthen text and control boundaries.</div></span></span></label>' +
+        '<label class="check"><input type="checkbox" id="se-reduce-motion"><span class="grow"><span>Reduce motion<div class="muted small">Use calmer transitions. Follows your device setting by default.</div></span></span></label></div>' +
         '<div class="stack-sm"><div class="label">Your data</div><div class="muted small">Stored only in this browser (' + Math.max(1, Math.round(size / 1024)) + ' KB used). Clearing browser data erases it, so keep a backup.</div><div class="row wrap">' +
         '<button class="btn btn-sm" data-s="backup">' + U.ICON.download + ' Download full backup</button><button class="btn btn-sm" data-s="import">Import…</button></div></div>' +
         '<div class="stack-sm"><div class="label">Privacy</div><div class="muted small">No accounts, no analytics, no ads, no API keys. The only network call is the optional exchange-rate lookup.</div></div>' +
@@ -862,6 +886,14 @@
         $('#se-theme', el).addEventListener('change', function (e) { s.theme = e.target.value; S.commit(); applyTheme(); });
         $('#se-cur', el).addEventListener('change', function (e) { s.currency = e.target.value; S.commit(); });
         $('#se-rates', el).addEventListener('change', function (e) { s.liveRates = e.target.checked; S.commit(); });
+        var prefs = getA11yPrefs();
+        var systemReduce = !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        $('#se-large-text', el).checked = !!prefs.largeText;
+        $('#se-high-contrast', el).checked = !!prefs.highContrast;
+        $('#se-reduce-motion', el).checked = typeof prefs.reduceMotion === 'boolean' ? prefs.reduceMotion : systemReduce;
+        $('#se-large-text', el).addEventListener('change', function (e) { saveA11yPref('largeText', e.target.checked); });
+        $('#se-high-contrast', el).addEventListener('change', function (e) { saveA11yPref('highContrast', e.target.checked); });
+        $('#se-reduce-motion', el).addEventListener('change', function (e) { saveA11yPref('reduceMotion', e.target.checked); });
         el.addEventListener('click', function (ev) {
           var b = ev.target.closest('[data-s]');
           if (!b) return;
@@ -941,6 +973,7 @@
     S.load();
     S.purgeExpiredUndo();
     applyTheme();
+    applyA11y();
     var err = S.lastError();
     app().addEventListener('click', onClick);
     app().addEventListener('input', onInput);
