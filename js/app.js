@@ -983,6 +983,9 @@
     root.addEventListener('storage', function (ev) { if (ev.key === 'hisaab.v1') { S.load(); render(); } });
     S.onChange(function (kind, msg) { if (kind === 'error') U.toast(msg, { ms: 6000 }); });
     if (root.matchMedia) root.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
+    if (root.matchMedia) root.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', function () {
+      if (typeof getA11yPrefs().reduceMotion !== 'boolean') applyA11y();
+    });
     root.addEventListener('beforeunload', function () { S.flush(); });
     root.addEventListener('pagehide', function () { S.flush(); });
     document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') S.flush(); });
