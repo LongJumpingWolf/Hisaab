@@ -139,7 +139,7 @@
     h += '<div id="cycle">' + cycleHtml(g) + '</div>';
     h += '<div class="tabs" role="tablist" aria-label="Group sections">' + TABS.map(function (t) {
       var count = t[0] === 'expenses' ? '<span class="count">' + liveExp(g).length + '</span>' : (t[0] === 'settle' && C.liveSettlements(g, 'pending').length ? '<span class="count">' + C.liveSettlements(g, 'pending').length + '</span>' : '');
-      return '<button class="tab" role="tab" id="tab-' + t[0] + '" aria-selected="' + (ui.tab === t[0]) + '" data-action="tab" data-tab="' + t[0] + '">' + t[1] + count + '</button>';
+      return '<button class="tab" role="tab" id="tab-' + t[0] + '" aria-selected="' + (ui.tab === t[0]) + '" tabindex="' + (ui.tab === t[0] ? '0' : '-1') + '" data-action="tab" data-tab="' + t[0] + '">' + t[1] + count + '</button>';
     }).join('') + '</div>';
     h += '<div id="tab-body" role="tabpanel" aria-labelledby="tab-' + ui.tab + '">' + tabHtml(g) + '</div>';
     h += '<button class="fab" data-action="add-expense" aria-label="Add expense">' + U.ICON.plus + '<span>Add expense</span></button>';
@@ -333,6 +333,11 @@
 
   /* ---------- render ---------- */
   function render() {
+    var status = $('#route-status');
+    if (status) {
+      var current = route();
+      status.textContent = current.name === 'group' ? current.g.name + ', ' + (TABS.filter(function (t) { return t[0] === ui.tab; })[0] || TABS[0])[1] : 'Your groups';
+    }
     applyTheme();
     var r = route();
     var el = app();
@@ -356,7 +361,11 @@
     var scroll = root.scrollY;
     $('#cycle').innerHTML = cycleHtml(r.g);
     $('#tab-body').innerHTML = tabHtml(r.g);
-    $$('.tab').forEach(function (t) { t.setAttribute('aria-selected', String(t.id === 'tab-' + ui.tab)); });
+    $('.tab').forEach(function (t) {
+      var active = t.id === 'tab-' + ui.tab;
+      t.setAttribute('aria-selected', String(active));
+      t.setAttribute('tabindex', active ? '0' : '-1');
+    });
     // refresh counts in tab labels
     var tabs = $('.tabs');
     if (tabs) {
@@ -919,6 +928,22 @@
   }
 
   /* ---------- events ---------- */
+  function onKeydown(e) {
+    var tab = e.target.closest && e.target.closest('[role="tab"]');
+    if (!tab) return;
+    var tabs = $('.tabs [role="tab"]');
+    var index = tabs.indexOf(tab);
+    var next = index;
+    if (e.key === 'ArrowRight') next = (index + 1) % tabs.length;
+    else if (e.key === 'ArrowLeft') next = (index - 1 + tabs.length) % tabs.length;
+    else if (e.key === 'Home') next = 0;
+    else if (e.key === 'End') next = tabs.length - 1;
+    else return;
+    e.preventDefault();
+    tabs[next].focus();
+    tabs[next].click();
+  }
+
   function onClick(e) {
     var b = e.target.closest('[data-action]');
     if (!b) return;
@@ -976,6 +1001,7 @@
     applyA11y();
     var err = S.lastError();
     app().addEventListener('click', onClick);
+    app().addEventListener('keydown', onKeydown);
     app().addEventListener('input', onInput);
     app().addEventListener('change', onChange);
     $('#topbar').addEventListener('click', onClick);
