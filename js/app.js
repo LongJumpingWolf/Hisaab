@@ -36,7 +36,11 @@
   function setTab(tab) {
     ui.tab = tab;
     var r = route();
-    if (r.g) history.replaceState(null, '', '#/g/' + encodeURIComponent(r.g.id) + '/' + tab);
+    if (r.g) {
+      history.replaceState(null, '', '#/g/' + encodeURIComponent(r.g.id) + '/' + tab);
+      var status = $('#route-status');
+      if (status) status.textContent = r.g.name + ', ' + (TABS.filter(function (t) { return t[0] === tab; })[0] || TABS[0])[1];
+    }
   }
   function go(hash) {
     if (location.hash === hash) render(); else location.hash = hash;
