@@ -348,6 +348,9 @@
 
     api = U.sheet({
       title: editing ? 'Edit expense' : 'Add expense', body: body, foot: foot,
+      onClose: function (result) {
+        if (typeof o.onClose === 'function') o.onClose(result);
+      },
       onOpen: function (el, apiArg) {
         api = apiArg;
         var form = U.$('#ef-form', el);
