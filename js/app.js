@@ -5,6 +5,8 @@
   var $ = U.$, $$ = U.$$;
 
   var ui = { tab: 'expenses', search: '', cat: '', member: '' };
+  // Prevent rapid taps on Add/Edit from stacking multiple independent expense forms.
+  var activeExpenseForms = Object.create(null);
   var TABS = [['expenses', 'Expenses'], ['balances', 'Balances'], ['settle', 'Settle up'], ['insights', 'Insights'], ['members', 'People']];
   var EMOJIS = ['👥', '🏠', '✈️', '🏖️', '🍻', '🏕️', '🚗', '🎓', '💼', '❤️', '🎉', '🛒'];
 
@@ -543,19 +545,33 @@
 
   function openExpenseForm(gid, expense) {
     var g = S.group(gid);
-    if (!g) return;
-    EF.open(g, {
-      expense: expense,
-      onSave: function (ex, receipt) {
-        var i = g.expenses.findIndex(function (x) { return x.id === ex.id; });
-        if (i >= 0) g.expenses[i] = ex; else g.expenses.push(ex);
-        if (receipt && receipt.blob) S.putReceipt(g.id, ex.id, receipt.blob).catch(function () { U.toast('Saved, but the receipt photo could not be stored.'); });
-        else if (receipt && receipt.remove) S.deleteReceipt(g.id, ex.id).catch(function () { /* ignore */ });
-        touchSave(g);
-        refreshGroup(true);
-        U.toast(i >= 0 ? 'Expense updated' : 'Expense added');
-      }
-    });
+    if (!g || activeExpenseForms[gid]) return;
+    activeExpenseForms[gid] = true;
+
+    var saved = false;
+    try {
+      EF.open(g, {
+        expense: expense,
+        onSave: function (ex, receipt) {
+          // A form can only commit once, even if an event is dispatched more than once.
+          if (saved) return;
+          saved = true;
+          var i = g.expenses.findIndex(function (x) { return x.id === ex.id; });
+          if (i >= 0) g.expenses[i] = ex; else g.expenses.push(ex);
+          if (receipt && receipt.blob) S.putReceipt(g.id, ex.id, receipt.blob).catch(function () { U.toast('Saved, but the receipt photo could not be stored.'); });
+          else if (receipt && receipt.remove) S.deleteReceipt(g.id, ex.id).catch(function () { /* ignore */ });
+          touchSave(g);
+          refreshGroup(true);
+          U.toast(i >= 0 ? 'Expense updated' : 'Expense added');
+        },
+        onClose: function () {
+          delete activeExpenseForms[gid];
+        }
+      });
+    } catch (err) {
+      delete activeExpenseForms[gid];
+      throw err;
+    }
   }
 
   /* ---------- settling ---------- */
