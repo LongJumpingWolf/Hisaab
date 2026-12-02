@@ -141,7 +141,6 @@
     var d = editing ? fromExpense(group, editing) : fresh(group);
     var pendingCanvas = null;
     var rateReq = 0;
-    var saving = false;
     var api;
 
     function symbol(cur) { return (C.CURRENCIES[cur] || { symbol: cur + ' ' }).symbol.trim(); }
@@ -348,9 +347,6 @@
 
     api = U.sheet({
       title: editing ? 'Edit expense' : 'Add expense', body: body, foot: foot,
-      onClose: function (result) {
-        if (typeof o.onClose === 'function') o.onClose(result);
-      },
       onOpen: function (el, apiArg) {
         api = apiArg;
         var form = U.$('#ef-form', el);
@@ -457,25 +453,10 @@
         });
 
         U.$('#ef-save', el).addEventListener('click', function () {
-          // A rapid second tap must not build a second expense with a fresh ID.
-          if (saving) return;
-          saving = true;
-
           var ex = build(group, d, editing);
           var errs = C.validateExpense(ex, group.members.map(function (m) { return m.id; }), group.currency);
-          if (errs.length) {
-            saving = false;
-            showErrors(errs);
-            return;
-          }
-
+          if (errs.length) { showErrors(errs); return; }
           showErrors([]);
-          var saveButton = U.$('#ef-save', el);
-          if (saveButton) {
-            saveButton.disabled = true;
-            saveButton.textContent = 'Saving…';
-            saveButton.setAttribute('aria-busy', 'true');
-          }
           var receipt = d.receiptBlob ? { blob: d.receiptBlob } : (d.removeReceipt ? { remove: true } : null);
           api.close();
           if (o.onSave) o.onSave(ex, receipt);
