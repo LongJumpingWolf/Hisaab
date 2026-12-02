@@ -40,12 +40,11 @@
   </div>
 </header>
 
-<main id="app" tabindex="-1">
+<main id="app" tabindex="-1" aria-live="polite">
   <noscript><div class="card pad"><h2>JavaScript is needed</h2><p>Hisaab runs entirely in your browser, so it needs JavaScript switched on.</p></div></noscript>
   <div class="boot" id="boot">Loading your ledger…</div>
 </main>
 
-<div id="route-status" class="sr" role="status" aria-live="polite" aria-atomic="true"></div>
 <div id="print-root" class="print-only" aria-hidden="true"></div>
 <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
 <dialog id="modal" class="modal"></dialog>
