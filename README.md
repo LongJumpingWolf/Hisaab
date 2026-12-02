@@ -1,5 +1,8 @@
 # Hisaab: split, settle, start fresh
 
+**Live app:** https://hisaab-barabar-one.vercel.app/
+
+
 A free, private expense-splitting web app. No accounts, no server, no API keys.
 Everything lives in your browser. Each month ends with a settle-up and a clean wipe.
 
