@@ -68,3 +68,11 @@ test('underStreak does not reward days before anything was logged', () => {
   assert.equal(C.underStreak([], 310000, now), 0);                              // empty account: no streak
   assert.equal(C.underStreak([mk(2026, 11, 20, 5000)], 310000, now), 2);       // first logged 2 days ago: at most 2 days count
 });
+
+test('personalWipe deletes the whole personal wallet, only with confirmation', () => {
+  const t0 = setup(), op = (o, p) => C.applyOp(t0.s, t0.u, o, p, { now: t0.now });
+  op('personalAdd', { title: 'Chai', amt: 2000 }); op('recurringAdd', { title: 'Rent', amt: 800000, freq: 'monthly', day: 28 }); op('goalAdd', { name: 'Laptop', target: 100000 }); op('personalBudget', { budget: 300000 });
+  assert.equal(op('personalWipe', {}).ok, false); assert.equal(C.wallet(t0.s, t0.u).expenses.length, 1);
+  assert.ok(op('personalWipe', { confirm: true }).ok); const w = C.wallet(t0.s, t0.u);
+  assert.deepEqual([w.expenses.length, w.recurring.length, w.goals.length, w.budget], [0, 0, 0, 2000000]);
+});

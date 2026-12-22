@@ -425,6 +425,10 @@
       return ok({ achieved: achieved, saved: g.saved, target: g.target });
     },
     goalDelete: function (s, u, p) { var w = wallet(s, u), n = w.goals.length; w.goals = w.goals.filter(function (x) { return x.id !== p.id; }); return w.goals.length === n ? fail(404, 'Not found.') : ok(); },
+    personalWipe: function (s, u, p) {                        // delete everything in the personal wallet (group data belongs to the group and is untouched)
+      if (p.confirm !== true) return fail(400, 'Confirm to delete your personal data.');
+      delete s.personalBy[u]; wallet(s, u); return ok();
+    },
     personalBudget: function (s, u, p) { if (!isInt(p.budget, 100, MAX_AMT)) return fail(400, 'Enter a budget between ₹1 and ₹10,00,00,000.'); wallet(s, u).budget = p.budget; return ok(); },
     setName: function (s, u, p) {
       var n = clean(p.name, 40); if (!n) return fail(400, 'Enter your name.');

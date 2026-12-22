@@ -604,7 +604,7 @@ input,select{caret-color:var(--blue)}
 .sign-points li{border-radius:var(--r-lg)}
 
 /* ---- settings ---- */
-.setrow{padding:14px 6px;margin:0 -6px;width:calc(100% + 12px);border-radius:var(--r-md);border-bottom-color:transparent;position:relative}
+.setrow{padding:14px 6px;margin:0;width:100%;border-radius:var(--r-md);border-bottom-color:transparent;position:relative}
 .setrow::after{content:"";position:absolute;left:60px;right:6px;bottom:0;height:1px;background:var(--line)}
 .setrow .si{border-radius:14px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--blue) 12%,transparent)}
 .setrow:focus-within{background:transparent}
@@ -924,6 +924,7 @@ button.tile:active{transform:scale(.97)}
 .b-sand,.b-sky,.b-lilac,.b-lime{color:var(--ink)}
 .bbar{height:7px;border-radius:7px;background:rgba(0,0,0,.12);overflow:hidden;margin-top:8px}.bbar i{display:block;height:100%;border-radius:7px;background:var(--ink);opacity:.85}
 .b-paper{background:#fffdfa;color:#17140f;box-shadow:0 0 0 1px rgba(23,20,15,.06),0 14px 28px -20px rgba(0,0,0,.35)}
+.b-paper.chart{overflow:hidden}.b-paper.chart svg{max-width:100%;height:auto;display:block}
 .b-paper.chart{padding:14px 12px 10px}
 .b-paper h4{margin:0;font-family:var(--display);font-size:calc(15px*var(--fs));font-weight:800;letter-spacing:-.02em}
 .b-paper p{margin:2px 0 4px;font-size:calc(11.5px*var(--fs));color:#7a7266}
@@ -1421,6 +1422,10 @@ button.tile:active{transform:scale(.97)}
       return ok({ achieved: achieved, saved: g.saved, target: g.target });
     },
     goalDelete: function (s, u, p) { var w = wallet(s, u), n = w.goals.length; w.goals = w.goals.filter(function (x) { return x.id !== p.id; }); return w.goals.length === n ? fail(404, 'Not found.') : ok(); },
+    personalWipe: function (s, u, p) {                        // delete everything in the personal wallet (group data belongs to the group and is untouched)
+      if (p.confirm !== true) return fail(400, 'Confirm to delete your personal data.');
+      delete s.personalBy[u]; wallet(s, u); return ok();
+    },
     personalBudget: function (s, u, p) { if (!isInt(p.budget, 100, MAX_AMT)) return fail(400, 'Enter a budget between ₹1 and ₹10,00,00,000.'); wallet(s, u).budget = p.budget; return ok(); },
     setName: function (s, u, p) {
       var n = clean(p.name, 40); if (!n) return fail(400, 'Enter your name.');
@@ -1724,6 +1729,7 @@ V.groups=function(){
   (MG().length?'<div class="sect">Your groups<button data-go="newgroup">+ New</button></div>'+groupRows():'<div class="empty" style="padding-top:48px">No groups yet.<br>Start one to split a trip, flat or dinner with friends.<br>Your own spending stays private either way.</div><button class="btn" data-go="newgroup" style="margin-top:6px">'+ico('plus')+'New group</button>')+'</div>'+navbar('groups');
 };
 var openP=null,wipeMode='carry';
+var wipeArm=false,wipeTimer=null;
 function budForm(bud){return '<div class="budform"><label for="bud-in" class="lab" style="margin:14px 0 8px">Monthly budget in rupees</label><div class="field" style="margin-top:0"><span class="mut" style="font-weight:600">₹</span><input id="bud-in" inputmode="decimal" autocomplete="off" maxlength="12" value="'+(bud%100?(bud/100).toFixed(2):bud/100)+'" aria-label="Monthly budget in rupees"><button class="btn sec sm" data-act="bud-save">Save</button></div><div class="row wrap" style="margin-top:10px">'+[5000,10000,20000,30000,50000].map(function(v){return '<button class="chip" data-bud-set="'+v+'">'+inr(v*100)+'</button>'}).join('')+'</div><p id="bud-err" class="neg" role="alert" style="font-size:calc(12px*var(--fs));margin:8px 2px 0;min-height:16px"></p></div>'}
 function budCol(t,b){return t>b?'var(--red)':t>b*.8?'var(--amber)':'var(--green)'}
 V.wallet=function(){
@@ -2096,7 +2102,8 @@ V.settings=function(){
   return '<div class="bar"><h3 style="font-size:calc(22px*var(--fs));padding-left:12px">Settings</h3></div><div class="scroll"><div class="card"><div style="display:flex;gap:14px;align-items:center"><span class="av lg '+PEOPLE[ME].c+'">'+initials()+'</span><div class="t"><b style="font-size:calc(18px*var(--fs))">'+esc(PEOPLE[ME].n)+'</b><span class="mono" style="font-size:calc(12px*var(--fs))">'+esc(PEOPLE[ME].email)+'</span></div></div><div class="tag g" style="margin-top:12px">'+ico("shield","")+' '+(MODE==='server'?({google:'Signed in with Google',email:'Signed in with email',dev:'Developer sign-in'}[S.via]||'Signed in'):'Demo account')+'</div><div class="btns" style="margin-top:12px">'+(MODE==='local'?'<button class="btn sec sm" style="flex:1" data-act="switch">Switch account</button>':'')+'<button class="btn ghost sm" style="flex:1" data-act="signout">Sign out</button></div></div>'+
   '<div class="sect">Appearance</div>'+tg('t-dark',dark,'moon','Dark mode','Easier on the eyes at night')+tg('t-large',!!SET.large,'type','Large text','Bigger type across the app')+tg('t-calm',!!SET.calm,'refresh','Reduce motion','Turn off animations')+
   '<div class="sect">Profile</div><div class="card"><label for="name-in" style="font-size:calc(13px*var(--fs));font-weight:600">Your name</label><div class="field" style="margin-top:8px"><input id="name-in" value="'+esc(PEOPLE[ME].n||'')+'" placeholder="How friends see you" autocomplete="name" maxlength="40"><button class="btn sec sm" data-act="save-name">Save</button></div><p class="mut" style="font-size:calc(12px*var(--fs));margin:8px 0 0">Shown on bills and group lists.</p></div>'+'<div class="sect">Default UPI app</div><div class="card">'+appDefaultRow()+'<p class="mut" style="font-size:calc(12px*var(--fs));margin:8px 0 0">The app that is highlighted on the payment screen. Tapping an app there opens it and makes it your default.</p></div><div class="sect">Your data</div>'+lk('export','download','Back up everything','Saves a file to this device')+(MODE==='local'?'<label class="setrow" style="cursor:pointer"><span class="si">'+ico('upload')+'</span><div class="t"><b>Import a backup</b><span>Restore a file you exported earlier</span></div>'+ico('chev','mut')+'<input type="file" id="imp" accept="application/json,.json" hidden></label>'+(isDemo()?lk('reset','refresh','Reset demo data','Restore the sample groups'):lk('reset','refresh','Erase data on this device','Delete all groups and expenses saved here')):'')+
-  '<div class="sect">Privacy</div><div class="card" style="font-size:calc(14px*var(--fs));line-height:1.5;color:var(--ink-2)">'+ico('lock','')+' <b style="color:var(--ink)">'+(MODE==='server'?'Only people in a group can see its expenses.':'Demo data stays in this browser.')+'</b> No ads, no analytics. UPI only opens when you tap Pay.</div></div>'+navbar('settings');
+  '<div class="sect">Privacy</div><div class="card" style="font-size:calc(14px*var(--fs));line-height:1.5;color:var(--ink-2)">'+ico('lock','')+' <b style="color:var(--ink)">'+(MODE==='server'?'Only people in a group can see its expenses.':'Demo data stays in this browser.')+'</b> No ads, no analytics. UPI only opens when you tap Pay.</div></div>'+
+  '<div class="sect">Your data</div>'+lk('data-export','download','Download my data','Your wallet, subscriptions and goals as a JSON file')+lk('data-wipe','trash',wipeArm?'Tap again to delete everything':'Delete my personal data','Removes your expenses, subscriptions and goals. Group data stays with the group.')+'</div>'+navbar('settings');
 };
 /* ---------- receipt scanning: camera or photos, then read it on-device ---------- */
 var OCR_URL='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js',camStream=null,scanTok=0,scanSt={stage:'pick',items:[],extra:'',img:null,thumb:null,sample:false,pct:0,err:'',title:''};
@@ -2353,6 +2360,9 @@ document.getElementById('app').addEventListener('click',function(e){
   var a=d.act;if(!a)return;
   if(a==='menu'){actMenu=!actMenu;render()}
   else if(a==='open-add'){openSheet()}
+  else if(a==='data-export'){var snap={app:'Hisaab',exportedAt:new Date().toISOString(),account:{name:PEOPLE[ME].n,email:PEOPLE[ME].email},personal:PW(),groups:(S.groups||[]).map(function(g){return{name:g.name,members:g.members.map(nm),expenses:g.expenses,payments:g.payments}})};download('hisaab-my-data-'+isoDay(Date.now())+'.json',JSON.stringify(snap,null,2),'application/json');toast('Your data was saved as a file')}
+  else if(a==='data-wipe'){if(!wipeArm){wipeArm=true;render();clearTimeout(wipeTimer);wipeTimer=setTimeout(function(){wipeArm=false;if(stack[stack.length-1].n==='settings')render()},6000);return}
+    clearTimeout(wipeTimer);wipeArm=false;commit('personalWipe',{confirm:true}).then(function(r){if(r.ok){render();toast('Your personal data was deleted')}else render()})}
   else if(a==='calc'){openCalc()}
   else if(a==='calc-assume'){SET.assumeUntracked=SET.assumeUntracked===false;saveSet();openCalc();render()}
   else if(a==='gc-add'){gcSubmit(1)}
