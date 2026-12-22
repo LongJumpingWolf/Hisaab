@@ -526,6 +526,26 @@ input,select{caret-color:var(--blue)}
 .owed .two div{border-radius:18px;padding:12px 14px;background:rgba(255,255,255,.15);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .owed .two b{font-size:calc(22px*var(--fs));letter-spacing:-.03em;margin-top:2px}
 
+
+/* ---- home: you first ---- */
+.hello{display:flex;align-items:center;gap:8px;padding:14px 0 0}
+.hello .hi{flex:1;min-width:0}
+.hello .hi small{display:block;font-size:calc(13px*var(--fs));color:var(--ink-2);font-weight:500}
+.hello .hi b{display:block;font-size:calc(26px*var(--fs));font-weight:700;letter-spacing:-.035em;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hello .ib{width:44px;height:44px;background:var(--surface)}
+.mebtn{width:44px;height:44px;font-size:calc(15px*var(--fs))}
+.mebtn:active{transform:scale(.92)}
+.owed.you .big{margin-bottom:12px}
+.ybar{position:relative;z-index:1;height:8px;border-radius:9px;background:rgba(255,255,255,.22);overflow:hidden}
+.ybar.over i{background:#ffd9a8}
+.ybar i{display:block;height:100%;border-radius:9px;background:#fff;box-shadow:0 0 12px rgba(255,255,255,.5);transition:width .7s var(--ease)}
+.ysub{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;margin:8px 0 16px;padding:2px 0;color:#fff;text-align:left;font-size:calc(13px*var(--fs));opacity:.94}
+.ysub b{font-weight:700}.ysub svg{width:16px;height:16px;opacity:.8;flex:none}
+.pcard{margin-top:14px;padding:14px 16px;border-radius:22px;background:var(--surface);width:100%}
+@media(hover:hover){.pcard:hover{background:var(--surface-2)}}
+.pcard:active{transform:scale(.985)}
+.pcard .t span em{font-style:normal;font-weight:600}
+
 /* ---- group ---- */
 .stack .av{border-width:3px}
 .exp>button{margin:0 -10px;width:calc(100% + 20px);padding:11px 10px;border-radius:var(--r-md)}
@@ -1079,26 +1099,42 @@ function go(n,p){if(n==='scan')scanReset();stack.push({n:n,p:p||{}});actMenu=fal
 function back(){if(stack.length>1)stack.pop();actMenu=false;animateNext=true;render()}
 function reset(n){stack=[{n:n}];actMenu=false;budEdit=false;animateNext=true;render()}
 var tt;function toast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('on')},2200)}
-function navbar(cur){return '<nav class="nav">'+[['home','home','Home'],['wallet','wallet','Wallet'],['activity','activity','Activity'],['settings','sliders','Settings']].map(function(x){return '<button data-reset="'+x[0]+'"'+(cur===x[0]?' aria-current="page"':'')+'><span class="ic">'+ico(x[1])+'</span>'+x[2]+'</button>'}).join('')+'</nav>'}
+function navbar(cur){return '<nav class="nav">'+[['home','home','Home'],['wallet','wallet','Spending'],['activity','activity','Insights'],['groups','users','Groups'],['settings','sliders','Settings']].map(function(x){return '<button data-reset="'+x[0]+'"'+(cur===x[0]?' aria-current="page"':'')+'><span class="ic">'+ico(x[1])+'</span>'+x[2]+'</button>'}).join('')+'</nav>'}
 function appbar(title,right){return '<div class="bar"><button class="ib" data-back aria-label="Back">'+ico('back')+'</button><h3>'+(title||'')+'</h3><span style="min-width:42px;display:flex;justify-content:flex-end">'+(right||'')+'</span></div>'}
 
 /* ---------- screens ---------- */
 var V={};
+function todaySpend(){var t=0;PW().expenses.forEach(function(e){if(e.ago===0)t+=e.amt});(S.groups||[]).forEach(function(g){g.expenses.forEach(function(e){if(e.ago===0&&e.sh[ME])t+=e.sh[ME]})});return t}
+function recentRow(i){var c=cat(i.cat||'other'),pay=i.k==='sent'||i.k==='recv',ic=pay?ico(i.k==='sent'?'arrowout':'arrowin'):ico(c.i);
+  return '<div class="rowi"><span class="cat '+(pay?'c0':c.c)+'">'+ic+'</span><div class="t"><b>'+esc(i.title)+'</b><span>'+esc(i.sub)+'</span></div><div class="amt num'+(i.amt>0?' pos':'')+'">'+(i.amt>0?'+':'−')+inr(Math.abs(i.amt))+'</div></div>'}
+function friendsCard(owe,get){
+  if(!MG().length)return '<button class="rowi pcard" data-go="newgroup"><span class="gico c1">'+ico('users')+'</span><div class="t"><b>Split with friends</b><span>Start a group for a trip, flat or dinner</span></div>'+ico('chev','mut')+'</button>';
+  return '<button class="rowi pcard" data-reset="groups"><span class="gico c1">'+ico('users')+'</span><div class="t"><b>With friends</b><span>'+(owe||get?'You owe <em class="neg">'+inr(owe)+'</em> · Owed to you <em class="pos">'+inr(get)+'</em>':'All settled up')+'</span></div>'+ico('chev','mut')+'</button>'}
+function groupRows(){return MG().map(function(g){var v=nets(g)[ME],last=g.expenses.slice().sort(function(a,b){return a.ago-b.ago})[0];
+    return '<button class="rowi" data-open-group="'+g.id+'"><span class="gico '+PEOPLE[g.members[1]||g.members[0]].c+'">'+ico(g.ico)+'</span><div class="t"><b>'+esc(g.name)+'</b><span>'+g.members.length+' people · '+(last?dayLabel(last.ago):'no expenses')+'</span></div><div class="amt num '+(v>0?'pos':v<0?'neg':'mut')+'">'+(v===0?'settled':inr(Math.abs(v)))+'<small>'+(v>0?'you are owed':v<0?'you owe':'')+'</small></div></button>'}).join('')}
 V.home=function(){
-  var tot=0,owe=0,get=0;MG().forEach(function(g){var v=nets(g)[ME];tot+=v;if(v>0)get+=v;else owe-=v});
-  return '<div class="scroll"><button class="search" data-go="search" style="margin-top:12px">'+ico('search')+'<span>Search groups or people</span><span class="av c0" style="width:34px;height:34px;font-size:calc(13px*var(--fs));flex:none">'+initials()+'</span></button>'+
-  '<div class="quick"><button data-go="scan">'+'<span class="circ">'+ico('camera')+'</span>Scan bill</button><button data-go="newgroup"><span class="circ">'+ico('users')+'</span>New group</button><button data-act="open-add"><span class="circ">'+ico('split')+'</span>Add expense</button><button data-go="activity"><span class="circ">'+ico('activity')+'</span>Insights</button></div>'+
-  '<div class="owed"><small>Across all groups, '+(tot>=0?'you are owed':'you owe')+'</small><div class="big num">'+inr(Math.abs(tot))+'</div><div class="two"><div>'+arw('out')+'You owe<b class="num">'+inr(owe)+'</b></div><div>'+arw('in')+'Owed to you<b class="num">'+inr(get)+'</b></div></div></div>'+
-  invitesHTML()+personalCard()+
-  '<div class="sect">Groups<button data-go="newgroup">+ New</button></div>'+
-  MG().map(function(g){var v=nets(g)[ME],last=g.expenses.slice().sort(function(a,b){return a.ago-b.ago})[0];
-    return '<button class="rowi" data-open-group="'+g.id+'"><span class="gico '+PEOPLE[g.members[1]||g.members[0]].c+'">'+ico(g.ico)+'</span><div class="t"><b>'+esc(g.name)+'</b><span>'+g.members.length+' people · '+(last?dayLabel(last.ago):'no expenses')+'</span></div><div class="amt num '+(v>0?'pos':v<0?'neg':'mut')+'">'+(v===0?'settled':inr(Math.abs(v)))+'<small>'+(v>0?'you are owed':v<0?'you owe':'')+'</small></div></button>'}).join('')+'</div>'+navbar('home');
+  var W=PW(),tot=monthSpend(),bud=W.budget||0,left=bud-tot,pct=bud>0?Math.min(tot/bud*100,100):0,owe=0,get=0;
+  MG().forEach(function(g){var v=nets(g)[ME]||0;if(v>0)get+=v;else owe-=v});
+  var hr=new Date().getHours(),greet=hr<12?'Good morning':hr<17?'Good afternoon':'Good evening',first=((PEOPLE[ME]&&PEOPLE[ME].n)||'').split(' ')[0],items=historyItems().slice(0,5);
+  return '<div class="scroll"><div class="hello"><div class="hi"><small>'+greet+'</small><b>'+esc(first||'there')+'</b></div><button class="ib" data-go="search" aria-label="Search">'+ico('search')+'</button><button class="av c0 mebtn" data-reset="settings" aria-label="Your profile and settings">'+initials()+'</button></div>'+
+  '<div class="quick"><button data-act="open-add"><span class="circ">'+ico('plus')+'</span>Add expense</button><button data-go="scan"><span class="circ">'+ico('camera')+'</span>Scan bill</button><button data-go="newgroup"><span class="circ">'+ico('split')+'</span>Split</button><button data-reset="activity"><span class="circ">'+ico('activity')+'</span>Insights</button></div>'+
+  '<div class="owed you"><small>Spent in the last 30 days</small><div class="big num">'+inr(tot)+'</div><div class="ybar'+(left<0?' over':'')+'" role="progressbar" aria-label="Budget used" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(pct)+'"><i style="width:'+pct+'%"></i></div>'+
+  '<button class="ysub" data-reset="wallet">'+(left<0?'<span><b class="num">'+inr(-left)+'</b> over your '+inr(bud)+' budget</span>':'<span><b class="num">'+inr(left)+'</b> left of your '+inr(bud)+' budget</span>')+ico('chev')+'</button>'+
+  '<div class="two"><div>Today<b class="num">'+inr(todaySpend())+'</b></div><div>Daily average<b class="num">'+inr(Math.round(tot/3000)*100)+'</b></div></div></div>'+
+  invitesHTML()+friendsCard(owe,get)+
+  '<div class="sect">Recent<button data-reset="wallet">See all</button></div>'+
+  (items.length?items.map(recentRow).join(''):'<div class="empty">Nothing logged yet.<br>Tap Add expense. It takes five seconds.</div>')+'</div>'+navbar('home');
+};
+V.groups=function(){
+  var tot=0,owe=0,get=0;MG().forEach(function(g){var v=nets(g)[ME]||0;tot+=v;if(v>0)get+=v;else owe-=v});
+  return '<div class="bar"><h3 style="font-size:calc(22px*var(--fs));padding-left:12px">Groups</h3><button class="ib" data-go="newgroup" aria-label="New group">'+ico('plus')+'</button></div><div class="scroll">'+
+  (MG().length?'<div class="owed" style="margin-top:6px"><small>Across all groups, '+(tot>=0?'you are owed':'you owe')+'</small><div class="big num">'+inr(Math.abs(tot))+'</div><div class="two"><div>'+arw('out')+'You owe<b class="num">'+inr(owe)+'</b></div><div>'+arw('in')+'Owed to you<b class="num">'+inr(get)+'</b></div></div></div>':'')+
+  invitesHTML()+
+  (MG().length?'<div class="sect">Your groups<button data-go="newgroup">+ New</button></div>'+groupRows():'<div class="empty" style="padding-top:48px">No groups yet.<br>Start one to split a trip, flat or dinner with friends.<br>Your own spending stays private either way.</div><button class="btn" data-go="newgroup" style="margin-top:6px">'+ico('plus')+'New group</button>')+'</div>'+navbar('groups');
 };
 var openP=null,wipeMode='carry';
 function budForm(bud){return '<div class="budform"><label for="bud-in" class="lab" style="margin:14px 0 8px">Monthly budget in rupees</label><div class="field" style="margin-top:0"><span class="mut" style="font-weight:600">₹</span><input id="bud-in" inputmode="decimal" autocomplete="off" maxlength="12" value="'+(bud%100?(bud/100).toFixed(2):bud/100)+'" aria-label="Monthly budget in rupees"><button class="btn sec sm" data-act="bud-save">Save</button></div><div class="row wrap" style="margin-top:10px">'+[5000,10000,20000,30000,50000].map(function(v){return '<button class="chip" data-bud-set="'+v+'">'+inr(v*100)+'</button>'}).join('')+'</div><p id="bud-err" class="neg" role="alert" style="font-size:calc(12px*var(--fs));margin:8px 2px 0;min-height:16px"></p></div>'}
 function budCol(t,b){return t>b?'var(--red)':t>b*.8?'var(--amber)':'var(--green)'}
-function personalCard(){var W=PW(),t=monthSpend();
-  return '<button class="rowi" data-reset="wallet" style="margin-top:14px;padding:14px 16px;border-radius:22px;background:var(--surface)"><span class="gico c0">'+ico('wallet')+'</span><div class="t"><b>Personal wallet</b><span>Only you · '+inr(t)+' of '+inr(W.budget)+' this month</span><div class="pbar" style="height:6px;margin-top:8px"><i style="width:'+Math.min(t/W.budget*100,100)+'%;background:'+budCol(t,W.budget)+'"></i></div></div>'+ico('chev','mut')+'</button>'}
 V.wallet=function(){
   var W=PW(),tot=monthSpend(),pers=personalSpend30(),shr=groupShare30(),owe=owedToOthers(),bud=W.budget,left=bud-tot,cs={};
   W.expenses.forEach(function(e){if(e.ago<=30)cs[e.cat]=(cs[e.cat]||0)+e.amt});(S.groups||[]).forEach(function(g){g.expenses.forEach(function(e){if(e.ago<=30&&e.sh[ME])cs[e.cat]=(cs[e.cat]||0)+e.sh[ME]})});
@@ -1339,7 +1375,7 @@ V.signin=function(){
     if(!isDemo())btn='<button class="btn gbtn" data-act="google">Get started</button>';
     note=isDemo()?'Demo mode: sample people and groups. The picker is simulated.':'Your data stays on this device. Run the Hisaab server to share groups with friends.';
   }
-  return '<div class="scroll signwrap"><div class="signhero"><div class="logo-big">'+(LOGO.indexOf('data:image')===0?'<img src="'+LOGO+'" alt="Hisaab">':'H')+'</div><h1>Hisaab</h1><p>Split bills with friends, settle over UPI, start every month fresh.</p></div><ul class="sign-points"><li>'+ico('shield')+'<span><b>'+((CFG&&CFG.emailSignIn)?'Google or email, never a password':'Google sign-in, never a password')+'</b>'+((CFG&&CFG.emailSignIn)?'Sign in with Google, or with a one-time code we email you.':'Sign in with your Google account. We never see a password.')+'</span></li><li>'+ico('mail')+'<span><b>Hosts invite by email</b>You join a group only with the exact email the host invited.</span></li><li>'+ico('lock')+'<span><b>Your groups stay private</b>Only members can see a group’s expenses.</span></li></ul></div><div class="foot">'+btn+'<p class="fine">'+note+'</p></div>';
+  return '<div class="scroll signwrap"><div class="signhero"><div class="logo-big">'+(LOGO.indexOf('data:image')===0?'<img src="'+LOGO+'" alt="Hisaab">':'H')+'</div><h1>Hisaab</h1><p>Your money, clearly. Track what you spend, keep to a budget, and split with friends when you need to.</p></div><ul class="sign-points"><li>'+ico('shield')+'<span><b>'+((CFG&&CFG.emailSignIn)?'Google or email, never a password':'Google sign-in, never a password')+'</b>'+((CFG&&CFG.emailSignIn)?'Sign in with Google, or with a one-time code we email you.':'Sign in with your Google account. We never see a password.')+'</span></li><li>'+ico('wallet')+'<span><b>Your wallet is yours alone</b>Only you can see your personal spending and history.</span></li><li>'+ico('users')+'<span><b>Split only when you want to</b>Invite friends by email to share a trip or flat. Hosts control who joins.</span></li></ul></div><div class="foot">'+btn+'<p class="fine">'+note+'</p></div>';
 };
 
 V.members=function(){
@@ -1977,7 +2013,7 @@ var lastTap=0;document.addEventListener('touchend',function(e){var t=Date.now();
 function openSheet(pre){
   closeMenu();
   var top=stack[stack.length-1].n;if(!G(gid)&&MG().length)gid=MG()[0].id;
-  var d0=top==='wallet'?'me':top==='group'?gid:lastDest;if(pre&&pre.items&&d0==='me')d0=(G(gid)?gid:(MG()[0]||{}).id)||'me';if(d0!=='me'&&!G(d0))d0='me';
+  var d0=top==='group'?gid:'me';if(pre&&pre.items&&d0==='me')d0=(G(gid)?gid:(MG()[0]||{}).id)||'me';if(d0!=='me'&&!G(d0))d0='me';
   F={dest:d0,cat:(pre&&pre.cat)||'food',payer:ME,incl:[],mode:'equal',raw:{},items:[],extra:'',receipt:(pre&&pre.receipt)||null};setDest(d0);
   if(pre&&pre.items&&d0!=='me'){F.mode='items';F.extra=pre.extra||'';F.items=pre.items.map(function(x){return{n:x.n,p:String(x.p),who:F.incl.slice()}})}
   drawSheet(pre||{});sheet.classList.add('on');scrim.classList.add('on');setTimeout(function(){var a=document.getElementById('f-amt');if(a)a.focus()},300);
@@ -2072,7 +2108,7 @@ sheet.addEventListener('input',function(e){var t=e.target.dataset;
 sheet.addEventListener('submit',function(e){
   e.preventDefault();var c=compute(),t=document.getElementById('f-title').value.trim();if(c.err||!t)return;
   var recv=safeImg(F.receipt)||'';
-  if(F.dest==='me'){commit('personalAdd',{title:t,cat:F.cat,amt:c.amt,receipt:recv}).then(function(r){if(r.ok){lastDest='me';closeSheet();reset('wallet');toast('Added to your wallet')}});return}
+  if(F.dest==='me'){commit('personalAdd',{title:t,cat:F.cat,amt:c.amt,receipt:recv}).then(function(r){if(r.ok){lastDest='me';closeSheet();reset('home');toast('Added to your wallet')}});return}
   var raw=F.mode==='equal'?null:F.mode==='items'?{items:F.items,extra:F.extra}:F.raw;
   commit('addExpense',{gid:gid,title:t,cat:F.cat,amt:c.amt,payer:F.payer,sh:c.sh,mode:F.mode,raw:raw,receipt:recv}).then(function(r){if(r.ok){lastDest=gid;closeSheet();if(stack[stack.length-1].n!=='group'){go('group')}tab='exp';render();toast('Expense added')}});
 });
