@@ -10,7 +10,7 @@ Legend: `[x]` shipped on this branch, `[ ]` to decide or build.
 
 - [ ] **One-line promise.** Current copy: "Your money, clearly. Track what you spend, keep to a budget, and split with friends when you need to." Keep, or sharper?
 - [ ] **Who is the primary user?** (a) a student or early-career person with a monthly allowance, (b) a salaried person with subscriptions, (c) a freelancer with irregular income. Features below are tagged for each.
-- [ ] **Month model.** Today "Spent" is a rolling 30 days. Most people think in calendar months (salary day to salary day). Pick: rolling 30 / calendar month / custom start day.
+- [x] **Month model (decided for now: calendar month).** Home, Spending and Insights now use the calendar month so "safe per day" and subscriptions line up. Revert is a one-line change in `inMonth()`. Previously "Spent" was a rolling 30 days. Most people think in calendar months (salary day to salary day). Pick: rolling 30 / calendar month / custom start day.
 - [ ] **Income.** Track it (net cash-flow) or stay spend-only? Spend-only is simpler and avoids "bank app" expectations.
 - [ ] **Bank/SMS import.** Out of scope for privacy and trust, or a later opt-in feature? (Recommendation: CSV import first, nothing automatic.)
 - [ ] **Name of the 1:1 feature.** "Friends", "People", "Khata"? Decide the word before building the UI.
@@ -25,6 +25,7 @@ Legend: `[x]` shipped on this branch, `[ ]` to decide or build.
 - [x] After saving a personal expense you land on Home and see it immediately.
 - [x] Sign-in copy and value points rewritten around your wallet and optional splitting.
 - [x] Visual system v2 (tokens, elevation, motion, dark mode) shared across every screen.
+- [x] **Coral direction** (chosen from `design-directions.html`): giant spend number on a coral cap, Today and Safe-per-day tiles, floating pill navigation with Add in the middle, coral amount block with a live "safe per day" effect, Insights as blocks sized by spend.
 
 ## 2. Remove or quietly demote
 
@@ -43,7 +44,7 @@ The core currently supports only `personalAdd`, `personalDelete`, `personalBudge
 - [ ] **Per-category budgets** (e.g. Food ₹6,000) with the same green/amber/red states as the overall budget.
 - [ ] **Calendar-month view** and month picker (see section 0). Includes previous-month comparison ("12% less than last month").
 - [ ] **Safe to spend per day** (budget left ÷ days left). Strong, simple, personal.
-- [ ] **Recurring expenses and subscriptions** (rent, Netflix, SIP) with "due soon" on Home.
+- [x] **Recurring expenses and subscriptions** (rent, Netflix, SIP): monthly, weekly or yearly; due charges are logged automatically on their date; pause, resume, edit, delete; "Coming up" on Home; catch-up if you were away. Engine in `core.js` (`tick`), tests in `tests/recurring.test.js`.
 - [ ] **Income entries** (if decided): salary, pocket money, refunds; savings rate in Insights.
 - [ ] **Savings goals / buckets** (trip fund, laptop) with progress.
 - [ ] **Search and filters** for your own history (category, date range, amount, text).

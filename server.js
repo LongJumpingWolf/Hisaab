@@ -27,6 +27,7 @@ function createApp(opts = {}) {
       const old = fs.readdirSync(dir).filter(n => /^db-\d{4}-\d{2}-\d{2}\.json$/.test(n)).sort(); while (old.length > 30) fs.unlinkSync(path.join(dir, old.shift()));
     } catch (e) { console.error('Daily backup failed:', e.message); }
   }
+  function viewNow(user) { if (Core.tick(db.state, user, Date.now())) save(); return Core.viewFor(db.state, user); }   // settles any recurring payments that fell due, then shows the state
   function flush() { timer = null; if (!dirty || !o.persist) return; dirty = false; fs.mkdirSync(path.dirname(o.dataFile), { recursive: true }); const tmp = o.dataFile + '.tmp'; fs.writeFileSync(tmp, JSON.stringify(db)); fs.renameSync(tmp, o.dataFile); dailyCopy(); }
 
   /* ---------- email sign-in: one-time 6-digit codes ---------- */
@@ -144,7 +145,7 @@ function createApp(opts = {}) {
         if (existing && db.state.people[existing].sub && db.state.people[existing].sub !== prof.sub) return send(res, 401, { error: 'Google sign-in failed.' });
         const id = Core.ensurePerson(db.state, prof); save();
         const cookie = startSession(req, res, id, 'google');
-        return send(res, 200, { ok: true, state: withVia(Core.viewFor(db.state, id), 'google') }, { 'Set-Cookie': cookie });
+        return send(res, 200, { ok: true, state: withVia(viewNow(id), 'google') }, { 'Set-Cookie': cookie });
       }
       if (p === '/api/auth/dev' && req.method === 'POST') {
         if (!o.devAuth) return send(res, 404, { error: 'Not found' });
@@ -152,7 +153,7 @@ function createApp(opts = {}) {
         let b; try { b = await readBody(req); } catch (e) { return send(res, e.code, { error: e.msg }); }
         const email = Core.normEmail(b.email); if (!Core.validEmail(email)) return send(res, 400, { error: 'Enter a valid email.' });
         const id = Core.ensurePerson(db.state, { email, name: b.name }); save();
-        return send(res, 200, { ok: true, state: withVia(Core.viewFor(db.state, id), 'dev') }, { 'Set-Cookie': startSession(req, res, id, 'dev') });
+        return send(res, 200, { ok: true, state: withVia(viewNow(id), 'dev') }, { 'Set-Cookie': startSession(req, res, id, 'dev') });
       }
       if (p === '/api/auth/email/start' && req.method === 'POST') {
         if (!emailSignIn) return send(res, 404, { error: 'Email sign-in is not available.' });
@@ -181,7 +182,7 @@ function createApp(opts = {}) {
         if (!crypto.timingSafeEqual(hashCode(code, rec.salt, email), rec.hash)) return bad();
         otps.delete(email);
         const id = Core.ensurePerson(db.state, { email, name: rec.name || undefined }); save();
-        return send(res, 200, { ok: true, state: withVia(Core.viewFor(db.state, id), 'email') }, { 'Set-Cookie': startSession(req, res, id, 'email') });
+        return send(res, 200, { ok: true, state: withVia(viewNow(id), 'email') }, { 'Set-Cookie': startSession(req, res, id, 'email') });
       }
       if (p === '/api/auth/logout' && req.method === 'POST') { const sid = cookies(req).hisaab_sid; if (sid) { delete db.sessions[sid]; save(); } return send(res, 200, { ok: true }, { 'Set-Cookie': clearCookie }); }
 
@@ -205,7 +206,7 @@ function createApp(opts = {}) {
         if (!ok) return send(res, 404, { error: 'Not found' });
         res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Cache-Control': 'private, max-age=86400', 'X-Content-Type-Options': 'nosniff' }); return res.end(Buffer.from(bl.d, 'base64'));
       }
-      if (p === '/api/state' && req.method === 'GET') return send(res, 200, { ok: true, state: withVia(Core.viewFor(db.state, user), sessionVia(req)) });
+      if (p === '/api/state' && req.method === 'GET') return send(res, 200, { ok: true, state: withVia(viewNow(user), sessionVia(req)) });
       if (p === '/api/op' && req.method === 'POST') {
         let b; try { b = await readBody(req); } catch (e) { return send(res, e.code, { error: e.msg }); }
         const touched = new Set([user]), pl = (b.payload && typeof b.payload === 'object') ? b.payload : {};
@@ -224,7 +225,7 @@ function createApp(opts = {}) {
         if (pl.member && typeof pl.member === 'string') touched.add(pl.member);
         if (b.op === 'setUpi' || b.op === 'setName') Core.coMembers(db.state, user).forEach(x => touched.add(x));       // payees' UPI ids show on other people's pay screens
         notify(touched);
-        return send(res, 200, { ok: true, result: r.result, state: withVia(Core.viewFor(db.state, user), sessionVia(req)) });
+        return send(res, 200, { ok: true, result: r.result, state: withVia(viewNow(user), sessionVia(req)) });
       }
       if (p === '/api/events' && req.method === 'GET') {
         if (o.store) return send(res, 404, { error: 'Live stream is not available here; the app checks for updates instead.' });

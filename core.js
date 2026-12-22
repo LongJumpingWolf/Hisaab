@@ -13,7 +13,8 @@
   var EMAIL_RE = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/;
   var UPI_RE = /^[A-Za-z0-9._\-]{2,64}@[A-Za-z0-9.\-]{2,40}$/;
   var IMG_RE = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/;
-  var LIM = { groupsPerUser: 50, members: 50, pendingInvites: 50, expenses: 5000, personal: 5000, receipt: 300000, items: 40 };
+  var FREQ = ['monthly', 'weekly', 'yearly'];
+  var LIM = { groupsPerUser: 50, members: 50, pendingInvites: 50, expenses: 5000, personal: 5000, receipt: 300000, items: 40, recurring: 60 };
 
   function fail(code, error) { return { ok: false, code: code, error: error }; }
   function ok(result) { return { ok: true, result: result || {} }; }
@@ -46,7 +47,53 @@
   function newState() { return { nextId: 1, people: {}, groups: [], personalBy: {} }; }
   function G(state, id) { for (var i = 0; i < state.groups.length; i++) if (state.groups[i].id === id) return state.groups[i]; return null; }
   function personByEmail(state, email) { email = normEmail(email); for (var k in state.people) if ((state.people[k].email || '').toLowerCase() === email) return k; return null; }
-  function wallet(state, user) { if (!state.personalBy[user]) state.personalBy[user] = { budget: 2000000, expenses: [] }; return state.personalBy[user]; }
+  function wallet(state, user) {
+    if (!state.personalBy[user]) state.personalBy[user] = { budget: 2000000, expenses: [], recurring: [] };
+    var w = state.personalBy[user]; if (!w.recurring) w.recurring = []; return w;
+  }
+
+  /* ---------- recurring payments (subscriptions, rent, SIPs) ----------
+     A schedule keeps `next`, the moment it is due. tick() turns every schedule that is due into a real personal
+     expense stamped with its due date, so history, budget and insights treat it like any other expense.
+     Due moments are 06:00 UTC on the due date (about 11:30 in India), so the date reads the same almost everywhere. */
+  function dim(y, m) { return new Date(Date.UTC(y, m + 1, 0)).getUTCDate(); }
+  function dueAt(y, m, day) { return Date.UTC(y, m, Math.min(day, dim(y, m)), 6); }
+  function dayStart(t) { var d = new Date(t); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()); }
+  function firstDue(it, now) {                                // first due moment on or after today (a due date that is today counts)
+    var d = new Date(now), y = d.getUTCFullYear(), m = d.getUTCMonth(), today = dayStart(now), c;
+    if (it.freq === 'weekly') { c = today + ((it.day - d.getUTCDay() + 7) % 7) * DAY + 6 * 3600000; return c; }
+    if (it.freq === 'yearly') { c = dueAt(y, it.month, it.day); return c < today ? dueAt(y + 1, it.month, it.day) : c; }
+    c = dueAt(y, m, it.day); return c < today ? dueAt(y, m + 1, it.day) : c;
+  }
+  function advance(it, ts) {                                  // the due moment after ts
+    var d = new Date(ts), y = d.getUTCFullYear(), m = d.getUTCMonth();
+    if (it.freq === 'weekly') return ts + 7 * DAY;
+    if (it.freq === 'yearly') return dueAt(y + 1, it.month, it.day);
+    return dueAt(y, m + 1, it.day);
+  }
+  function monthly(it) { return it.freq === 'weekly' ? Math.round(it.amt * 52 / 12) : it.freq === 'yearly' ? Math.round(it.amt / 12) : it.amt; }
+  function tick(state, user, now) {                           // returns true when it created expenses
+    var w = state.personalBy[user]; if (!w || !w.recurring || !w.recurring.length) return false;
+    now = now || Date.now(); var changed = false;
+    w.recurring.forEach(function (it) {
+      if (!it.active) return; var n = 0;
+      while (it.next <= now && n < 24) {
+        if (w.expenses.length >= LIM.personal) return;
+        w.expenses.push({ id: state.nextId++, title: it.title, cat: it.cat, amt: it.amt, ts: it.next, receipt: null, rid: it.id });
+        it.last = it.next; it.next = advance(it, it.next); n++; changed = true;
+      }
+      if (it.next <= now) it.next = firstDue(it, now);          // away for ages: skip the rest instead of flooding the wallet
+    });
+    return changed;
+  }
+  function parseSchedule(p, cur) {                            // validated schedule fields, or a failure
+    var title = clean(p.title, 60); if (!title) return fail(400, 'Give it a name, like Netflix or Rent.');
+    if (!isInt(p.amt, 1, MAX_AMT)) return fail(400, 'Enter a valid amount.');
+    var freq = FREQ.indexOf(p.freq) > -1 ? p.freq : 'monthly', day = p.day, month = 0;
+    if (freq === 'weekly') { if (!isInt(day, 0, 6)) return fail(400, 'Pick a day of the week.'); }
+    else { if (!isInt(day, 1, 31)) return fail(400, 'Pick a day of the month, 1 to 31.'); if (freq === 'yearly') { month = p.month; if (!isInt(month, 0, 11)) return fail(400, 'Pick a month.'); } }
+    return { ok: true, v: { title: title, cat: CATS.indexOf(p.cat) > -1 ? p.cat : 'bills', amt: p.amt, freq: freq, day: day, month: month } };
+  }
   function ensurePerson(state, prof) {                        // prof: {email,name,picture,sub}
     var email = normEmail(prof.email), id = personByEmail(state, email);
     if (id) { var p = state.people[id]; if (prof.name && !p.nameEdited) p.n = clean(prof.name, 40) || p.n; if (prof.picture) p.picture = prof.picture; if (prof.sub && !p.sub) p.sub = prof.sub; return id; }
@@ -211,6 +258,25 @@
       var e = { id: s.nextId++, title: title, cat: CATS.indexOf(p.cat) > -1 ? p.cat : 'other', amt: p.amt, ts: env.now, receipt: receipt || null }; w.expenses.push(e); return ok({ id: e.id });
     },
     personalDelete: function (s, u, p) { var w = wallet(s, u), n = w.expenses.length; w.expenses = w.expenses.filter(function (e) { return e.id !== p.id; }); return w.expenses.length === n ? fail(404, 'Not found.') : ok(); },
+    recurringAdd: function (s, u, p, env) {
+      var w = wallet(s, u); if (w.recurring.length >= LIM.recurring) return fail(400, 'You have too many recurring payments.');
+      var r = parseSchedule(p); if (!r.ok) return r;
+      var it = { id: s.nextId++, title: r.v.title, cat: r.v.cat, amt: r.v.amt, freq: r.v.freq, day: r.v.day, month: r.v.month, active: true, created: env.now, next: 0 };
+      it.next = firstDue(it, env.now); w.recurring.push(it); tick(s, u, env.now); return ok({ id: it.id });
+    },
+    recurringUpdate: function (s, u, p, env) {                // price rises, renamed, moved: changes future charges only
+      var w = wallet(s, u), it = w.recurring.filter(function (x) { return x.id === p.id; })[0]; if (!it) return fail(404, 'Not found.');
+      var r = parseSchedule(p); if (!r.ok) return r; var moved = it.freq !== r.v.freq || it.day !== r.v.day || it.month !== r.v.month;
+      it.title = r.v.title; it.cat = r.v.cat; it.amt = r.v.amt; it.freq = r.v.freq; it.day = r.v.day; it.month = r.v.month;
+      if (moved) it.next = firstDue(it, env.now); tick(s, u, env.now); return ok();
+    },
+    recurringToggle: function (s, u, p, env) {                // pause keeps the schedule; resuming never back-charges the paused months
+      var w = wallet(s, u), it = w.recurring.filter(function (x) { return x.id === p.id; })[0]; if (!it) return fail(404, 'Not found.');
+      it.active = !it.active; if (it.active) { it.next = firstDue(it, env.now); tick(s, u, env.now); } return ok({ active: it.active });
+    },
+    recurringDelete: function (s, u, p) {                     // past charges stay in history
+      var w = wallet(s, u), n = w.recurring.length; w.recurring = w.recurring.filter(function (x) { return x.id !== p.id; }); return w.recurring.length === n ? fail(404, 'Not found.') : ok();
+    },
     personalBudget: function (s, u, p) { if (!isInt(p.budget, 100, MAX_AMT)) return fail(400, 'Enter a budget between ₹1 and ₹10,00,00,000.'); wallet(s, u).budget = p.budget; return ok(); },
     setName: function (s, u, p) {
       var n = clean(p.name, 40); if (!n) return fail(400, 'Enter your name.');
@@ -236,7 +302,7 @@
     if (!state.people[user]) return fail(401, 'Not signed in.');
     if (typeof op !== 'string' || !Object.prototype.hasOwnProperty.call(OPS, op)) return fail(400, 'Unknown action.');
     if (!isObj(payload)) payload = {};
-    try { return OPS[op](state, user, payload, env); } catch (e) { return fail(500, 'Something went wrong.'); }
+    try { tick(state, user, env.now); return OPS[op](state, user, payload, env); } catch (e) { return fail(500, 'Something went wrong.'); }
   }
 
   /* ---------- what a signed-in user is allowed to see ---------- */
@@ -299,7 +365,7 @@
     });
     state.groups.forEach(function (g) { if (isMember(g, user)) return; g.invites.forEach(function (i) { if (i.email === email && i.status === 'pending') { seen[g.host] = 1; stubs.push({ gid: g.id, name: g.name, ico: g.ico, host: g.host, members: g.members.length }); } }); });
     var people = {}; Object.keys(seen).forEach(function (id) { var p = state.people[id]; if (p) people[id] = { n: p.n, email: p.email, c: p.c, upi: p.upi || '', picture: p.picture || '' }; });
-    var w = wallet(state, user), personal = { budget: w.budget, expenses: aged(w.expenses) };
+    var w = wallet(state, user), personal = { budget: w.budget, expenses: aged(w.expenses), recurring: w.recurring.map(function (r) { var c = {}; for (var k in r) c[k] = r[k]; return c; }) };
     return { me: user, people: people, groups: groups, invitesForMe: stubs, personal: personal, serverTime: now };
   }
   function coMembers(state, user) {                  // everyone who shares a group with user (they should hear about profile changes)
@@ -310,5 +376,5 @@
   }
 
   return { DAY: DAY, MAX_AMT: MAX_AMT, CATS: CATS, ICONS: ICONS, MODES: MODES, EMAIL_RE: EMAIL_RE, UPI_RE: UPI_RE, LIM: LIM, eq: eq, nets: nets, plan: plan, newState: newState, G: G,
-    personByEmail: personByEmail, pairNet: pairNet, pairCounts: pairCounts, maskAmt: maskAmt, topDebt: topDebt, EMOJIS: EMOJIS, ensurePerson: ensurePerson, wallet: wallet, applyOp: applyOp, viewFor: viewFor, audience: audience, coMembers: coMembers, normEmail: normEmail, validEmail: validEmail, clean: clean };
+    personByEmail: personByEmail, pairNet: pairNet, pairCounts: pairCounts, maskAmt: maskAmt, topDebt: topDebt, EMOJIS: EMOJIS, ensurePerson: ensurePerson, wallet: wallet, applyOp: applyOp, tick: tick, firstDue: firstDue, monthlyEquivalent: monthly, FREQ: FREQ, viewFor: viewFor, audience: audience, coMembers: coMembers, normEmail: normEmail, validEmail: validEmail, clean: clean };
 });
