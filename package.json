@@ -1,0 +1,20 @@
+{
+  "name": "hisaab",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Split expenses with friends. Google sign-in, host-managed groups, live updates.",
+  "main": "server.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "DEV_AUTH=1 node server.js",
+    "build": "node build.js",
+    "standalone": "node build.js hisaab-standalone.html",
+    "test:unit": "node --test tests/core.test.js tests/api.test.js tests/email.test.js tests/smtp.test.js tests/sim.test.js",
+    "test": "node build.js && node --test --test-concurrency=1 tests/core.test.js tests/api.test.js tests/email.test.js tests/smtp.test.js tests/sim.test.js tests/e2e-server.test.js tests/e2e-local.test.js tests/e2e-csp.test.js tests/responsive.test.js tests/sim-ui.test.js",
+    "bench": "node tests/bench.js"
+  },
+  "license": "UNLICENSED"
+}
