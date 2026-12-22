@@ -1,0 +1,1256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hisaab: artwork, chart and pictorial gallery</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap">
+<style>
+:root{--bg:#141517;--panel:#1c1e21;--panel2:#23262a;--line:#2b2e33;--tx:#eef0f3;--tx2:#9aa1ab;--acc:#8ab4ff;--coral:#f65c4b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:'DM Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:inherit}
+/* ---------- page chrome (mirrors design-directions.html) ---------- */
+.top{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:12px 28px;display:flex;gap:14px 18px;align-items:center;flex-wrap:wrap}
+.top h1{margin:0;font-size:16px;font-weight:700;letter-spacing:-.01em;margin-right:6px;white-space:nowrap}
+.top nav{display:flex;gap:6px;flex-wrap:wrap;flex:1}
+.top nav a{color:var(--tx2);text-decoration:none;font-size:13px;font-weight:600;padding:7px 13px;border-radius:99px;border:1px solid var(--line);white-space:nowrap}
+.top nav a:hover{color:var(--tx);border-color:#4a4f57}
+.picks{font-size:13px;color:var(--tx2)}.picks b{color:var(--tx)}
+.shuf{border:0;background:var(--coral);color:#fff;font-weight:700;font-size:13px;padding:9px 16px;border-radius:99px;white-space:nowrap}
+.shuf:hover{filter:brightness(1.08)}
+.hero{padding:48px 28px 0;max-width:1320px;margin:0 auto}
+.hero h2{font-family:'Bricolage Grotesque',sans-serif;font-size:clamp(30px,4.4vw,54px);letter-spacing:-.035em;line-height:1.05;margin:0 0 14px;font-weight:800;max-width:20ch}
+.hero p{color:var(--tx2);font-size:16.5px;line-height:1.55;max-width:70ch;margin:0 0 8px}
+.sec{max-width:1320px;margin:0 auto;padding:56px 28px 8px;border-top:1px solid var(--line);margin-top:48px;scroll-margin-top:64px}
+.sec:first-of-type{border-top:0}
+.shead{display:flex;flex-direction:column;gap:6px;margin-bottom:26px}
+.shead .no{font-family:ui-monospace,Consolas,monospace;font-size:12px;color:var(--tx2);letter-spacing:.14em}
+.shead h3{font-family:'Bricolage Grotesque',sans-serif;font-size:clamp(26px,3.4vw,40px);letter-spacing:-.03em;margin:0;line-height:1.05;font-weight:800}
+.shead p{color:var(--tx2);font-size:15.5px;line-height:1.5;margin:0;max-width:72ch}
+/* ---------- tiles ---------- */
+.grid{display:grid;gap:22px;grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--tw)),1fr))}
+.grid.g-art{--tw:470px}.grid.g-chart{--tw:370px}.grid.g-pic{--tw:370px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:26px;padding:12px 12px 16px;display:flex;flex-direction:column;gap:12px;transition:transform .25s cubic-bezier(.22,1,.36,1),border-color .2s,box-shadow .2s;min-width:0}
+.tile:hover{transform:translateY(-3px);border-color:#3a3f47}
+.tile.sel{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc),0 18px 40px -22px rgba(138,180,255,.5)}
+.art{position:relative;border-radius:20px;overflow:hidden;line-height:0;background:#222}
+.art .stage{display:block}
+.art svg{display:block;width:100%;height:auto}
+.badge{position:absolute;right:10px;top:10px;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:12.5px;line-height:1;letter-spacing:.02em;color:#fff;background:rgba(23,20,15,.82);padding:6px 9px;border-radius:99px;backdrop-filter:blur(6px);z-index:2}
+.tmeta{padding:0 6px;display:flex;flex-direction:column;gap:3px}
+.tmeta h4{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:18px;letter-spacing:-.02em;margin:0}
+.tmeta p{margin:0;font-size:13.5px;line-height:1.45;color:var(--tx2)}
+.trow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:0 6px}
+.seed{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;color:var(--tx2);margin-right:auto;white-space:nowrap}
+.sw{display:flex;gap:6px}
+.sw button{width:22px;height:22px;border-radius:50%;border:2px solid transparent;padding:0;background:var(--c);box-shadow:0 0 0 1px #3a3f47}
+.sw button[aria-pressed="true"]{border-color:var(--panel);box-shadow:0 0 0 2px var(--acc)}
+.sw button.dk{box-shadow:0 0 0 1px #5a5f67}
+.pick,.mini{padding:9px 15px;border-radius:99px;border:1px solid #3a3f47;background:transparent;font-weight:700;font-size:13px;text-decoration:none;white-space:nowrap;line-height:1.2;display:inline-block}
+.pick:hover,.mini:hover{background:var(--panel2)}
+.pick[aria-pressed="true"]{background:var(--acc);color:#0b1426;border-color:var(--acc)}
+.mini{font-weight:600;color:var(--tx2)}
+.mini:hover{color:var(--tx)}
+.foot{max-width:1320px;margin:60px auto 140px;padding:0 28px;color:var(--tx2);font-size:14px;line-height:1.6}
+.bar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%) translateY(160%);transition:transform .35s cubic-bezier(.22,1,.36,1);background:#eef0f3;color:#0b0d10;border-radius:20px;padding:12px 14px 12px 20px;display:flex;gap:12px;align-items:center;z-index:60;box-shadow:0 20px 50px -10px rgba(0,0,0,.7);max-width:calc(100% - 24px)}
+.bar.on{transform:translateX(-50%)}.bar span{font-size:14px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar button{border:0;background:#0b0d10;color:#fff;border-radius:99px;padding:10px 16px;font-weight:700;font-size:13px;white-space:nowrap}
+.bar button.ghost{background:transparent;color:#0b0d10;border:1px solid #b9bec6}
+@media(max-width:620px){.top{padding:10px 14px;gap:8px}.top h1{flex:1}.top nav{order:3;flex:1 1 100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.picks{display:none}.hero,.sec,.foot{padding-left:16px;padding-right:16px}.top h1{font-size:15px}.grid{gap:16px}.tile{border-radius:22px}.bar{bottom:10px;padding:10px 10px 10px 14px}.bar span{font-size:13px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Hisaab gallery</h1>
+  <nav><a href="#artworks">Artworks</a><a href="#charts">Charts</a><a href="#pictorials">Pictorials</a></nav>
+  <span class="picks" id="picks">No pick yet</span>
+  <button class="shuf" id="shufAll" type="button">Shuffle all</button>
+</header>
+
+<div class="hero">
+  <h2>Cover art, charts and pictorials for the monthly statement</h2>
+  <p>Every tile is pure vector SVG made by a seeded generator, so a favourite can be reproduced from its seed and later redrawn as PDF paths, circles, rects and text. Pick as many as you like across the three sections, then copy the list into chat.</p>
+  <p>Artworks take a palette. Charts and pictorials all read one shared sample month and jitter it when you shuffle.</p>
+</div>
+
+<section class="sec" id="artworks"></section>
+<section class="sec" id="charts"></section>
+<section class="sec" id="pictorials"></section>
+
+<div class="foot"><b style="color:var(--tx)">How to use.</b> Press Pick this on anything you like. IDs, seeds and palettes appear in the bar at the bottom. Shuffle re-rolls one tile; Shuffle all re-rolls everything. Download SVG saves the exact artwork on screen.</div>
+
+<div class="bar" id="bar"><span id="barTxt"></span><button class="ghost" id="clear" type="button">Clear</button><button id="copy" type="button">Copy for chat</button></div>
+
+<script>
+'use strict';
+/* =====================================================================
+   HISAAB GALLERY
+   Every generator is a pure function (seed, palette, w, h) -> SVG string.
+   They only use paths, circles, ellipses, rects, lines, polygons and text
+   (plus a few clipPath / gradient defs), so they port to PDF primitives.
+   Registries ARTWORKS, CHARTS, PICTORIALS are at the bottom of this script.
+   ===================================================================== */
+
+/* ---------- seeded random ---------- */
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function RNG(seed){
+  var r=mulberry32((seed>>>0)^0x9e3779b9);r();r();
+  var o=function(){return r()};
+  o.range=function(a,b){return a+(b-a)*r()};
+  o.int=function(a,b){return Math.floor(a+(b-a+1)*r())};
+  o.pick=function(arr){return arr[Math.floor(r()*arr.length)]};
+  o.chance=function(p){return r()<p};
+  o.shuffle=function(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(r()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a};
+  return o;
+}
+/* smooth value noise on a wrapped lattice + fractal sum */
+function mkNoise(R){
+  var N=64,g=[],i;for(i=0;i<N*N;i++)g.push(R());
+  var s=function(t){return t*t*(3-2*t)};
+  var v=function(a,b){return g[(((b%N)+N)%N)*N+(((a%N)+N)%N)]};
+  return function(x,y){var xi=Math.floor(x),yi=Math.floor(y),xf=s(x-xi),yf=s(y-yi);
+    var a=v(xi,yi),b=v(xi+1,yi),c=v(xi,yi+1),d=v(xi+1,yi+1);
+    return a+(b-a)*xf+(c-a)*yf+(a-b-c+d)*xf*yf};
+}
+function fbm(n,x,y){return n(x,y)*.6+n(x*2.03+7.1,y*2.03+3.3)*.28+n(x*4.1+1.7,y*4.1+9.2)*.12}
+
+/* ---------- number / string helpers ---------- */
+function f(v){return Math.round(v*10)/10}
+function f2(v){return Math.round(v*100)/100}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function num(v){v=Math.round(v);var s=String(Math.abs(v));var r=s.length>3?s.slice(0,-3).replace(/\B(?=(\d{2})+(?!\d))/g,',')+','+s.slice(-3):s;return (v<0?'-':'')+r}
+function inr(v){return '₹'+num(v)}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+function lerp(a,b,t){return a+(b-a)*t}
+function gcd(a,b){return b?gcd(b,a%b):a}
+
+/* ---------- colour helpers ---------- */
+function hex2rgb(h){h=h.replace('#','');if(h.length===3)h=h.split('').map(function(c){return c+c}).join('');var n=parseInt(h,16);return[n>>16&255,n>>8&255,n&255]}
+function rgb2hex(a){return '#'+a.map(function(v){return Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')}).join('')}
+function mix(a,b,t){var x=hex2rgb(a),y=hex2rgb(b);return rgb2hex(x.map(function(v,i){return v+(y[i]-v)*t}))}
+function lighten(c,t){return mix(c,'#ffffff',t)}
+function darken(c,t){return mix(c,'#000000',t)}
+function lum(c){var r=hex2rgb(c).map(function(v){v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*r[0]+.7152*r[1]+.0722*r[2]}
+function onCol(c){return lum(c)>.42?'#17140f':'#ffffff'}
+/* piecewise colour ramp: cols = array of hex, t in 0..1 */
+function ramp(cols,t){t=clamp(t,0,1)*(cols.length-1);var i=Math.min(cols.length-2,Math.floor(t));return mix(cols[i],cols[i+1],t-i)}
+
+/* ---------- palettes for the artworks ----------
+   bg = canvas, c = five accents (c[3] is usually the darkest),
+   ink = line / text colour that contrasts with bg */
+var PALS={
+  Coral :{name:'Coral', bg:'#fff1e6',c:['#f65c4b','#d93626','#ffd9a3','#17140f','#d6f26a'],ink:'#17140f',dark:false,sw:'#f65c4b'},
+  Ocean :{name:'Ocean', bg:'#eaf4ff',c:['#2f5be0','#2a9fd6','#b7e0ff','#0b2a5b','#7fe0d0'],ink:'#0b2a5b',dark:false,sw:'#2f5be0'},
+  Forest:{name:'Forest',bg:'#eef3e2',c:['#0d8a74','#2f6b3a','#d6f26a','#17301f','#ffd9a3'],ink:'#17301f',dark:false,sw:'#0d8a74'},
+  Dusk  :{name:'Dusk',  bg:'#1d1533',c:['#7c3aed','#c9246f','#c9b8ff','#ffb199','#f65c4b'],ink:'#f4efe6',dark:true,sw:'#7c3aed'},
+  Mono  :{name:'Mono',  bg:'#f4f1ea',c:['#17140f','#4a463e','#8c867a','#c9c3b6','#f65c4b'],ink:'#17140f',dark:false,sw:'#17140f'}
+};
+/* fill colours without the near-black accent (keeps blobs and hills clean) */
+function brights(pal){var b=pal.c.filter(function(c){return pal.dark||lum(c)>.06});return b.length>=3?b:pal.c}
+var PAL_KEYS=['Coral','Ocean','Forest','Dusk','Mono'];
+
+/* ---------- svg helpers ---------- */
+var FONT_BODY="'DM Sans',system-ui,sans-serif",FONT_DISP="'Bricolage Grotesque','DM Sans',system-ui,sans-serif";
+function svgWrap(w,h,inner,bg,defs){
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+w+' '+h+'" width="'+w+'" height="'+h+'" font-family="'+FONT_BODY+'" style="font-variant-numeric:tabular-nums">'+
+    (defs?'<defs>'+defs+'</defs>':'')+(bg?'<rect width="'+w+'" height="'+h+'" fill="'+bg+'"/>':'')+inner+'</svg>';
+}
+/* text helper. o: w weight, a anchor, fam font family, op opacity */
+function T(x,y,txt,sz,fill,o){o=o||{};
+  return '<text x="'+f(x)+'" y="'+f(y)+'" font-size="'+sz+'" fill="'+(fill||'#17140f')+'"'+(o.w?' font-weight="'+o.w+'"':'')+(o.a?' text-anchor="'+o.a+'"':'')+(o.fam?' font-family="'+o.fam+'"':'')+(o.op?' fill-opacity="'+o.op+'"':'')+(o.ls?' letter-spacing="'+o.ls+'"':'')+'>'+esc(txt)+'</text>';
+}
+function circ(x,y,r,fill,extra){return '<circle cx="'+f(x)+'" cy="'+f(y)+'" r="'+f(r)+'" fill="'+fill+'"'+(extra||'')+'/>'}
+function rect(x,y,w,h,fill,rx,extra){return '<rect x="'+f(x)+'" y="'+f(y)+'" width="'+f(w)+'" height="'+f(h)+'"'+(rx?' rx="'+rx+'"':'')+' fill="'+fill+'"'+(extra||'')+'/>'}
+function line(x1,y1,x2,y2,stroke,sw,extra){return '<line x1="'+f(x1)+'" y1="'+f(y1)+'" x2="'+f(x2)+'" y2="'+f(y2)+'" stroke="'+stroke+'" stroke-width="'+sw+'"'+(extra||'')+'/>'}
+function pth(d,fill,extra){return '<path d="'+d+'" fill="'+fill+'"'+(extra||'')+'/>'}
+function strk(d,stroke,sw,extra){return '<path d="'+d+'" fill="none" stroke="'+stroke+'" stroke-width="'+sw+'" stroke-linecap="round" stroke-linejoin="round"'+(extra||'')+'/>'}
+function polar(cx,cy,r,a){return [cx+r*Math.cos(a),cy+r*Math.sin(a)]}
+/* clockwise-from-12-o'clock polar point (used by the round charts) */
+function clk(cx,cy,r,a){return [cx+r*Math.sin(a),cy-r*Math.cos(a)]}
+/* Catmull-Rom spline through pts as cubic beziers. Returns path segments (starts with M when m!==false) */
+function spline(pts,closed,m){
+  var n=pts.length,s=m===false?'':'M'+f(pts[0][0])+' '+f(pts[0][1]),i;
+  var g=function(i){return closed?pts[(i+n)%n]:pts[Math.max(0,Math.min(n-1,i))]};
+  var cnt=closed?n:n-1;
+  for(i=0;i<cnt;i++){
+    var p0=g(i-1),p1=g(i),p2=g(i+1),p3=g(i+2);
+    s+='C'+f(p1[0]+(p2[0]-p0[0])/6)+' '+f(p1[1]+(p2[1]-p0[1])/6)+' '+f(p2[0]-(p3[0]-p1[0])/6)+' '+f(p2[1]-(p3[1]-p1[1])/6)+' '+f(p2[0])+' '+f(p2[1]);
+  }
+  return s+(closed?'Z':'');
+}
+/* push label centres apart (labels keep their order). ys = desired y centres */
+function spread(ys,gap,lo,hi){
+  var idx=ys.map(function(_,i){return i}).sort(function(a,b){return ys[a]-ys[b]}),out=ys.slice(),prev=-1e9,k,i;
+  for(k=0;k<idx.length;k++){i=idx[k];out[i]=Math.max(ys[i],prev+gap,lo);prev=out[i]}
+  var next=hi+gap;for(k=idx.length-1;k>=0;k--){i=idx[k];out[i]=Math.min(out[i],next-gap);next=out[i]}
+  return out;
+}
+
+/* ---------- the rupee glyph as a path (unit box, centre 0,0) ---------- */
+var RUP='M-.28 -.4H.28M-.28 -.15H.28M-.28 -.4H-.02C.3 -.4 .3 .1 -.02 .1H-.28L.2 .6';
+function rupee(x,y,s,col,sw,sx){ // s = size in px, sw = stroke width in px, sx = horizontal squash (for tilted coins)
+  return '<g transform="translate('+f(x)+' '+f(y)+') scale('+f2((sx||1)*s)+' '+f2(s)+')"><path d="'+RUP+'" fill="none" stroke="'+col+'" stroke-width="'+f2(sw/s)+'" stroke-linecap="round" stroke-linejoin="round"/></g>';
+}
+
+/* ---------- stroke icons on a 24 x 24 grid ----------
+   b = shapes that can take a soft tint fill, f = stroked outlines */
+var HEART='M12 20.5S3.5 15.6 3.5 9.6A4.6 4.6 0 0 1 12 7.2a4.6 4.6 0 0 1 8.5 2.4c0 6-8.5 10.9-8.5 10.9z';
+var ICONS={
+  chai:{b:'<path d="M5 9h11v5a5 5 0 0 1-5 5H10a5 5 0 0 1-5-5z"/>',f:'<path d="M5 9h11v5a5 5 0 0 1-5 5H10a5 5 0 0 1-5-5z"/><path d="M16 10.5h1.2a2.4 2.4 0 0 1 0 4.8H15.6"/><path d="M8.5 3.2c-1 1.2 1 2 0 3.3M12.5 3.2c-1 1.2 1 2 0 3.3"/><path d="M3.5 21.5h13"/>'},
+  coin:{b:'<path d="M12 2.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 1 0 0-19z"/>',f:'<path d="M12 2.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 1 0 0-19z"/><path transform="translate(12 12) scale(7.4)" stroke-width=".24" d="'+RUP+'"/>'},
+  note:{b:'<path d="M2.5 6.5h19v11h-19z"/>',f:'<path d="M2.5 6.5h19v11h-19z"/><path d="M12 9a3 3 0 1 0 0 6 3 3 0 1 0 0-6z"/><path d="M5.5 9.5v.01M18.5 14.5v.01"/>'},
+  bag:{b:'<path d="M5.5 8h13l-1.2 12.5H6.7z"/>',f:'<path d="M5.5 8h13l-1.2 12.5H6.7z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>'},
+  bus:{b:'<path d="M5 3.5h14a1.5 1.5 0 0 1 1.5 1.5v11.5h-17V5A1.5 1.5 0 0 1 5 3.5z"/>',f:'<path d="M5 3.5h14a1.5 1.5 0 0 1 1.5 1.5v11.5h-17V5A1.5 1.5 0 0 1 5 3.5z"/><path d="M3.5 10h17M7 16.5v3M17 16.5v3"/><path d="M7.5 13.2v.01M16.5 13.2v.01"/>'},
+  fork:{b:'<path d="M14 11.2V4.6c2.4 1 3.5 3.4 3.5 6.6z"/>',f:'<path d="M6 3v5.5a2.2 2.2 0 0 0 4.4 0V3M8.2 11v10"/><path d="M17.5 21V3c-2.6 1.4-3.6 4.4-3.6 8.2H17.5"/>'},
+  popcorn:{b:'<path d="M6 11.5h12l-1.4 9.5H7.4z"/>',f:'<path d="M6 11.5h12l-1.4 9.5H7.4z"/><path d="M10.2 11.5l.5 9.5M13.8 11.5l-.5 9.5"/><path d="M6.5 11.5a2.7 2.7 0 0 1-.6-5.3A3.2 3.2 0 0 1 12 4.6a3.2 3.2 0 0 1 6 1.6 2.7 2.7 0 0 1-.5 5.3"/>'},
+  health:{b:'<path d="'+HEART+'"/>',f:'<path d="'+HEART+'"/><path d="M12 10.2v5M9.5 12.7h5"/>'},
+  house:{b:'<path d="M5.5 10.2v10.3h13V10.2L12 4.5z"/>',f:'<path d="M3 11.5L12 3.5l9 8M5.5 10.2v10.3h13V10.2M10 20.5v-5.5h4v5.5"/>'},
+  bolt:{b:'<path d="M13.5 2.5L4.5 14h6.5l-1 7.5 9-11.5h-6.5z"/>',f:'<path d="M13.5 2.5L4.5 14h6.5l-1 7.5 9-11.5h-6.5z"/>'},
+  phone:{b:'<path d="M7 2.5h10a1 1 0 0 1 1 1v17a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-17a1 1 0 0 1 1-1z"/>',f:'<path d="M7 2.5h10a1 1 0 0 1 1 1v17a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-17a1 1 0 0 1 1-1z"/><path d="M10.2 18.7h3.6M10 5.6h4"/>'},
+  piggy:{b:'<path d="M4 12a8 6 0 1 0 16 0a8 6 0 1 0-16 0z"/>',f:'<path d="M4 12a8 6 0 1 0 16 0a8 6 0 1 0-16 0z"/><path d="M8.5 17.2V20M15.5 17.2V20M15 6.4l2.4-2.6.6 3.6M4.2 11c-1.6-.4-2.2-1.6-1.8-2.8M9.6 8.4h4.2M17 11.2v.01"/>'}
+};
+/* draw an icon centred at x,y with size s. col = stroke, tint = optional soft fill, sw = stroke width in 24-grid units */
+function icon(n,x,y,s,col,tint,sw){
+  var I=ICONS[n],k=+(s/24).toFixed(4);
+  return '<g transform="translate('+f(x-s/2)+' '+f(y-s/2)+') scale('+k+')">'+(tint?'<g fill="'+tint+'" stroke="none">'+I.b+'</g>':'')+'<g fill="none" stroke="'+col+'" stroke-width="'+(sw||1.7)+'" stroke-linecap="round" stroke-linejoin="round">'+I.f+'</g></g>';
+}
+
+/* ---------- the shared sample month (used by every chart and pictorial) ----------
+   seed 0 = the exact base dataset from the brief. Any other seed jitters it. */
+var CATS=[['Rent',8000,'house','#2f5be0'],['Food',2850,'fork','#f65c4b'],['Transport',1620,'bus','#0d8a74'],['Fun',980,'popcorn','#7c3aed'],['Health',810,'health','#c9246f'],['Shopping',1400,'bag','#b45309'],['Bills',1200,'bolt','#475569']];
+var SUBS={Rent:[['Flat rent',.9],['Maintenance',.1]],Food:[['Eating out',.47],['Groceries',.32],['Chai & snacks',.21]],Transport:[['Metro',.38],['Auto',.37],['Fuel',.25]],Fun:[['Movies',.52],['Games',.48]],Health:[['Pharmacy',.6],['Gym',.4]],Shopping:[['Clothes',.58],['Gadgets',.42]],Bills:[['Electricity',.5],['Phone',.32],['Wifi',.18]]};
+var MODES=[['UPI',.62,'#2f5be0'],['Card',.25,'#7c3aed'],['Cash',.13,'#b45309']];
+var MONTH={name:'November',short:'Nov',year:2026,days:30,startDow:6,budget:645,monthBudget:19350}; // Nov 1 2026 is a Sunday (Mon=0 .. Sun=6)
+var DOW=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+function dowOf(d){return (MONTH.startDow+d)%7}
+function makeData(seed){
+  var R=RNG(seed||4242),J=function(v,p){return seed?Math.round(v*(1-p+2*p*R())/10)*10:v};
+  var cats=CATS.map(function(c,i){
+    var v=i===0?c[1]:J(c[1],.14);
+    var subs=SUBS[c[0]].map(function(s){return[s[0],Math.round(v*s[1])]});
+    return {k:c[0],v:v,icon:c[2],col:c[3],i:i,subs:subs};
+  });
+  var total=cats.reduce(function(a,c){return a+c.v},0);
+  // daily matrix [cat][day]. Rent is accrued evenly per day, the rest follows a weekly rhythm with a few spikes
+  var W={Food:[.8,.8,.9,1,1.3,1.8,1.6],Transport:[1.5,1.3,1.1,1.2,1.3,.5,.4],Fun:[.1,.2,.3,.5,1.4,2.6,1.9],Health:[.4,.4,.6,.4,.5,.6,.5],Shopping:[.3,.3,.4,.4,.8,2,1.6],Bills:[.3,.3,.3,.3,.3,.3,.3]};
+  var sparse={Fun:.5,Health:.35,Shopping:.45,Bills:.22},spike={Shopping:[13],Bills:[3,17],Health:[20],Fun:[24]};
+  var mat=cats.map(function(c){
+    if(c.k==='Rent')return Array.apply(null,Array(30)).map(function(){return c.v/30});
+    var row=[],d,s=0;
+    for(d=0;d<30;d++){
+      var x=W[c.k][dowOf(d)]*(.45+R());
+      if(sparse[c.k]&&R()>sparse[c.k])x*=.04;
+      if(spike[c.k]&&spike[c.k].indexOf(d)>-1)x=Math.max(x,.4)*(c.k==='Bills'?9:7);
+      row.push(x);s+=x;
+    }
+    return row.map(function(x){return x/s*c.v});
+  });
+  var days=[],d;for(d=0;d<30;d++)days.push(mat.reduce(function(a,r){return a+r[d]},0));
+  var peak=days.indexOf(Math.max.apply(null,days));
+  // last month, for the bump chart
+  var pm=[1,.92,1.17,1.48,.74,.64,1.0],prev=cats.map(function(c,i){return Math.round(c.v*pm[i]*(seed?(.94+.12*R()):1)/10)*10});
+  // payment mode x category flow, balanced with iterative proportional fitting
+  var pref=[[1,1,.7,.6,.8,.5,1.2],[.4,.5,.2,.9,.3,1.4,.5],[.05,.4,.9,.2,.3,.1,.05]];
+  var m=pref.map(function(r){return r.map(function(v){return v*(.85+.3*R())})}),it,i,j;
+  for(it=0;it<40;it++){
+    for(i=0;i<3;i++){var rs=m[i].reduce(function(a,b){return a+b},0);for(j=0;j<7;j++)m[i][j]*=total*MODES[i][1]/rs}
+    for(j=0;j<7;j++){var cs=m[0][j]+m[1][j]+m[2][j];for(i=0;i<3;i++)m[i][j]*=cats[j].v/cs}
+  }
+  return {seed:seed||0,cats:cats,total:total,days:days,mat:mat,peak:peak,budget:MONTH.budget,monthBudget:MONTH.monthBudget,prev:prev,flow:m,modes:MODES};
+}
+
+/* =====================================================================
+   1) ARTWORKS  (960 x 540). Each takes (seed, pal, w, h) and returns an SVG string.
+   ===================================================================== */
+
+/* A1 Contour Atlas: marching squares over layered noise, drawn as topographic lines */
+function A1(seed,pal,w,h){
+  var R=RNG(seed),N=mkNoise(R),cell=10,cols=Math.ceil(w/cell)+1,rows=Math.ceil(h/cell)+1;
+  var sc=R.range(.003,.0048),ox=R.range(0,40),oy=R.range(0,40),i,j,k;
+  var peaks=[0,1,2].map(function(){return{x:R.range(.1,.9)*w,y:R.range(.1,.9)*h,r:R.range(160,330),a:R.range(.25,.55)}});
+  var g=[];
+  for(j=0;j<rows;j++){g[j]=[];for(i=0;i<cols;i++){
+    var x=i*cell,y=j*cell,v=fbm(N,x*sc+ox,y*sc+oy);
+    for(k=0;k<3;k++){var p=peaks[k],d=Math.hypot(x-p.x,y-p.y)/p.r;v+=p.a*Math.exp(-d*d)}
+    g[j][i]=v;
+  }}
+  var lv=26,lo=.3,hi=1.15,out='';
+  var cs=[pal.c[0],pal.c[1],pal.c[3],pal.c[2]];
+  for(k=0;k<lv;k++){
+    var L=lo+(hi-lo)*k/(lv-1),d='';
+    for(j=0;j<rows-1;j++)for(i=0;i<cols-1;i++){
+      var a=g[j][i],b=g[j][i+1],c=g[j+1][i+1],dd=g[j+1][i];
+      var idx=(a>L?8:0)+(b>L?4:0)+(c>L?2:0)+(dd>L?1:0);
+      if(idx===0||idx===15)continue;
+      var x0=i*cell,y0=j*cell,t=(L-a)/(b-a),T_=[x0+t*cell,y0];
+      var R_=[x0+cell,y0+((L-b)/(c-b))*cell],B_=[x0+((L-dd)/(c-dd))*cell,y0+cell],L_=[x0,y0+((L-a)/(dd-a))*cell];
+      var segs={1:[L_,B_],2:[B_,R_],3:[L_,R_],4:[T_,R_],5:[T_,L_,B_,R_],6:[T_,B_],7:[T_,L_],8:[T_,L_],9:[T_,B_],10:[T_,R_,L_,B_],11:[T_,R_],12:[L_,R_],13:[B_,R_],14:[L_,B_]}[idx];
+      for(var q=0;q<segs.length;q+=2)d+='M'+f(segs[q][0])+' '+f(segs[q][1])+'L'+f(segs[q+1][0])+' '+f(segs[q+1][1]);
+    }
+    var t2=k/(lv-1),col=ramp(cs,t2),major=k%4===0;
+    out+='<path d="'+d+'" fill="none" stroke="'+col+'" stroke-width="'+(major?3:1.6)+'" stroke-linecap="round" opacity="'+(major?1:.8)+'"/>';
+  }
+  return svgWrap(w,h,out,pal.bg);
+}
+
+/* A2 Flow Ribbons: streamlines of a noise angle field, drawn as tapering ribbons */
+function A2(seed,pal,w,h){
+  var R=RNG(seed),N=mkNoise(R),sc=R.range(.0016,.0026),out='',s,n;
+  var ang=function(x,y){return (fbm(N,x*sc+5,y*sc+5)-.5)*Math.PI*5.2};
+  // hairlines first
+  for(n=0;n<90;n++){
+    var x=R.range(0,w),y=R.range(0,h),d='M'+f(x)+' '+f(y);
+    for(s=0;s<90&&x<w+30&&x>-60&&y>-30&&y<h+30;s++){var a=ang(x,y);x+=Math.cos(a)*5;y+=Math.sin(a)*5;d+='L'+f(x)+' '+f(y)}
+    out+=strk(d,pal.ink,1,' opacity=".2"');
+  }
+  var cols=brights(pal);
+  var starts=[];for(var gy=0;gy<8;gy++)for(var gx=0;gx<13;gx++)starts.push([(gx+R())*w/13,(gy+R())*h/8]);
+  starts=R.shuffle(starts);
+  for(n=0;n<starts.length;n++){
+    var x=starts[n][0],y=starts[n][1],len=R.int(40,120),wm=R.range(5,17),L=[],Rr=[],p=[];
+    for(s=0;s<len;s++){var a=ang(x,y);p.push([x,y,a]);x+=Math.cos(a)*5;y+=Math.sin(a)*5}
+    p.forEach(function(q,i){var t=i/(len-1),ww=Math.sin(Math.PI*t)*wm*(.6+.4*Math.sin(t*7+n));
+      L.push([q[0]+Math.cos(q[2]+1.5708)*ww,q[1]+Math.sin(q[2]+1.5708)*ww]);Rr.push([q[0]-Math.cos(q[2]+1.5708)*ww,q[1]-Math.sin(q[2]+1.5708)*ww])});
+    var d='M'+L.map(function(q){return f(q[0])+' '+f(q[1])}).join('L')+'L'+Rr.reverse().map(function(q){return f(q[0])+' '+f(q[1])}).join('L')+'Z';
+    out+=pth(d,cols[n%cols.length],' fill-opacity=".88"');
+  }
+  return svgWrap(w,h,out,pal.bg);
+}
+
+/* A3 Rangoli Mandala: radially symmetric rings; one ring recipe drawn at three sizes */
+function A3(seed,pal,w,h){
+  var R=RNG(seed),out='';
+  function pp(cx,cy,r,a,lat){return [cx+r*Math.cos(a)-lat*Math.sin(a),cy+r*Math.sin(a)+lat*Math.cos(a)]}
+  function P(q){return f(q[0])+' '+f(q[1])}
+  function makeSpec(R){
+    var sym=R.pick([8,10,12,16]),spec=[],used=0,types=['petal','dots','scallop','tri','band','petal','diamond','rays'],c=0;
+    while(used<.96){
+      var t=R.pick(types),th=t==='band'?R.range(.025,.04):R.range(.07,.13);
+      if(used+th>1)break;
+      spec.push({t:t,a:used,b:used+th,c:(c++)%5,m:R.pick([1,1,2])});used+=th+R.range(.004,.014);
+    }
+    return {sym:sym,spec:spec,hub:R.pick(pal.c.slice(0,3))};
+  }
+  function draw(cx,cy,rad,S){
+    var s='',sym=S.sym,TAU=Math.PI*2;
+    s+=circ(cx,cy,rad,pal.dark?lighten(pal.bg,.06):lighten(pal.c[2],.55),' opacity=".55"');
+    // scallop rings are filled discs, so paint them first (outer to inner) and let the other rings sit on top
+    S.spec.map(function(r,i){return i}).sort(function(a,b){var sa=S.spec[a].t==='scallop',sb=S.spec[b].t==='scallop';return sa&&sb?b-a:sa?-1:sb?1:a-b}).forEach(function(ri){var rg=S.spec[ri];
+      var r0=rad*(.1+rg.a*.9),r1=rad*(.1+rg.b*.9),mid=(r0+r1)/2,col=pal.c[rg.c],alt=pal.c[(rg.c+2)%5],n=sym*rg.m,k,a;
+      if(rg.t==='petal'){
+        for(k=0;k<n;k++){a=k/n*TAU+ri*.07;var wd=Math.min((r1-r0)*.55,TAU*r0/n*.55);
+          var A=pp(cx,cy,r0,a,0),Bt=pp(cx,cy,r1,a,0),L1=pp(cx,cy,r0+(r1-r0)*.3,a,-wd),L2=pp(cx,cy,r0+(r1-r0)*.8,a,-wd*.7),R1=pp(cx,cy,r0+(r1-r0)*.3,a,wd),R2=pp(cx,cy,r0+(r1-r0)*.8,a,wd*.7);
+          s+='<path d="M'+P(A)+'C'+P(L1)+' '+P(L2)+' '+P(Bt)+'C'+P(R2)+' '+P(R1)+' '+P(A)+'Z" fill="'+col+'" stroke="'+pal.ink+'" stroke-width="1.2"/>';
+          s+=circ.apply(null,pp(cx,cy,r0+(r1-r0)*.55,a,0).concat([Math.max(1.4,(r1-r0)*.07),alt]));
+        }
+      }else if(rg.t==='dots'){
+        for(k=0;k<n*2;k++){a=k/(n*2)*TAU;var q=pp(cx,cy,mid,a,0);s+=circ(q[0],q[1],(r1-r0)*(k%2?.2:.34),k%2?alt:col)}
+      }else if(rg.t==='scallop'){
+        n=Math.max(n,Math.ceil(Math.PI*r0/((r1-r0)*1.3)));var d='';for(k=0;k<n;k++){var a0=k/n*TAU,a1=(k+1)/n*TAU,p0=pp(cx,cy,r0,a0,0),p1=pp(cx,cy,r0,a1,0),rr=Math.hypot(p1[0]-p0[0],p1[1]-p0[1])/2;d+=(k?'':'M'+P(p0))+'A'+f(rr)+' '+f(rr)+' 0 0 1 '+P(p1)}
+        s+=pth(d+'Z',col,' stroke="'+pal.ink+'" stroke-width="1.2"');
+      }else if(rg.t==='tri'){
+        for(k=0;k<n;k++){a=k/n*TAU;var hw=Math.min(TAU*r0/n*.42,(r1-r0)*.6),A2_=pp(cx,cy,r0,a,-hw),B2=pp(cx,cy,r0,a,hw),C2=pp(cx,cy,r1,a,0);
+          s+=pth('M'+P(A2_)+'L'+P(B2)+'L'+P(C2)+'Z',k%2?alt:col)}
+      }else if(rg.t==='band'){
+        s+=circ(cx,cy,mid,'none',' stroke="'+col+'" stroke-width="'+f(r1-r0)+'"');
+        s+=circ(cx,cy,r1,'none',' stroke="'+pal.ink+'" stroke-width="1.2"')+circ(cx,cy,r0,'none',' stroke="'+pal.ink+'" stroke-width="1.2"');
+      }else if(rg.t==='diamond'){
+        for(k=0;k<n;k++){a=k/n*TAU;var hw2=Math.min(TAU*mid/n*.5,(r1-r0)*.55);
+          s+=pth('M'+P(pp(cx,cy,r0,a,0))+'L'+P(pp(cx,cy,mid,a,hw2))+'L'+P(pp(cx,cy,r1,a,0))+'L'+P(pp(cx,cy,mid,a,-hw2))+'Z',k%2?alt:col)}
+      }else{ // rays
+        for(k=0;k<n*2;k++){a=k/(n*2)*TAU;var u=pp(cx,cy,r0,a,0),v=pp(cx,cy,k%2?mid:r1,a,0);s+=strk('M'+P(u)+'L'+P(v),col,Math.max(1.5,rad*.007))}
+      }
+    });
+    var hr=rad*.12;
+    s+=circ(cx,cy,hr,S.hub,' stroke="'+pal.ink+'" stroke-width="1.5"');
+    for(var q=0;q<sym;q++){var pt=pp(cx,cy,hr*.55,q/sym*TAU,0);s+=circ(pt[0],pt[1],hr*.12,pal.ink)}
+    s+=circ(cx,cy,hr*.2,pal.ink);
+    return s;
+  }
+  var S1=makeSpec(R),S2=makeSpec(R),S3=makeSpec(R);
+  // faint concentric guide arcs and corner dots
+  for(var g=0;g<6;g++)out+=circ(w/2,h/2,300+g*55,'none',' stroke="'+pal.ink+'" stroke-opacity=".10" stroke-width="1"');
+  out+=draw(30,h*.5,190,S2)+draw(w-30,h*.5,190,S3)+draw(w/2,h/2,282,S1);
+  return svgWrap(w,h,out,pal.bg);
+}
+
+/* A4 Truchet Weave: quarter-circle tiles, outlined ribbons */
+function A4(seed,pal,w,h){
+  var R=RNG(seed),s=w/16,cols=16,rows=Math.ceil(h/s),out='',i,j;
+  var pool=R.shuffle([0,1,2,3,4]).slice(0,4).map(function(k){return pal.c[k]});
+  var cells=[];
+  for(j=0;j<rows;j++)for(i=0;i<cols;i++)cells.push([i,j,R()<.5?0:1,R.int(0,3)]);
+  var h2=s/2;
+  function arcs(i,j,t){var x=i*s,y=j*s;
+    return t===0?['M'+f(x+h2)+' '+f(y)+'A'+f(h2)+' '+f(h2)+' 0 0 1 '+f(x)+' '+f(y+h2),'M'+f(x+h2)+' '+f(y+s)+'A'+f(h2)+' '+f(h2)+' 0 0 1 '+f(x+s)+' '+f(y+h2)]
+      :['M'+f(x+s)+' '+f(y+h2)+'A'+f(h2)+' '+f(h2)+' 0 0 1 '+f(x+h2)+' '+f(y),'M'+f(x)+' '+f(y+h2)+'A'+f(h2)+' '+f(h2)+' 0 0 1 '+f(x+h2)+' '+f(y+s)]}
+  var d=cells.map(function(c){return arcs(c[0],c[1],c[2]).join('')}).join('');
+  out+=strk(d,pal.ink,f(s*.34));
+  cells.forEach(function(c,n){var a=arcs(c[0],c[1],c[2]);out+=strk(a[0],pool[(c[0]+c[1]+c[3])%4],f(s*.23))+strk(a[1],pool[(c[0]*2+c[1]+c[3]+1)%4],f(s*.23))});
+  return svgWrap(w,h,out,pal.bg);
+}
+
+/* A5 Mesh Blobs: overlapping organic blobs with radial gradients */
+function A5(seed,pal,w,h){
+  var R=RNG(seed),defs='',out='',n=9,k,j;
+  defs+='<linearGradient id="a5bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+lighten(pal.c[2],pal.dark?0:.3)+'"/><stop offset="1" stop-color="'+mix(pal.c[0],pal.bg,.45)+'"/></linearGradient>';
+  out+=rect(0,0,w,h,'url(#a5bg)');
+  for(k=0;k<n;k++){
+    var bc=brights(pal),cx=R.range(-.05,1.05)*w,cy=R.range(-.1,1.1)*h,r=R.range(130,300),pts=[],m=8,col=bc[k%bc.length],col2=bc[(k+2)%bc.length],ph=R.range(0,6);
+    for(j=0;j<m;j++){var a=j/m*Math.PI*2,rr=r*(.7+.3*Math.sin(j*2.3+ph)+R.range(-.08,.08));pts.push([cx+Math.cos(a)*rr*1.15,cy+Math.sin(a)*rr*.85])}
+    var id='a5g'+k;
+    defs+='<radialGradient id="'+id+'" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="'+lighten(col,.25)+'"/><stop offset=".6" stop-color="'+col+'"/><stop offset="1" stop-color="'+col2+'"/></radialGradient>';
+    out+=pth(spline(pts,true),'url(#'+id+')',' fill-opacity="'+f2(R.range(.55,.9))+'"');
+  }
+  // glassy highlight discs
+  for(k=0;k<5;k++){var gx=R.range(.1,.9)*w,gy=R.range(.1,.9)*h,gr=R.range(60,160),gid='a5h'+k;
+    defs+='<radialGradient id="'+gid+'"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>';
+    out+=circ(gx,gy,gr,'url(#'+gid+')')}
+  return svgWrap(w,h,out,null,defs);
+}
+
+/* A6 Isometric Skyline: stacked cube towers on an isometric grid */
+function A6(seed,pal,w,h){
+  var R=RNG(seed),N=mkNoise(R),defs='',out='',tw=72,th=36,G=16,ox=w/2,oy=40,u=25,i,j,bc=brights(pal);
+  defs+='<linearGradient id="a6s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+mix(pal.c[2],pal.bg,.1)+'"/><stop offset="1" stop-color="'+pal.bg+'"/></linearGradient>';
+  out+=rect(0,0,w,h,'url(#a6s)')+circ(w*R.range(.25,.75),h*.3,R.range(80,110),pal.c[0],' opacity=".9"');
+  var sc=R.range(.16,.26),ns=R.range(0,30),cells=[],ramp_=[pal.c[2],pal.c[4],pal.c[0],pal.c[1]];
+  for(i=0;i<G;i++)for(j=0;j<G;j++){
+    var d=Math.hypot(i-G/2,j-G/2)/(G/2),v=fbm(N,i*sc+ns,j*sc+ns);
+    cells.push({i:i,j:j,h:Math.round(clamp((v-.22)*21*(1.3-d*.5),0,10))});
+  }
+  cells.sort(function(a,b){return (a.i+a.j)-(b.i+b.j)||a.i-b.i});
+  var P_=function(a){return a.map(function(p){return f(p[0])+' '+f(p[1])}).join('L')},sk=' stroke="'+pal.bg+'" stroke-opacity=".55" stroke-width=".8" stroke-linejoin="round"';
+  cells.forEach(function(c){
+    var x=ox+(c.i-c.j)*tw/2,y=oy+(c.i+c.j)*th/2,H=c.h*u,col=bc[(c.i*5+c.j*3+(c.i>c.j?1:0))%bc.length];
+    if(c.h===0){out+=pth('M'+P_([[x,y],[x+tw/2,y+th/2],[x,y+th],[x-tw/2,y+th/2]])+'Z',mix(pal.bg,pal.c[2],.35),sk);return}
+    out+=pth('M'+P_([[x-tw/2,y-H+th/2],[x,y-H+th],[x,y+th],[x-tw/2,y+th/2]])+'Z',darken(col,.2),sk);
+    out+=pth('M'+P_([[x,y-H+th],[x+tw/2,y-H+th/2],[x+tw/2,y+th/2],[x,y+th]])+'Z',darken(col,.4),sk);
+    out+=pth('M'+P_([[x,y-H],[x+tw/2,y-H+th/2],[x,y-H+th],[x-tw/2,y-H+th/2]])+'Z',lighten(col,.12),sk);
+    for(var q=1;q<c.h;q++){var yy=y-q*u;out+=strk('M'+f(x-tw/2)+' '+f(yy+th/2)+'L'+f(x)+' '+f(yy+th)+'L'+f(x+tw/2)+' '+f(yy+th/2),pal.bg,.8,' opacity=".35"')}
+  });
+  return svgWrap(w,h,out,null,defs);
+}
+
+/* A7 Paper Hills: layered cut-paper waves with cast shadows */
+function A7(seed,pal,w,h){
+  var R=RNG(seed),out='',L=8,k,x;
+  out+=circ(w*R.range(.62,.85),h*R.range(.2,.32),R.range(56,80),pal.c[4],' opacity=".95"');
+  out+=circ(w*R.range(.62,.85),h*.26,R.range(100,130),pal.c[2],' opacity=".35"');
+  var bc=brights(pal),cols=R.shuffle(bc.map(function(_,i){return i})),cols=cols.concat(cols);
+  for(k=0;k<L;k++){
+    var base=h*(.3+.085*k),amp=R.range(18,48),f1=R.range(.004,.009),f2_=R.range(.011,.02),p1=R.range(0,6),p2=R.range(0,6),pts=[];
+    for(x=-10;x<=w+10;x+=10)pts.push([x,base+amp*(Math.sin(x*f1+p1)*.65+Math.sin(x*f2_+p2)*.35)]);
+    var d=spline(pts,false)+'L'+(w+10)+' '+(h+10)+'L-10 '+(h+10)+'Z';
+    var col=mix(bc[cols[k]],pal.bg,(1-k/(L-1))*.38);
+    var ds=spline(pts.map(function(p){return [p[0],p[1]-9]}),false)+'L'+(w+10)+' '+(h+10)+'L-10 '+(h+10)+'Z';
+    out+=pth(ds,'#000',' opacity=".14"')+pth(d,col);
+  }
+  return svgWrap(w,h,out,pal.bg);
+}
+
+/* A8 Sine Stripes: bands between phase-shifted sine curves */
+function A8(seed,pal,w,h){
+  var R=RNG(seed),out='',B=R.int(20,28),f1=R.range(.006,.011),f2_=R.range(.013,.02),ph=R.range(0,6),dph=R.range(.12,.3),A=R.range(22,44),k,x;
+  var curve=function(k){var pts=[];for(x=-10;x<=w+10;x+=8){var env=.35+.65*Math.pow(Math.sin(Math.PI*clamp(x/w,0,1)),1.4);
+      pts.push([x,(k/B)*(h+120)-60+A*env*(Math.sin(x*f1+ph+k*dph)+.5*Math.sin(x*f2_-k*dph*1.7))])}return pts};
+  var prev=curve(0);
+  for(k=1;k<=B;k++){var cur=curve(k),d='M'+prev.map(function(p){return f(p[0])+' '+f(p[1])}).join('L')+'L'+cur.slice().reverse().map(function(p){return f(p[0])+' '+f(p[1])}).join('L')+'Z';
+    out+=pth(d,pal.c[(k+R.int(0,0))%5],'');prev=cur}
+  return svgWrap(w,h,out,pal.bg);
+}
+
+/* A9 Constellation: poisson-ish nodes joined to their nearest neighbours */
+function A9(seed,pal,w,h){
+  var R=RNG(seed),pts=[],t,out='',i,j;
+  for(t=0;t<4000&&pts.length<85;t++){var p=[R.range(20,w-20),R.range(20,h-20)];if(pts.every(function(q){return Math.hypot(q[0]-p[0],q[1]-p[1])>62}))pts.push(p)}
+  for(i=0;i<160;i++)out+=circ(R.range(0,w),R.range(0,h),R.range(.6,1.6),pal.ink,' opacity="'+f2(R.range(.15,.5))+'"');
+  var seen={},edges=[];
+  pts.forEach(function(p,a){var d=pts.map(function(q,b){return[Math.hypot(q[0]-p[0],q[1]-p[1]),b]}).sort(function(x,y){return x[0]-y[0]}).slice(1,4);
+    d.forEach(function(e,ei){if(ei===2&&R()<.5)return;var key=Math.min(a,e[1])+'-'+Math.max(a,e[1]);if(seen[key])return;seen[key]=1;if(e[0]<170)edges.push([a,e[1]])})});
+  edges.forEach(function(e){out+=line(pts[e[0]][0],pts[e[0]][1],pts[e[1]][0],pts[e[1]][1],pal.ink,1.2,' stroke-opacity=".32"')});
+  // a highlighted constellation: greedy walk
+  var cur=R.int(0,pts.length-1),vis={},path=[cur];vis[cur]=1;
+  for(i=0;i<9;i++){var best=-1,bd=1e9;pts.forEach(function(q,b){if(vis[b])return;var d=Math.hypot(q[0]-pts[cur][0],q[1]-pts[cur][1]);if(d<bd&&d<200){bd=d;best=b}});if(best<0)break;vis[best]=1;path.push(best);cur=best}
+  out+=strk('M'+path.map(function(b){return f(pts[b][0])+' '+f(pts[b][1])}).join('L'),pal.c[0],3.2);
+  pts.forEach(function(p,b){var big=R(),r=big<.1?9:big<.4?5.5:3.2,hot=vis[b];
+    if(hot||big<.1)out+=circ(p[0],p[1],r*2.4,hot?pal.c[0]:pal.c[2],' opacity=".28"');
+    out+=circ(p[0],p[1],r,hot?pal.c[0]:(big<.1?pal.c[1]:pal.ink));
+    if(big<.1)out+=circ(p[0],p[1],r*.4,pal.bg)});
+  return svgWrap(w,h,out,pal.bg);
+}
+
+/* A10 Spirograph: hypotrochoids and rose curves, layered */
+function A10(seed,pal,w,h){
+  var R=RNG(seed),out='',pairs=[[2,5],[3,7],[5,8],[3,5],[4,9],[2,7],[7,12],[5,9],[3,8]];
+  function hypo(cx,cy,rad,pq,dk,col,sw,op){
+    var p=pq[0],q=pq[1],r=q/p>0?1/q*p*0+p/q:0,Rr=1,rr=p/q,d=rr*dk,pts=[],steps=360*p+1,tmax=Math.PI*2*p,m=0,i;
+    for(i=0;i<steps;i++){var t=tmax*i/(steps-1),x=(Rr-rr)*Math.cos(t)+d*Math.cos((Rr-rr)/rr*t),y=(Rr-rr)*Math.sin(t)-d*Math.sin((Rr-rr)/rr*t);pts.push([x,y]);m=Math.max(m,Math.hypot(x,y))}
+    return strk('M'+pts.map(function(a){return f(cx+a[0]/m*rad)+' '+f(cy+a[1]/m*rad)}).join('L'),col,sw,' opacity="'+op+'"');
+  }
+  function rose(cx,cy,rad,kn,kd,col,sw,op){
+    var pts=[],steps=720,tmax=Math.PI*2*kd,i;
+    for(i=0;i<=steps;i++){var t=tmax*i/steps,r=Math.cos(kn/kd*t);pts.push([cx+Math.cos(t)*r*rad,cy+Math.sin(t)*r*rad])}
+    return strk('M'+pts.map(function(a){return f(a[0])+' '+f(a[1])}).join('L'),col,sw,' opacity="'+op+'"');
+  }
+  var cx=w/2,cy=h/2,k;
+  for(k=0;k<7;k++)out+=circ(cx,cy,60+k*38,'none',' stroke="'+pal.ink+'" stroke-opacity=".08"');
+  out+=hypo(cx-340,cy,150,R.pick(pairs),R.range(.7,1.3),pal.c[2],1.8,.95)+hypo(cx+340,cy,150,R.pick(pairs),R.range(.7,1.3),pal.c[1],1.8,.95);
+  out+=rose(cx-340,cy,110,R.pick([3,5,7]),2,pal.c[4],1.7,.95)+rose(cx+340,cy,110,R.pick([5,7,9]),2,pal.c[3],1.7,.95);
+  for(k=0;k<4;k++)out+=hypo(cx,cy,255-k*52,R.pick(pairs),R.range(.55,1.35),pal.c[k%5],k===0?2.6:1.9,.9);
+  out+=rose(cx,cy,100,R.pick([5,7,9]),R.pick([2,4]),pal.c[0],2.4,1);
+  out+=circ(cx,cy,5,pal.c[0]);
+  return svgWrap(w,h,out,pal.bg);
+}
+
+/* A11 Bubble Pack: non-overlapping circles, big to small */
+function A11(seed,pal,w,h){
+  var R=RNG(seed),cs=[],out='',r,t;
+  for(r=96;r>=5;r*=.9){
+    var tries=r>40?900:r>15?1400:2200,placed=0;
+    for(t=0;t<tries&&placed<(r>40?7:r>15?40:90);t++){
+      var x=R.range(r,w-r),y=R.range(r,h-r);
+      if(cs.every(function(c){return Math.hypot(c[0]-x,c[1]-y)>c[2]+r+3})){cs.push([x,y,r]);placed++}
+    }
+  }
+  cs.forEach(function(c,i){
+    var col=pal.c[R.int(0,4)],kind=R();
+    if(kind<.55)out+=circ(c[0],c[1],c[2],col);
+    else if(kind<.75){out+=circ(c[0],c[1],c[2]-1.5,'none',' stroke="'+col+'" stroke-width="'+f(Math.max(2,c[2]*.2))+'"')}
+    else if(kind<.9){out+=circ(c[0],c[1],c[2],col)+circ(c[0],c[1],c[2]*.55,pal.c[(i+2)%5]);if(c[2]>14)out+=circ(c[0],c[1],c[2]*.2,pal.ink)}
+    else out+=circ(c[0],c[1],c[2],col)+circ(c[0]+c[2]*.2,c[1]-c[2]*.2,c[2]*.3,pal.bg);
+  });
+  return svgWrap(w,h,out,pal.bg);
+}
+
+/* A12 Memphis Confetti: squiggles, dots, triangles, arcs, plus signs */
+function A12(seed,pal,w,h){
+  var R=RNG(seed),out='',placed=[],t,n;
+  function ok(x,y,r){return placed.every(function(p){return Math.hypot(p[0]-x,p[1]-y)>p[2]+r+6})}
+  for(t=0;t<6000&&placed.length<70;t++){
+    var s=R.range(34,84),x=R.range(s,w-s),y=R.range(s,h-s);if(!ok(x,y,s*.55))continue;placed.push([x,y,s*.55]);
+    var col=pal.c[R.int(0,4)],col2=pal.c[R.int(0,4)],ty=R.int(0,8),rot=R.range(0,360);
+    var g0='<g transform="rotate('+f(rot)+' '+f(x)+' '+f(y)+')">',g1='</g>';
+    if(ty===0){var d='M'+f(x-s)+' '+f(y);for(n=1;n<=6;n++)d+='L'+f(x-s+n*s/3)+' '+f(y+(n%2?-s*.28:s*.28));out+=g0+strk(d,col,7)+g1}
+    else if(ty===1)out+=circ(x,y,s*.45,col);
+    else if(ty===2)out+=g0+pth('M'+f(x)+' '+f(y-s*.6)+'L'+f(x+s*.6)+' '+f(y+s*.45)+'L'+f(x-s*.6)+' '+f(y+s*.45)+'Z',col)+g1;
+    else if(ty===3)out+=g0+pth('M'+f(x-s*.6)+' '+f(y)+'A'+f(s*.6)+' '+f(s*.6)+' 0 0 1 '+f(x+s*.6)+' '+f(y)+'Z',col)+pth('M'+f(x-s*.3)+' '+f(y)+'A'+f(s*.3)+' '+f(s*.3)+' 0 0 1 '+f(x+s*.3)+' '+f(y)+'Z',col2)+g1;
+    else if(ty===4)out+=g0+strk('M'+f(x-s*.4)+' '+f(y)+'H'+f(x+s*.4)+'M'+f(x)+' '+f(y-s*.4)+'V'+f(y+s*.4),col,8)+g1;
+    else if(ty===5)out+=circ(x,y,s*.4,'none',' stroke="'+col+'" stroke-width="8"');
+    else if(ty===6){for(var a=0;a<3;a++)for(var b=0;b<3;b++)out+=circ(x-s*.4+a*s*.4,y-s*.4+b*s*.4,3.4,col)}
+    else if(ty===7)out+=g0+rect(x-s*.5,y-s*.25,s,s*.5,col,s*.25)+circ(x-s*.2,y,s*.12,pal.bg)+g1;
+    else{for(n=0;n<3;n++)out+=g0+strk('M'+f(x-s*.5)+' '+f(y-s*.3+n*s*.3)+'H'+f(x+s*.5),col,6)+g1}
+  }
+  return svgWrap(w,h,out,pal.bg);
+}
+
+/* A13 Halftone Glow: dot size follows a smooth light field */
+function A13(seed,pal,w,h){
+  var R=RNG(seed),N=mkNoise(R),out='',sp=14,k=R.range(0,40),bx=R.range(.2,.8)*w,by=R.range(.2,.8)*h,ang=R.range(0,6.28);
+  var rows=Math.ceil(h/(sp*.866))+1,i,j,cols=[pal.c[2],pal.c[0],pal.c[1]];
+  for(j=0;j<rows;j++){for(i=0;i<w/sp+2;i++){
+    var x=i*sp+(j%2?sp/2:0),y=j*sp*.866;
+    var d=Math.hypot(x-bx,y-by)/(h*.9),lin=((x-w/2)*Math.cos(ang)+(y-h/2)*Math.sin(ang))/w+.5;
+    var v=clamp(1-d*.9,0,1)*.7+clamp(lin,0,1)*.45+(fbm(N,x*.004+k,y*.004)-.5)*.5;
+    v=clamp(v,0,1);if(v<.08)continue;
+    out+=circ(x,y,v*sp*.56,ramp(cols,clamp(v*1.1,0,1)));
+  }}
+  out+=circ(bx,by,h*.16,pal.c[3]===pal.ink?pal.c[4]:pal.c[3],' opacity=".0"');
+  return svgWrap(w,h,out,pal.bg);
+}
+
+/* A14 Coin Rain: tilted rupee coins with motion streaks */
+function A14(seed,pal,w,h){
+  var R=RNG(seed),out='',coins=[],t,gold=[pal.c[0],pal.c[2],pal.c[4],pal.c[1],pal.c[0]];
+  for(t=0;t<600&&coins.length<46;t++){
+    var r=R.range(20,62),x=R.range(r*.4,w-r*.4),y=R.range(-20,h+20);
+    if(coins.every(function(c){return Math.hypot(c[0]-x,c[1]-y)>(c[2]+r)*.82}))coins.push([x,y,r,R.range(.28,1),R.range(-.5,.5),R.int(0,4)]);
+  }
+  coins.sort(function(a,b){return a[2]-b[2]});
+  coins.forEach(function(c){
+    var x=c[0],y=c[1],r=c[2],sx=c[3],col=gold[c[5]],rim=darken(col,.25),face=lighten(col,.15),ink=onCol(col)==='#ffffff'?'#ffffff':pal.ink;
+    var th=r*.16;
+    out+=line(x,y-r*3.2,x,y-r*.9,pal.ink,Math.max(1.5,r*.07),' stroke-opacity=".12" stroke-linecap="round"');
+    out+='<g transform="rotate('+f(c[4]*40)+' '+f(x)+' '+f(y)+')">';
+    out+='<ellipse cx="'+f(x)+'" cy="'+f(y+th)+'" rx="'+f(r*sx)+'" ry="'+f(r)+'" fill="'+rim+'"/>';
+    out+='<ellipse cx="'+f(x)+'" cy="'+f(y)+'" rx="'+f(r*sx)+'" ry="'+f(r)+'" fill="'+face+'"/>';
+    out+='<ellipse cx="'+f(x)+'" cy="'+f(y)+'" rx="'+f(r*sx*.78)+'" ry="'+f(r*.78)+'" fill="none" stroke="'+rim+'" stroke-width="'+f(Math.max(1.2,r*.05))+'" stroke-dasharray="'+f(r*.12)+' '+f(r*.12)+'"/>';
+    out+=rupee(x,y,r*1.05,ink,Math.max(2,r*.1),sx);
+    out+='</g>';
+  });
+  return svgWrap(w,h,out,pal.bg);
+}
+
+/* =====================================================================
+   2) CHARTS  (440 x 340). All drawn from makeData(seed).
+   ===================================================================== */
+var CH={bg:'#fffdfa',ink:'#17140f',mute:'#7a7266',grid:'#ece6dc',soft:'#f4efe6',coral:'#f65c4b'};
+/* shared frame: rounded card background, title and subtitle at the top */
+function cwrap(w,h,title,sub,inner,defs){
+  return svgWrap(w,h,T(22,31,title,15,CH.ink,{w:700,fam:FONT_DISP})+T(22,48,sub,11.5,CH.mute)+inner,CH.bg,defs);
+}
+function arcPath(cx,cy,r0,r1,a0,a1,inset){ // donut segment, angles clockwise from 12 o'clock, rounded via inset+stroke
+  inset=inset||0;r0+=inset;r1-=inset;var pad=inset/((r0+r1)/2),b0=a0+pad,b1=a1-pad;if(b1<b0)b1=b0+.001;
+  var big=(b1-b0)>Math.PI?1:0,p=clk(cx,cy,r1,b0),q=clk(cx,cy,r1,b1),s=clk(cx,cy,r0,b1),t=clk(cx,cy,r0,b0);
+  return 'M'+f(p[0])+' '+f(p[1])+'A'+f(r1)+' '+f(r1)+' 0 '+big+' 1 '+f(q[0])+' '+f(q[1])+'L'+f(s[0])+' '+f(s[1])+'A'+f(r0)+' '+f(r0)+' 0 '+big+' 0 '+f(t[0])+' '+f(t[1])+'Z';
+}
+function seg(cx,cy,r0,r1,a0,a1,col,ins){ // filled donut segment with softly rounded corners
+  return pth(arcPath(cx,cy,r0,r1,a0,a1,ins||2.5),col,' stroke="'+col+'" stroke-width="'+(ins||2.5)*2+'" stroke-linejoin="round"');
+}
+function pct(v,t){return Math.round(v/t*100)+'%'}
+
+/* C1 Donut with centre total and leader-line labels */
+function C1(seed,pal,w,h){
+  var D=makeData(seed),cx=w/2,cy=190,R0=84,R1=56,a=0,out='',lab=[];
+  D.cats.forEach(function(c){var a1=a+c.v/D.total*Math.PI*2;out+=seg(cx,cy,R1,R0,a,a1,c.col,2.5);lab.push({c:c,am:(a+a1)/2});a=a1});
+  [1,-1].forEach(function(side){
+    var L=lab.filter(function(l){return (Math.sin(l.am)>=0?1:-1)===side});
+    var ys=spread(L.map(function(l){return clk(cx,cy,R0+16,l.am)[1]}),30,76,312);
+    L.forEach(function(l,i){
+      var p0=clk(cx,cy,R0+3,l.am),p1=clk(cx,cy,R0+13,l.am),lx=cx+side*(R0+34),ly=ys[i];
+      out+=strk('M'+f(p0[0])+' '+f(p0[1])+'L'+f(p1[0])+' '+f(p1[1])+'L'+f(lx-side*5)+' '+f(ly),l.c.col,1.3);
+      out+=T(lx,ly-1,l.c.k,12.5,CH.ink,{w:700,a:side>0?'start':'end'})+T(lx,ly+13,inr(l.c.v)+' · '+pct(l.c.v,D.total),11,CH.mute,{a:side>0?'start':'end'});
+    });
+  });
+  out+=T(cx,cy+8,inr(D.total),24,CH.ink,{w:800,a:'middle',fam:FONT_DISP})+T(cx,cy+26,'spent in '+MONTH.short,11.5,CH.mute,{a:'middle'});
+  return cwrap(w,h,'Where it went',MONTH.name+' '+MONTH.year+' · by category',out);
+}
+
+/* C2 Radial bars: arc length = amount, labels sit in the empty quadrant */
+function C2(seed,pal,w,h){
+  var D=makeData(seed),cx=268,cy=198,rs=Math.max.apply(null,D.cats.map(function(c){return c.v})),out='',list=D.cats.slice().sort(function(a,b){return b.v-a.v});
+  list.forEach(function(c,k){
+    var r=124-k*16.5,sw=Math.PI*1.5*c.v/rs,p=clk(cx,cy,r,0),q=clk(cx,cy,r,sw),big=sw>Math.PI?1:0;
+    out+=strk('M'+f(p[0])+' '+f(p[1])+'A'+r+' '+r+' 0 1 1 '+f(clk(cx,cy,r,Math.PI*1.5)[0])+' '+f(clk(cx,cy,r,Math.PI*1.5)[1]),CH.soft,12.5);
+    out+=strk('M'+f(p[0])+' '+f(p[1])+'A'+r+' '+r+' 0 '+big+' 1 '+f(q[0])+' '+f(q[1]),c.col,12.5);
+    out+=T(cx-9,cy-r+4,c.k,11.5,CH.ink,{w:700,a:'end'});
+    out+=T(cx-9-(c.k.length*6.3+8),cy-r+4,inr(c.v),11,CH.mute,{a:'end'});
+  });
+  return cwrap(w,h,'Radial bars','Arc length is the amount spent',out);
+}
+
+/* C3 Sunburst: categories inside, their sub-items outside */
+function C3(seed,pal,w,h){
+  var D=makeData(seed),cx=w/2,cy=192,r0=30,r1=70,r2=74,r3=112,a=0,out='',lab=[];
+  D.cats.forEach(function(c){
+    var a1=a+c.v/D.total*Math.PI*2,s=a;
+    out+=seg(cx,cy,r0,r1,a,a1,c.col,2);
+    c.subs.forEach(function(sb,i){var e=s+sb[1]/D.total*Math.PI*2;out+=seg(cx,cy,r2,r3,s,e,mix(c.col,'#ffffff',.18+i*.2),1.6);s=e});
+    lab.push({c:c,am:(a+a1)/2,sweep:a1-a});a=a1;
+  });
+  lab.forEach(function(l){if(l.sweep>.5){var p=clk(cx,cy,(r0+r1)/2,l.am);out+=icon(l.c.icon,p[0],p[1],15,'#ffffff')}});
+  [1,-1].forEach(function(side){
+    var L=lab.filter(function(l){return (Math.sin(l.am)>=0?1:-1)===side});
+    var ys=spread(L.map(function(l){return clk(cx,cy,r3+14,l.am)[1]}),27,76,312);
+    L.forEach(function(l,i){
+      var p0=clk(cx,cy,r3+3,l.am),lx=cx+side*(r3+36),ly=ys[i];
+      out+=strk('M'+f(p0[0])+' '+f(p0[1])+'L'+f(lx-side*5)+' '+f(ly),l.c.col,1.2);
+      out+=T(lx,ly-1,l.c.k,12,CH.ink,{w:700,a:side>0?'start':'end'})+T(lx,ly+12,pct(l.c.v,D.total)+' · '+l.c.subs.length+' items',10.5,CH.mute,{a:side>0?'start':'end'});
+    });
+  });
+  out+=T(cx,cy+4,inr(D.total),11.5,CH.ink,{w:800,a:'middle',fam:FONT_DISP});
+  return cwrap(w,h,'Sunburst','Inner ring categories, outer ring items',out);
+}
+
+/* C4 Treemap (squarified) */
+function squarify(items,x,y,w,h){
+  var total=items.reduce(function(a,b){return a+b.v},0),sc=w*h/total,rest=items.map(function(i){return{i:i,a:i.v*sc}}),out=[];
+  while(rest.length){
+    var horiz=w>=h,side=horiz?h:w,row=[],rowA=0,best=Infinity;
+    while(rest.length){
+      var nx=rest[0],t=rowA+nx.a,worst=0;
+      row.concat([nx]).forEach(function(r){worst=Math.max(worst,side*side*r.a/(t*t),t*t/(side*side*r.a))});
+      if(row.length&&worst>best)break;row.push(rest.shift());rowA=t;best=worst;
+    }
+    var thick=rowA/side,off=0;
+    row.forEach(function(r){var len=r.a/thick;out.push(horiz?{i:r.i,x:x,y:y+off,w:thick,h:len}:{i:r.i,x:x+off,y:y,w:len,h:thick});off+=len});
+    if(horiz){x+=thick;w-=thick}else{y+=thick;h-=thick}
+  }
+  return out;
+}
+function C4(seed,pal,w,h){
+  var D=makeData(seed),items=D.cats.slice().sort(function(a,b){return b.v-a.v}),out='';
+  squarify(items,22,62,w-44,h-80).forEach(function(r){
+    var c=r.i,g=2.5,x=r.x+g,y=r.y+g,ww=r.w-g*2,hh=r.h-g*2;
+    out+=rect(x,y,ww,hh,c.col,12);
+    var big=ww>120&&hh>90;
+    var fs=Math.max(9.5,Math.min(12.5,(ww-14)/(c.k.length*.6)));
+    if(ww<54&&hh>ww){ // skinny cell: write the label bottom-to-top
+      out+='<g transform="rotate(-90 '+f(x+ww/2)+' '+f(y+hh-9)+')">'+T(x+ww/2-1,y+hh-5,c.k,11.5,'#fff',{w:700})+T(x+ww/2+Math.max(36,c.k.length*7)+8,y+hh-5,inr(c.v),10.5,'#fff',{op:.92})+'</g>';
+      return;
+    }
+    out+=T(x+9,y+18,c.k,fs,'#fff',{w:700});
+    if(big){out+=T(x+10,y+hh-12,inr(c.v),26,'#fff',{w:800,fam:FONT_DISP});out+=icon(c.icon,x+ww-24,y+24,24,'#fff')}
+    else if(hh>40)out+=T(x+9,y+33,inr(c.v),Math.min(11.5,fs),'#fff',{op:.92});
+  });
+  return cwrap(w,h,'Treemap','Area is the amount spent',out);
+}
+
+/* C5 Stacked area over the 30 days, direct labels at the right edge */
+function C5(seed,pal,w,h){
+  var D=makeData(seed),order=D.cats.slice().sort(function(a,b){return b.v-a.v}),x0=48,x1=352,yb=300,out='',i,k;
+  // 3-day smoothing for non-rent rows
+  var sm=order.map(function(c){var row=D.mat[c.i];return row.map(function(_,d){if(c.k==='Rent')return row[d];var a=0,n=0;for(var q=-1;q<=1;q++)if(row[d+q]!=null){a+=row[d+q];n++}return a/n})});
+  var tot=[];for(i=0;i<30;i++)tot.push(sm.reduce(function(a,r){return a+r[i]},0));
+  var mx=Math.max.apply(null,tot),top=Math.ceil(mx/500)*500,Y=function(v){return yb-(v/top)*(yb-72)},X=function(d){return x0+d/29*(x1-x0)};
+  for(k=0;k<=top;k+=500){out+=line(x0,Y(k),x1,Y(k),CH.grid,1)+T(x0-6,Y(k)+4,k?num(k):'0',10.5,CH.mute,{a:'end'})}
+  var acc=new Array(30).fill(0),labs=[];
+  order.forEach(function(c,li){
+    var lo=acc.slice(),hi=acc.map(function(v,d){return v+sm[li][d]});acc=hi;
+    var T_=hi.map(function(v,d){return[X(d),Y(v)]}),B_=lo.map(function(v,d){return[X(d),Y(v)]}).reverse();
+    out+=pth(spline(T_,false)+'L'+f(B_[0][0])+' '+f(B_[0][1])+spline(B_,false,false)+'Z',c.col,' stroke="#fffdfa" stroke-width="1.4" stroke-linejoin="round"');
+    labs.push({c:c,y:(Y(lo[29])+Y(hi[29]))/2});
+  });
+  var ys=spread(labs.map(function(l){return l.y}),14,70,312);
+  labs.forEach(function(l,i){out+=T(x1+8,ys[i]+4,l.c.k,11.5,l.c.col,{w:700})});
+  [1,8,15,22,29].forEach(function(d){out+=line(X(d-1),yb,X(d-1),yb+4,CH.mute,1)+T(X(d-1),yb+17,d,10.5,CH.mute,{a:'middle'})});
+  out+=T(x1,yb+17,'',10,CH.mute);
+  return cwrap(w,h,'Daily spend, stacked','₹ per day across '+MONTH.short+' (3-day smoothed)',out);
+}
+
+/* C6 Calendar heatmap (Mon start) */
+function C6(seed,pal,w,h){
+  var D=makeData(seed),out='',cw=52,chh=34,x0=(w-cw*7)/2+1,y0=82,d,bud=D.budget;
+  var cols=['#fbe7df','#f8c4b6','#f58f7c','#e8503c','#a8281a'];
+  DOW.forEach(function(n,i){out+=T(x0+i*cw+cw/2,y0-9,n,10.5,CH.mute,{a:'middle',w:500})});
+  for(d=0;d<MONTH.days;d++){
+    var pos=MONTH.startDow+d,cx=pos%7,cy=Math.floor(pos/7),v=D.days[d],lv=v<bud*.6?0:v<bud*.9?1:v<bud*1.2?2:v<bud*1.8?3:4;
+    var x=x0+cx*cw,y=y0+cy*(chh+4);
+    out+=rect(x+2,y,cw-4,chh,cols[lv],9);
+    out+=T(x+9,y+14,d+1,10.5,lv>2?'#fff':CH.ink,{w:500,op:.85});
+    out+=T(x+cw-9,y+chh-8,v>=1000?(v/1000).toFixed(1)+'k':Math.round(v),10.5,lv>2?'#fff':CH.ink,{a:'end',w:700});
+    if(d===D.peak)out+=rect(x+1,y-1,cw-2,chh+2,'none',10,' stroke="'+CH.ink+'" stroke-width="2"');
+  }
+  var ly=y0+6*(chh+4)+12;
+  out+=T(x0+2,ly+9,'Under budget',10.5,CH.mute);
+  cols.forEach(function(c,i){out+=rect(x0+82+i*22,ly,19,12,c,4)});
+  out+=T(x0+82+5*22+4,ly+9,'Over '+inr(bud)+'/day',10.5,CH.mute)+T(x0+cw*7,ly+9,'Peak boxed',10.5,CH.ink,{a:'end',w:700});
+  return cwrap(w,h,'Calendar heat','Each day, shaded against the '+inr(bud)+' daily budget',out);
+}
+
+/* C7 Waffle 10 x 10 */
+function C7(seed,pal,w,h){
+  var D=makeData(seed),out='',cs=26,x0=24,y0=64,i,j;
+  var raw=D.cats.map(function(c){return c.v/D.total*100}),cnt=raw.map(Math.floor),rem=100-cnt.reduce(function(a,b){return a+b},0);
+  raw.map(function(v,i){return[v-Math.floor(v),i]}).sort(function(a,b){return b[0]-a[0]}).slice(0,rem).forEach(function(e){cnt[e[1]]++});
+  var seq=[];cnt.forEach(function(n,ci){for(i=0;i<n;i++)seq.push(ci)});
+  for(i=0;i<100;i++){var col=Math.floor(i/10),row=9-i%10;out+=rect(x0+col*cs,y0+row*cs,cs-3.5,cs-3.5,D.cats[seq[i]].col,6)}
+  var lx=x0+10*cs+14,ly=74;
+  D.cats.forEach(function(c,k){var y=ly+k*34;
+    out+=rect(lx,y-2,13,13,c.col,4)+T(lx+20,y+9,c.k,12.5,CH.ink,{w:700})+T(lx+20,y+23,Math.round(c.v/D.total*100)+' of 100 · '+inr(c.v),10.5,CH.mute)});
+  return cwrap(w,h,'Every ₹100','1 square = 1% of the month ('+inr(D.total/100)+')',out);
+}
+
+/* C8 Bubble pack: area is amount, packed by a tiny relaxation */
+function C8(seed,pal,w,h){
+  var D=makeData(seed),R=RNG(seed+99),out='',k=Math.sqrt(1/D.cats[0].v),mx=Math.min(88,(w-60)/3.6);
+  var b=D.cats.map(function(c,i){return{c:c,r:Math.sqrt(c.v/D.cats[0].v)*mx,x:w/2+R.range(-60,60),y:190+R.range(-40,40)}}),it,i,j;
+  var gw=w/2,gh=192;
+  for(it=0;it<600;it++){
+    for(i=0;i<b.length;i++){b[i].x+=(gw-b[i].x)*.02;b[i].y+=(gh-b[i].y)*.03}
+    for(i=0;i<b.length;i++)for(j=i+1;j<b.length;j++){
+      var dx=b[j].x-b[i].x,dy=b[j].y-b[i].y,d=Math.hypot(dx,dy)||.01,m=b[i].r+b[j].r+4;
+      if(d<m){var push=(m-d)/2;dx/=d;dy/=d;b[i].x-=dx*push;b[i].y-=dy*push;b[j].x+=dx*push;b[j].y+=dy*push}
+    }
+    b.forEach(function(q){q.x=clamp(q.x,q.r+14,w-q.r-14);q.y=clamp(q.y,q.r+64,h-q.r-14)});
+  }
+  b.forEach(function(q){
+    out+=circ(q.x,q.y,q.r,q.c.col);
+    var s=q.r>50?15:q.r>32?12.5:11,col='#fff';
+    out+=T(q.x,q.y-(q.r>28?1:-3),q.c.k,s,col,{w:700,a:'middle'});
+    if(q.r>28)out+=T(q.x,q.y+s+1,inr(q.c.v),s-1.5,col,{a:'middle',op:.92});
+  });
+  return cwrap(w,h,'Bubbles','Bubble area is the amount spent',out);
+}
+
+/* C9 Lollipop ranking with category icons */
+function C9(seed,pal,w,h){
+  var D=makeData(seed),list=D.cats.slice().sort(function(a,b){return b.v-a.v}),out='',mx=list[0].v,x0=96,x1=326,y0=88,rh=37;
+  list.forEach(function(c,i){
+    var y=y0+i*rh,xe=x0+(c.v/mx)*(x1-x0);
+    out+=line(x0,y,x1,y,CH.grid,1)+T(22,y+4,c.k,12.5,CH.ink,{w:700});
+    out+=line(x0,y,xe,y,c.col,3.5,' stroke-linecap="round"')+circ(xe,y,13,c.col)+icon(c.icon,xe,y,15,'#fff');
+    out+=T(xe+20,y+4,inr(c.v),12,CH.ink,{w:700});
+  });
+  return cwrap(w,h,'Ranking','Biggest to smallest',out);
+}
+
+/* C10 Budget rings (bullet style): three concentric progress rings */
+function C10(seed,pal,w,h){
+  var D=makeData(seed),out='',cx=124,cy=194,spent=D.total,food=D.cats[1].v,fun=D.cats[3].v;
+  var rows=[{n:'Month',v:spent,b:D.monthBudget,col:'#f65c4b',r:108},{n:'Food',v:food,b:3200,col:'#0d8a74',r:82},{n:'Fun',v:fun,b:800,col:'#7c3aed',r:56}];
+  rows.forEach(function(q){
+    var fr=q.v/q.b,tr=14;
+    out+=circ(cx,cy,q.r,'none',' stroke="'+CH.soft+'" stroke-width="'+tr+'"');
+    var a=Math.min(fr,1)*Math.PI*2*.9999,p=clk(cx,cy,q.r,0),e=clk(cx,cy,q.r,a);
+    out+=strk('M'+f(p[0])+' '+f(p[1])+'A'+q.r+' '+q.r+' 0 '+(a>Math.PI?1:0)+' 1 '+f(e[0])+' '+f(e[1]),q.col,tr);
+    if(fr>1){ // second lap in a darker shade shows the overshoot
+      var a2=Math.min(fr-1,1)*Math.PI*2*.9999,e2=clk(cx,cy,q.r,a2);
+      out+=strk('M'+f(p[0])+' '+f(p[1])+'A'+q.r+' '+q.r+' 0 '+(a2>Math.PI?1:0)+' 1 '+f(e2[0])+' '+f(e2[1]),darken(q.col,.35),tr);
+    }
+    q.fr=fr;
+  });
+  var left=D.monthBudget-spent;
+  out+=T(cx,cy+2,inr(Math.abs(left)),19,CH.ink,{w:800,a:'middle',fam:FONT_DISP})+T(cx,cy+19,left>=0?'left this month':'over budget',10.5,CH.mute,{a:'middle'});
+  var lx=252;
+  rows.forEach(function(q,i){var y=96+i*72;
+    out+=rect(lx,y-2,12,12,q.col,4)+T(lx+19,y+9,q.n,12.5,CH.ink,{w:700});
+    out+=T(lx,y+38,Math.round(q.fr*100)+'%',27,q.fr>1?darken(q.col,.2):CH.ink,{w:800,fam:FONT_DISP});
+    out+=T(lx,y+55,inr(q.v)+' of '+inr(q.b),10.5,CH.mute)});
+  return cwrap(w,h,'Budget rings','Spent against budget, a second lap means over',out);
+}
+
+/* C11 Small multiples: one sparkline per category */
+function C11(seed,pal,w,h){
+  var D=makeData(seed),out='',cols=4,cw=(w-44-3*8)/4,ch=118,x0=22,y0=66,list=D.cats.concat([{k:'All',v:D.total,col:CH.ink,i:-1}]);
+  list.forEach(function(c,n){
+    var cx=x0+(n%cols)*(cw+8),cy=y0+Math.floor(n/cols)*(ch+10),row=c.i<0?D.days:D.mat[c.i],mx=Math.max.apply(null,row);
+    out+=rect(cx,cy,cw,ch,mix(c.col,'#ffffff',.9),14);
+    out+=T(cx+10,cy+19,c.k,11.5,CH.ink,{w:700})+T(cx+10,cy+36,inr(c.v),12.5,c.col,{w:800,fam:FONT_DISP});
+    var px=cx+10,pw=cw-20,py=cy+ch-12,ph=44,pts=row.map(function(v,d){return[px+d/29*pw,py-(v/mx)*ph]});
+    out+=pth('M'+f(pts[0][0])+' '+f(py)+'L'+pts.map(function(p){return f(p[0])+' '+f(p[1])}).join('L')+'L'+f(pts[29][0])+' '+f(py)+'Z',c.col,' fill-opacity=".16"');
+    out+=strk('M'+pts.map(function(p){return f(p[0])+' '+f(p[1])}).join('L'),c.col,1.6);
+    var pk=row.indexOf(mx);out+=circ(pts[pk][0],pts[pk][1],3,c.col,' stroke="#fffdfa" stroke-width="1.5"');
+  });
+  return cwrap(w,h,'Small multiples','Day-by-day shape of each category',out);
+}
+
+/* C12 Ridgeline: each category's daily rhythm, scaled to its own peak */
+function C12(seed,pal,w,h){
+  var D=makeData(seed),out='',x0=88,x1=w-26,list=D.cats.slice().sort(function(a,b){return b.v-a.v}).filter(function(c){return c.k!=='Rent'}),n=list.length,gap=36,y0=118;
+  var X=function(d){return x0+d/29*(x1-x0)};
+  [1,8,15,22,29].forEach(function(d){out+=line(X(d-1),y0-52,X(d-1),y0+gap*(n-1)+6,CH.grid,1)+T(X(d-1),y0+gap*(n-1)+20,d,10.5,CH.mute,{a:'middle'})});
+  list.forEach(function(c,k){
+    var row=D.mat[c.i].map(function(_,d,a){var s=0,m=0;for(var q=-1;q<=1;q++)if(a[d+q]!=null){s+=a[d+q];m++}return s/m}),mx=Math.max.apply(null,row),base=y0+k*gap;
+    var pts=row.map(function(v,d){return[X(d),base-(v/mx)*50]});
+    out+=pth('M'+f(X(0))+' '+base+'L'+f(pts[0][0])+' '+f(pts[0][1])+spline(pts,false,false)+'L'+f(X(29))+' '+base+'Z',c.col,' fill-opacity=".92" stroke="#fffdfa" stroke-width="1.6" stroke-linejoin="round"');
+    out+=line(x0,base,x1,base,c.col,1,' opacity=".5"')+T(22,base+4,c.k,12,CH.ink,{w:700});
+  });
+  return cwrap(w,h,'Ridgeline','Rhythm of each category, each scaled to its own peak',out);
+}
+
+/* C13 Bump chart: rank this month against last month */
+function C13(seed,pal,w,h){
+  var D=makeData(seed),out='',xl=150,xr=w-150,y0=86,rh=33;
+  var now=D.cats.map(function(c,i){return{c:c,v:c.v,p:D.prev[i]}});
+  var rn=now.slice().sort(function(a,b){return b.v-a.v}),rp=now.slice().sort(function(a,b){return b.p-a.p});
+  out+=T(xl-18,70,'Last month',11,CH.mute,{a:'end',w:700})+T(xr+18,70,MONTH.name,11,CH.ink,{a:'start',w:700});
+  now.forEach(function(q){q.ri=rn.indexOf(q);q.rp=rp.indexOf(q)});
+  now.slice().sort(function(a,b){return Math.abs(a.ri-a.rp)-Math.abs(b.ri-b.rp)}).forEach(function(q){
+    var ya=y0+q.rp*rh,yb=y0+q.ri*rh,mid=(xl+xr)/2,moved=q.ri!==q.rp;
+    out+=strk('M'+xl+' '+f(ya)+'C'+f(mid)+' '+f(ya)+' '+f(mid)+' '+f(yb)+' '+xr+' '+f(yb),q.c.col,moved?5:3,moved?'':' opacity=".55"');
+    out+=circ(xl,ya,6.5,q.c.col,' stroke="#fffdfa" stroke-width="2"')+circ(xr,yb,6.5,q.c.col,' stroke="#fffdfa" stroke-width="2"');
+    out+=T(xl-18,ya+4,q.c.k+'  '+inr(q.p),11.5,CH.mute,{a:'end'});
+    out+=T(xr+18,yb+4,q.c.k,12,CH.ink,{w:700});
+    var dlt=q.rp-q.ri;
+    if(dlt!==0){var up=dlt>0,tx=xr+18+q.c.k.length*6.8+14;
+      out+=pth(up?'M'+tx+' '+(yb-1)+'l4.5 -8 4.5 8z':'M'+tx+' '+(yb-8)+'l4.5 8 4.5 -8z',up?'#0d8a74':'#c9246f');
+      out+=T(tx+12,yb+4,Math.abs(dlt),11,up?'#0d8a74':'#c9246f',{w:700})}
+  });
+  return cwrap(w,h,'Rank shift','Category ranking, last month to this month',out);
+}
+
+/* C14 Sankey-like flow: payment mode to category */
+function C14(seed,pal,w,h){
+  var D=makeData(seed),out='',xl=104,xr=286,nw=12,top=70,bot=320,gap=7,i,j;
+  var catOrder=D.cats.slice().sort(function(a,b){return b.v-a.v}),avail=bot-top-gap*(6),sc=avail/D.total;
+  // right nodes
+  var ry={},yy=top;catOrder.forEach(function(c){ry[c.i]=yy;yy+=c.v*sc+gap});
+  var ly=[],y=top+(avail+gap*6-(avail+gap*2))/2;
+  D.modes.forEach(function(m,k){ly[k]=y;y+=m[1]*D.total*sc+gap});
+  var rcur={};catOrder.forEach(function(c){rcur[c.i]=ry[c.i]});
+  var lcur=ly.slice();
+  for(i=0;i<3;i++){catOrder.forEach(function(c){
+    var v=D.flow[i][c.i]*sc,y0=lcur[i],y1=rcur[c.i];lcur[i]+=v;rcur[c.i]+=v;
+    var mx=(xl+nw+xr)/2;
+    out+=pth('M'+(xl+nw)+' '+f(y0)+'C'+f(mx)+' '+f(y0)+' '+f(mx)+' '+f(y1)+' '+xr+' '+f(y1)+'L'+xr+' '+f(y1+v)+'C'+f(mx)+' '+f(y1+v)+' '+f(mx)+' '+f(y0+v)+' '+(xl+nw)+' '+f(y0+v)+'Z',c.col,' fill-opacity=".5"');
+  })}
+  D.modes.forEach(function(m,k){var hh=m[1]*D.total*sc;
+    out+=rect(xl,ly[k],nw,hh,m[2],4)+T(xl-8,ly[k]+hh/2-1,m[0],13,CH.ink,{w:700,a:'end'})+T(xl-8,ly[k]+hh/2+14,Math.round(m[1]*100)+'% · '+inr(m[1]*D.total),10.5,CH.mute,{a:'end'})});
+  var lab=catOrder.map(function(c){return ry[c.i]+c.v*sc/2});
+  var ys=spread(lab,15,top,bot);
+  catOrder.forEach(function(c,k){out+=rect(xr,ry[c.i],nw,c.v*sc,c.col,4)+T(xr+nw+8,ys[k]+4,c.k,11.5,CH.ink,{w:700})+T(xr+nw+8+c.k.length*6.7+8,ys[k]+4,inr(c.v),10.5,CH.mute)});
+  return cwrap(w,h,'Money flow','How each payment mode fed each category',out);
+}
+
+/* C15 Daily bars against the budget line, peak day called out */
+function C15(seed,pal,w,h){
+  var D=makeData(seed),out='',x0=44,x1=w-82,yb=292,top=Math.max(1800,Math.ceil(Math.max.apply(null,D.days)/200)*200),bw=(x1-x0)/30,d,k;
+  var Y=function(v){return yb-(v/top)*(yb-84)};
+  for(k=0;k<=top;k+=top>=2000?1000:600){out+=line(x0,Y(k),x1,Y(k),CH.grid,1)+T(x0-6,Y(k)+4,k?num(k):'0',10.5,CH.mute,{a:'end'})}
+  for(d=0;d<30;d++){
+    var x=x0+d*bw,v=D.days[d],wk=dowOf(d)>=5;
+    if(wk)out+=rect(x,76,bw,yb-76,CH.soft,0,' opacity=".7"');
+  }
+  for(d=0;d<30;d++){
+    var x2=x0+d*bw+2,v2=D.days[d],over=v2>D.budget,pk=d===D.peak;
+    out+='<path d="M'+f(x2)+' '+yb+'V'+f(Y(v2)+3)+'a3 3 0 0 1 3 -3H'+f(x2+bw-7)+'a3 3 0 0 1 3 3V'+yb+'Z" fill="'+(pk?CH.ink:over?CH.coral:'#f9c0b6')+'"/>';
+  }
+  out+=line(x0,Y(D.budget),x1,Y(D.budget),CH.ink,1.5,' stroke-dasharray="5 4"');
+  out+=T(x1+6,Y(D.budget)-2,'Budget',11,CH.ink,{w:700})+T(x1+6,Y(D.budget)+11,inr(D.budget)+'/day',10.5,CH.mute);
+  var px=x0+D.peak*bw+bw/2,py=Y(D.days[D.peak]),lbl=inr(D.days[D.peak]),lw=lbl.length*7+66,lx=clamp(px-lw/2,x0,x1-lw);
+  out+=rect(lx,py-34,lw,22,CH.ink,11)+T(lx+lw/2,py-19,MONTH.short+' '+(D.peak+1)+' · '+lbl,11,'#fff',{a:'middle',w:700})+pth('M'+f(px-5)+' '+f(py-12.5)+'l5 7 5 -7z',CH.ink);
+  [1,8,15,22,29].forEach(function(dd){out+=T(x0+(dd-1)*bw+bw/2,yb+16,dd,10.5,CH.mute,{a:'middle'})});
+  out+=T(x0,yb+32,'Shaded columns are weekends',10.5,CH.mute);
+  return cwrap(w,h,'Daily spend vs budget','Coral bars went over the line',out);
+}
+
+/* =====================================================================
+   3) PICTORIALS  (440 x 340). Icon based, drawn from the same dataset.
+   ===================================================================== */
+var PB={bg:'#f6f1e8',ink:'#17140f',mute:'#7a7266',line:'#e3d9c8',brown:'#7a3b10',sand:'#ffd9a3',coral:'#f65c4b'};
+function pwrap(w,h,title,sub,inner,defs,bg){
+  return svgWrap(w,h,(title?T(22,31,title,15,PB.ink,{w:700,fam:FONT_DISP})+T(22,48,sub,11.5,PB.mute):'')+inner,bg||PB.bg,defs);
+}
+var TODAY=22; // "today" inside the sample month, for pace and days left
+function todayShare(D){var s=0,d;for(d=0;d<TODAY;d++)s+=D.days[d];return s}
+
+/* P1 You had N chais: an icon array of cups */
+function P1(seed,pal,w,h){
+  var D=makeData(seed),n=Math.round(D.cats[1].v*.16/20),out='',i,per=8,sp=47;
+  out+=T(22,118,n,66,PB.coral,{w:800,fam:FONT_DISP});
+  out+=T(22+(String(n).length*37)+12,92,'chais this month',15,PB.ink,{w:700})+T(22+(String(n).length*37)+12,110,'about one every '+(30/n).toFixed(1)+' days',11.5,PB.mute)+T(22+(String(n).length*37)+12,126,inr(n*20)+' at ₹20 a cup',11.5,PB.mute);
+  for(i=0;i<n;i++){var x=42+(i%per)*sp,y=176+Math.floor(i/per)*56;out+=icon('chai',x,y,40,PB.brown,i===n-1?'#ffb199':PB.sand,1.6)}
+  out+=T(22,326,'One cup = one chai',10.5,PB.mute);
+  return pwrap(w,h,'You had '+n+' chais','Food spending, in cups',out);
+}
+
+/* P2 Coin-stack towers, one coin = Rs 250 */
+function P2(seed,pal,w,h){
+  var D=makeData(seed),out='',unit=250,base=264,ch=5.2,rx=21,ry=7,sp=57;
+  out+=line(22,base+ry+1,w-22,base+ry+1,PB.line,1.5);
+  D.cats.forEach(function(c,i){
+    var x=22+i*sp+sp/2,n=Math.max(1,Math.round(c.v/unit)),k,face=lighten(c.col,.35),edge=darken(c.col,.1);
+    for(k=0;k<n;k++){var y=base-k*ch;
+      out+=rect(x-rx,y-ch,rx*2,ch,edge)+'<ellipse cx="'+f(x)+'" cy="'+f(y)+'" rx="'+rx+'" ry="'+ry+'" fill="'+edge+'"/>'+'<ellipse cx="'+f(x)+'" cy="'+f(y-ch)+'" rx="'+rx+'" ry="'+ry+'" fill="'+face+'" stroke="'+darken(c.col,.3)+'" stroke-width=".7"/>';
+    }
+    var ty=base-n*ch;
+    out+=rupee(x,ty-ch,10,darken(c.col,.35),1.4,1)+T(x,ty-ch-16,inr(c.v),11.5,PB.ink,{w:800,a:'middle'});
+    out+=icon(c.icon,x,base+30,18,c.col)+T(x,base+54,c.k,10.5,PB.mute,{a:'middle',w:500});
+  });
+  return pwrap(w,h,'Coin towers','Each coin is '+inr(unit),out);
+}
+
+/* P3 A jar that fills to the budget percentage */
+function P3(seed,pal,w,h){
+  var D=makeData(seed),R=RNG(seed+5),out='',defs='',fr=D.total/D.monthBudget,pace=TODAY/MONTH.days;
+  var body='M72 86V104C42 114 40 132 40 152V288Q40 314 68 314H182Q210 314 210 288V152C210 132 208 114 178 104V86Z';
+  defs+='<clipPath id="p3c"><path d="'+body+'"/></clipPath><linearGradient id="p3g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a68"/><stop offset="1" stop-color="#d93626"/></linearGradient>';
+  var top=314-(314-104)*Math.min(fr,1.02),wave='M30 '+f(top);
+  for(var x=30;x<=220;x+=10)wave+='L'+x+' '+f(top+Math.sin(x*.09)*3.2);
+  wave+='L220 320L30 320Z';
+  out+=pth(body,'#fffaf2',' stroke="none"');
+  out+='<g clip-path="url(#p3c)">'+pth(wave,'url(#p3g)')
+    +[0,1,2,3,4,5,6].map(function(k){var cx=R.range(58,192),cy=R.range(top+16,300),r=R.range(8,12);return circ(cx,cy,r,'#ffd9a3',' stroke="#e2a24a" stroke-width="1.3"')+rupee(cx,cy,r*1.2,'#b45309',1.2,1)}).join('')+'</g>';
+  out+=pth(body,'none',' stroke="'+PB.ink+'" stroke-width="3.2" stroke-linejoin="round"');
+  out+=rect(66,70,120,18,'#17140f',6)+line(76,76,176,76,'#ffffff',1.2,' stroke-opacity=".35"');
+  out+=pth('M52 140C50 160 50 190 52 220','none',' stroke="#fff" stroke-width="4" stroke-opacity=".5" stroke-linecap="round"');
+  out+=line(210,104,230,104,PB.ink,1.4,' stroke-dasharray="3 3"')+T(236,100,'Budget',11,PB.ink,{w:700})+T(236,114,inr(D.monthBudget),11,PB.mute);
+  var px=314-(314-104)*pace;out+=line(34,px,216,px,PB.ink,1.2,' stroke-dasharray="2 4" stroke-opacity=".55"')+T(236,px+4,'Pace, day '+TODAY,10.5,PB.mute);
+  out+=T(236,230,Math.round(fr*100)+'%',54,PB.coral,{w:800,fam:FONT_DISP})+T(236,250,'of the budget is used',12.5,PB.ink,{w:700})+T(236,265,inr(D.total)+' spent',11,PB.mute);
+  out+=icon('piggy',250,298,30,PB.brown,PB.sand)+T(272,296,inr(D.monthBudget-D.total),17,PB.ink,{w:800,fam:FONT_DISP})+T(272,310,'still in the jar',10.5,PB.mute);
+  return pwrap(w,h,'The budget jar','Filled with what you have spent so far',out,defs);
+}
+
+/* P4 Where every Rs 100 goes: 10 x 10 icon waffle */
+function P4(seed,pal,w,h){
+  var D=makeData(seed),out='',cs=25,x0=22,y0=64,i;
+  var raw=D.cats.map(function(c){return c.v/D.total*100}),cnt=raw.map(Math.floor),rem=100-cnt.reduce(function(a,b){return a+b},0);
+  raw.map(function(v,i){return[v-Math.floor(v),i]}).sort(function(a,b){return b[0]-a[0]}).slice(0,rem).forEach(function(e){cnt[e[1]]++});
+  var seq=[];cnt.forEach(function(n,ci){for(i=0;i<n;i++)seq.push(ci)});
+  for(i=0;i<100;i++){var c=D.cats[seq[i]],cx=x0+(i%10)*cs,cy=y0+Math.floor(i/10)*cs;
+    out+=rect(cx,cy,cs-3,cs-3,c.col,6)+icon(c.icon,cx+(cs-3)/2,cy+(cs-3)/2,14,'#fff',null,2)}
+  var lx=x0+10*cs+16;
+  D.cats.slice().forEach(function(c,k){var y=78+k*35;
+    out+=icon(c.icon,lx+10,y+6,20,c.col,null,1.9)+T(lx+28,y+3,c.k,12,PB.ink,{w:700})+T(lx+28,y+17,'₹'+cnt[k]+' of every ₹100',10.5,PB.mute)});
+  return pwrap(w,h,'Where every ₹100 goes','One icon is ₹1 of every ₹100 you spent',out);
+}
+
+/* P5 Receipt tape with dotted leaders */
+function P5(seed,pal,w,h){
+  var D=makeData(seed),R=RNG(seed+11),out='',x0=64,x1=w-64,mono="ui-monospace,'SFMono-Regular',Consolas,'Courier New',monospace",i,left=D.monthBudget-D.total;
+  var tooth=8,d='M'+x0+' 20';
+  for(i=0;x0+i*tooth<x1;i++)d+='L'+f(x0+i*tooth+tooth/2)+' 13L'+f(Math.min(x1,x0+(i+1)*tooth))+' 20';
+  d+='L'+x1+' 322';for(i=Math.ceil((x1-x0)/tooth);i>0;i--)d+='L'+f(x0+(i-.5)*tooth)+' 329L'+f(x0+(i-1)*tooth)+' 322';
+  d+='Z';
+  out+=pth(d,'#000',' opacity=".08" transform="translate(4 5)"')+pth(d,'#fffefa',' stroke="#e3d9c8" stroke-width="1"');
+  out+=T(w/2,52,'HISAAB',22,PB.ink,{w:800,a:'middle',fam:FONT_DISP,ls:2})+T(w/2,68,'MONTHLY RECEIPT · '+MONTH.name.toUpperCase()+' '+MONTH.year,9.5,PB.mute,{a:'middle',fam:mono});
+  out+=line(x0+16,80,x1-16,80,PB.ink,1,' stroke-dasharray="4 3"');
+  D.cats.slice().sort(function(a,b){return b.v-a.v}).forEach(function(c,k){
+    var y=100+k*19;out+=T(x0+18,y,c.k.toUpperCase(),11.5,PB.ink,{fam:mono,w:700})+T(x1-18,y,num(c.v),11.5,PB.ink,{fam:mono,a:'end'});
+    var lx=x0+18+c.k.length*7.3+6,rx=x1-18-num(c.v).length*7.1-6;out+=line(lx,y-3,rx,y-3,PB.mute,1.4,' stroke-dasharray="0.1 4" stroke-linecap="round"');
+  });
+  out+=line(x0+16,236,x1-16,236,PB.ink,1.2)+line(x0+16,239,x1-16,239,PB.ink,1.2);
+  out+=T(x0+18,258,'TOTAL',14,PB.ink,{fam:mono,w:700})+T(x1-18,258,inr(D.total),15,PB.ink,{fam:mono,w:700,a:'end'});
+  out+=T(x0+18,274,'BUDGET LEFT',10.5,PB.mute,{fam:mono})+T(x1-18,274,inr(left),10.5,PB.mute,{fam:mono,a:'end'});
+  var bx=x0+24;while(bx<x1-24){var bw=R.pick([1.5,1.5,3,4.5]);out+=rect(bx,284,bw,22,PB.ink);bx+=bw+R.pick([1.5,3,4.5])}
+  out+=T(w/2,319,'THANK YOU. SEE YOU NEXT MONTH',8.5,PB.mute,{a:'middle',fam:mono});
+  return pwrap(w,h,'','',out,'','#e9e0d1');
+}
+
+/* P6 Thermometer gauge with a pace marker */
+function P6(seed,pal,w,h){
+  var D=makeData(seed),out='',defs='',fr=D.total/D.monthBudget,top=84,bot=262,tx=88,tw=26,Y=function(v){return bot-(v/D.monthBudget)*(bot-top)};
+  defs+='<linearGradient id="p6g" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ea4535"/><stop offset="1" stop-color="#ff8a5c"/></linearGradient>';
+  out+=rect(tx-tw/2,top-14,tw,bot-top+36,'#fffdfa',tw/2,' stroke="'+PB.ink+'" stroke-width="3"');
+  out+=circ(tx,bot+34,26,'#fffdfa',' stroke="'+PB.ink+'" stroke-width="3"');
+  var my=Y(Math.min(D.total,D.monthBudget*1.04));
+  out+=rect(tx-7,my,14,bot+34-my,'url(#p6g)',0)+circ(tx,bot+34,18,'url(#p6g)')+rect(tx-7,my-1,14,6,'#ff8a5c',3);
+  out+=rect(tx-tw/2+6,top-4,3,bot-top-8,'#ffffff',1.5,' opacity=".7"');
+  [0,5000,10000,15000].forEach(function(v){out+=line(tx+tw/2+4,Y(v),tx+tw/2+14,Y(v),PB.ink,1.4)+T(tx+tw/2+20,Y(v)+4,v?num(v):'0',10.5,PB.mute)});
+  out+=line(tx+tw/2+4,Y(D.monthBudget),tx+tw/2+20,Y(D.monthBudget),PB.ink,2)+T(tx+tw/2+26,Y(D.monthBudget)+4,'Budget '+num(D.monthBudget),10.5,PB.ink,{w:700});
+  var pv=D.monthBudget*TODAY/MONTH.days,py=Y(pv);
+  out+=pth('M'+(tx-tw/2-4)+' '+f(py)+'l-9 -6v12z',PB.ink)+T(tx-tw/2-16,py-10,'Pace',10.5,PB.ink,{a:'end',w:700})+T(tx-tw/2-16,py+16,'day '+TODAY,10.5,PB.mute,{a:'end'});
+  out+=T(222,150,Math.round(fr*100)+'%',60,PB.coral,{w:800,fam:FONT_DISP})+T(222,172,'of the month budget',12.5,PB.ink,{w:700});
+  var over=D.total>pv;
+  out+=T(222,206,inr(D.total),20,PB.ink,{w:800,fam:FONT_DISP})+T(222,222,'spent so far',11,PB.mute);
+  out+=T(222,252,inr(D.monthBudget-D.total),20,PB.ink,{w:800,fam:FONT_DISP})+T(222,268,'to go',11,PB.mute);
+  out+=rect(222,284,190,28,over?'#ffe1db':'#dff3ea',14)+T(317,302,over?inr(D.total-pv)+' ahead of pace':inr(pv-D.total)+' under pace',11.5,over?'#a8281a':'#0d6b59',{w:700,a:'middle'});
+  return pwrap(w,h,'Budget thermometer','Mercury is spend, the arrow is where you should be on day '+TODAY,out,defs);
+}
+
+/* P7 Battery: how much of the month is left */
+function P7(seed,pal,w,h){
+  var D=makeData(seed),out='',left=D.monthBudget-D.total,fr=clamp(left/D.monthBudget,0,1),segs=10,on=Math.max(fr>0?1:0,Math.round(fr*segs)),bx=24,by=70,bw=360,bh=84,days=MONTH.days-TODAY;
+  var col=fr<.2?'#ea4535':fr<.5?'#f2a31b':'#0d8a74';
+  out+=rect(bx,by,bw,bh,'#fffdfa',22,' stroke="'+PB.ink+'" stroke-width="4"')+rect(bx+bw+3,by+bh/2-17,12,34,PB.ink,5);
+  var sw=(bw-24-(segs-1)*5)/segs,i;
+  for(i=0;i<segs;i++){var x=bx+12+i*(sw+5);out+=rect(x,by+12,sw,bh-24,i<on?col:'#efe7da',8)}
+  out+=T(24,216,Math.round(fr*100)+'%',58,col,{w:800,fam:FONT_DISP})+T(190,194,'charge left',15,PB.ink,{w:700})+T(190,212,inr(left)+' of '+inr(D.monthBudget),11.5,PB.mute);
+  out+=rect(24,238,w-48,70,'#fffdfa',18);
+  out+=icon('bolt',54,273,26,col,lighten(col,.7));
+  out+=T(78,266,days+' days to go',15,PB.ink,{w:800,fam:FONT_DISP})+T(78,284,inr(left/days)+' a day keeps you in the green',11.5,PB.mute)+T(78,299,'Your usual day is '+inr(D.total/MONTH.days),10.5,PB.mute);
+  out+=icon('phone',w-50,273,26,PB.ink,'#ffd9a3');
+  return pwrap(w,h,'Month battery','How much of the budget is left in the tank',out);
+}
+
+/* P8 Calendar where every day is a coin sized by spend */
+function P8(seed,pal,w,h){
+  var D=makeData(seed),out='',cw=52,chh=38,x0=(w-cw*7)/2,y0=84,mx=Math.max.apply(null,D.days),d;
+  DOW.forEach(function(n,i){out+=T(x0+i*cw+cw/2,y0-9,n.charAt(0),10.5,PB.mute,{a:'middle',w:700})});
+  for(d=0;d<MONTH.days;d++){
+    var pos=MONTH.startDow+d,cx=x0+(pos%7)*cw+cw/2,cy=y0+Math.floor(pos/7)*chh+chh/2+1,v=D.days[d],r=Math.max(3.5,Math.sqrt(v/mx)*16.5),over=v>D.budget,pk=d===D.peak;
+    out+=T(cx-cw/2+4,cy-chh/2+9,d+1,8.5,PB.mute,{op:.9});
+    cx+=5;
+    out+=circ(cx,cy+1,r,over?'#f65c4b':'#ffd9a3',' stroke="'+(over?'#a8281a':'#e2a24a')+'" stroke-width="1.6"');
+    if(r>9)out+=rupee(cx,cy+1,r*.95,over?'#fff':PB.brown,Math.max(1.2,r*.1),1);
+    if(pk)out+=circ(cx,cy+1,r+4,'none',' stroke="'+PB.ink+'" stroke-width="1.6" stroke-dasharray="3 3"');
+  }
+  var ly=y0+6*chh+16;
+  out+=circ(x0+8,ly,6,'#ffd9a3',' stroke="#e2a24a" stroke-width="1.4"')+T(x0+20,ly+4,'under '+inr(D.budget),10.5,PB.mute)+circ(x0+112,ly,6,'#f65c4b',' stroke="#a8281a" stroke-width="1.4"')+T(x0+124,ly+4,'over budget',10.5,PB.mute)+T(x0+cw*7,ly+4,'Dashed ring = peak',10.5,PB.ink,{a:'end',w:700});
+  return pwrap(w,h,'Coin calendar','Bigger coin, bigger day',out);
+}
+
+/* P9 Weekday cups: stacked chai icons per weekday */
+function P9(seed,pal,w,h){
+  var D=makeData(seed),out='',tot=[0,0,0,0,0,0,0],cnt=[0,0,0,0,0,0,0],d,i,k;
+  for(d=0;d<30;d++){tot[dowOf(d)]+=D.days[d];cnt[dowOf(d)]++}
+  var avg=tot.map(function(v,i){return v/cnt[i]}),mx=Math.max.apply(null,avg),unit=Math.ceil(mx/6/50)*50,base=282,step=33,sp=(w-44)/7;
+  out+=line(22,base+8,w-22,base+8,PB.line,1.5);
+  for(i=0;i<7;i++){
+    var x=22+i*sp+sp/2,n=avg[i]/unit,wk=i>=5,st=wk?'#b8281a':PB.brown,tint=wk?'#ffb7a8':PB.sand;
+    for(k=0;k<Math.ceil(n);k++){var part=Math.min(1,n-k),y=base-14-k*step;
+      out+='<g opacity="'+(part<.99?f2(.35+.4*part):1)+'">'+icon('chai',x,y,36,st,tint,1.5)+'</g>'}
+    out+=T(x,base-14-Math.ceil(n)*step-8,inr(avg[i]),10.5,wk?'#b8281a':PB.ink,{w:800,a:'middle'});
+    out+=T(x,base+25,DOW[i],11.5,wk?'#b8281a':PB.ink,{w:700,a:'middle'});
+  }
+  out+=T(22,326,'Average spend per day of the week. One cup is '+inr(unit),10.5,PB.mute);
+  return pwrap(w,h,'Weekday cups','Weekends pour the most',out);
+}
+
+/* P10 Timeline: the biggest single day in each category, in date order */
+function P10(seed,pal,w,h){
+  var D=makeData(seed),out='',items=D.cats.map(function(c){var row=D.mat[c.i],mx=Math.max.apply(null,row);return c.k==='Rent'?{c:c,v:c.v,d:0}:{c:c,v:mx,d:row.indexOf(mx)}}); // rent is one payment on the 1st
+  items=items.sort(function(a,b){return b.v-a.v}).slice(0,6).sort(function(a,b){return a.d-b.d});
+  var ly=190,x0=48,x1=w-48,mxv=items[0].v,n=items.length;
+  items.forEach(function(it){if(it.v>mxv)mxv=it.v});
+  out+=line(24,ly,w-24,ly,PB.ink,3,' stroke-linecap="round"');
+  items.forEach(function(it,i){
+    var x=x0+i*(x1-x0)/(n-1),up=i%2===0,r=15+Math.sqrt(it.v/mxv)*10,ty=up?ly-r-34:ly+r+34;
+    out+=line(x,ly,x,up?ly-r-4:ly+r+4,it.c.col,2.5)+circ(x,ly,5,PB.ink);
+    out+=circ(x,up?ly-r-8:ly+r+8,r,it.c.col)+icon(it.c.icon,x,up?ly-r-8:ly+r+8,r*1.05,'#fff');
+    var yy=up?ly-2*r-8-38:ly+2*r+8+18;
+    out+=T(x,yy,it.c.k,11.5,PB.ink,{w:700,a:'middle'})+T(x,yy+13,MONTH.short+' '+(it.d+1),10.5,PB.mute,{a:'middle'})+T(x,yy+26,inr(it.v),11.5,it.c.col,{w:800,a:'middle'});
+  });
+  return pwrap(w,h,'Biggest days','The costliest day in each category, in date order',out);
+}
+
+/* P11 Rupee-note stacks: heights compared */
+function P11(seed,pal,w,h){
+  var D=makeData(seed),out='',unit=500,th=4.2,base=270,nw=92,dx=13,dy=8,prev=D.prev.reduce(function(a,b){return a+b},0);
+  var cols=[{n:'Last month',v:prev,c:'#a9d6c4'},{n:MONTH.name,v:D.total,c:'#7bc4a4'},{n:'Budget',v:D.monthBudget,c:'#ffd9a3'}];
+  var bY=base-Math.round(D.monthBudget/unit)*th;
+  out+=line(22,base+10,w-22,base+10,PB.line,1.5);
+  cols.forEach(function(s,i){
+    var x=44+i*134,n=Math.max(1,Math.round(s.v/unit)),k,edge=darken(s.c,.18);
+    for(k=0;k<n;k++){var y=base-k*th;
+      out+=pth('M'+f(x+nw)+' '+f(y)+'l'+dx+' -'+dy+'v-'+th+'l-'+dx+' '+dy+'z',edge)+rect(x,y-th,nw,th,k%2?s.c:lighten(s.c,.1),0,' stroke="'+darken(s.c,.25)+'" stroke-width=".5"')}
+    var ty=base-n*th;
+    out+=pth('M'+x+' '+f(ty)+'l'+dx+' -'+dy+'h'+nw+'l-'+dx+' '+dy+'z',lighten(s.c,.35),' stroke="'+darken(s.c,.25)+'" stroke-width=".8"');
+    out+=rupee(x+nw/2+dx/2-dx/2+2,ty-dy/2,14,darken(s.c,.45),1.6,1);
+    out+=T(x+nw/2+dx/2,ty-dy-9,inr(s.v),14,PB.ink,{w:800,a:'middle',fam:FONT_DISP});
+    out+=T(x+nw/2+dx/2,base+30,s.n,12,PB.ink,{w:700,a:'middle'})+T(x+nw/2+dx/2,base+44,n+' notes of ₹'+unit,10,PB.mute,{a:'middle'});
+  });
+  out+=line(22,bY-dy+4,w-22,bY-dy+4,PB.ink,1,' stroke-dasharray="4 4" stroke-opacity=".5"');
+  out+=icon('note',w-34,bY-dy-12,18,PB.brown,PB.sand);
+  return pwrap(w,h,'Note stacks','Each note is '+inr(unit)+'; taller means more',out);
+}
+
+/* P12 Bags of shopping vs plates of food */
+function P12(seed,pal,w,h){
+  var D=makeData(seed),out='',u=200,sh=D.cats[5].v,fd=D.cats[1].v,nb=Math.round(sh/u),nf=Math.round(fd/u),i;
+  out+=rect(22,66,w-44,92,'#fffdfa',20)+rect(22,168,w-44,106,'#fffdfa',20);
+  out+=T(38,96,nb,40,'#b45309',{w:800,fam:FONT_DISP})+T(38,116,'bags of',11.5,PB.mute)+T(38,130,'shopping',12,PB.ink,{w:700})+T(38,146,inr(sh),10.5,PB.mute);
+  for(i=0;i<nb;i++)out+=icon('bag',128+i*40,112,34,'#b45309','#ffd9a3',1.6);
+  out+=T(38,206,nf,40,'#0d8a74',{w:800,fam:FONT_DISP})+T(38,226,'plates of',11.5,PB.mute)+T(38,240,'food',12,PB.ink,{w:700})+T(38,256,inr(fd),10.5,PB.mute);
+  for(i=0;i<nf;i++)out+=icon('fork',128+(i%8)*38,198+Math.floor(i/8)*40,32,'#0d8a74','#bfe8dc',1.6);
+  var ratio=fd/sh;
+  out+=rect(22,288,w-44,34,PB.ink,17)+T(w/2,309,'Food cost '+ratio.toFixed(1)+'x what shopping did',12.5,'#fff',{w:700,a:'middle'});
+  out+=T(w-30,60,'1 icon = '+inr(u),10.5,PB.mute,{a:'end'});
+  return pwrap(w,h,'Bags vs plates','Shopping against food, same scale',out);
+}
+
+/* =====================================================================
+   REGISTRIES. Add, remove or reorder tiles here.
+   fn(seed, palette, w, h) -> SVG string
+   ===================================================================== */
+var ARTWORKS=[
+  {id:'A1', name:'Contour Atlas',    desc:'Topographic contour lines from marching squares over layered noise.',fn:A1, w:960,h:540},
+  {id:'A2', name:'Flow Ribbons',     desc:'Tapering ribbons that follow a noise flow field.',fn:A2, w:960,h:540},
+  {id:'A3', name:'Rangoli Mandala',  desc:'Radially symmetric rings of petals, dots, scallops and diamonds.',fn:A3, w:960,h:540},
+  {id:'A4', name:'Truchet Weave',    desc:'Quarter-circle tiles that braid into outlined ribbons.',fn:A4, w:960,h:540},
+  {id:'A5', name:'Mesh Blobs',       desc:'Soft overlapping blobs with radial gradients and glassy highlights.',fn:A5, w:960,h:540},
+  {id:'A6', name:'Isometric Skyline',desc:'A cube-tower city on an isometric grid under a low sun.',fn:A6, w:960,h:540},
+  {id:'A7', name:'Paper Hills',      desc:'Layered cut-paper hills with cast shadows and a sun.',fn:A7, w:960,h:540},
+  {id:'A8', name:'Sine Stripes',     desc:'Phase-shifted sine bands that swell like a flag.',fn:A8, w:960,h:540},
+  {id:'A9', name:'Constellation',    desc:'A network of nodes joined to their neighbours, one path lit.',fn:A9, w:960,h:540},
+  {id:'A10',name:'Spirograph',       desc:'Hypotrochoids and rose curves layered into a spinning bloom.',fn:A10,w:960,h:540},
+  {id:'A11',name:'Bubble Pack',      desc:'Circle packing from big to small, a mix of fills and rings.',fn:A11,w:960,h:540},
+  {id:'A12',name:'Memphis Confetti', desc:'Squiggles, arcs, dots and plus signs scattered with breathing room.',fn:A12,w:960,h:540},
+  {id:'A13',name:'Halftone Glow',    desc:'A hex halftone grid whose dot size follows a glowing field.',fn:A13,w:960,h:540},
+  {id:'A14',name:'Coin Rain',        desc:'Tilted rupee coins tumbling down with faint motion streaks.',fn:A14,w:960,h:540}
+];
+var CHARTS=[
+  {id:'C1', name:'Donut',            desc:'Centre total with leader-line labels on both sides.',fn:C1, w:440,h:340},
+  {id:'C2', name:'Radial Bars',      desc:'Arc length is the amount; labels fill the empty quadrant.',fn:C2, w:440,h:340},
+  {id:'C3', name:'Sunburst',         desc:'Categories inside, their sub-items on the outer ring.',fn:C3, w:440,h:340},
+  {id:'C4', name:'Treemap',          desc:'Squarified rectangles sized by spend.',fn:C4, w:440,h:340},
+  {id:'C5', name:'Stacked Area',     desc:'30 days stacked by category, labelled at the right edge.',fn:C5, w:440,h:340},
+  {id:'C6', name:'Calendar Heat',    desc:'A Monday-first month grid shaded against the daily budget.',fn:C6, w:440,h:340},
+  {id:'C7', name:'Waffle',           desc:'One hundred squares, one per percent of the month.',fn:C7, w:440,h:340},
+  {id:'C8', name:'Bubbles',          desc:'Packed bubbles whose area is the amount spent.',fn:C8, w:440,h:340},
+  {id:'C9', name:'Lollipop Ranking', desc:'Categories ranked with an icon on each stem.',fn:C9, w:440,h:340},
+  {id:'C10',name:'Budget Rings',     desc:'Three concentric progress rings; a second lap means over budget.',fn:C10,w:440,h:340},
+  {id:'C11',name:'Small Multiples',  desc:'A sparkline panel for every category plus the total.',fn:C11,w:440,h:340},
+  {id:'C12',name:'Ridgeline',        desc:'Overlapping daily rhythms, each scaled to its own peak.',fn:C12,w:440,h:340},
+  {id:'C13',name:'Rank Shift',       desc:'Bump chart of category ranks, last month to this month.',fn:C13,w:440,h:340},
+  {id:'C14',name:'Money Flow',       desc:'Sankey-style bands from payment mode to category.',fn:C14,w:440,h:340},
+  {id:'C15',name:'Bars vs Budget',   desc:'Daily bars, a dashed budget line and the peak day called out.',fn:C15,w:440,h:340}
+];
+var PICTORIALS=[
+  {id:'P1', name:'Chai Count',       desc:'An icon array of every chai you had this month.',fn:P1, w:440,h:340},
+  {id:'P2', name:'Coin Towers',      desc:'One tower per category, one coin for every ₹250.',fn:P2, w:440,h:340},
+  {id:'P3', name:'Budget Jar',       desc:'A jar that fills to the share of budget used.',fn:P3, w:440,h:340},
+  {id:'P4', name:'Every ₹100',  desc:'A 10 x 10 icon waffle of where each hundred goes.',fn:P4, w:440,h:340},
+  {id:'P5', name:'Receipt Tape',     desc:'The month as a till receipt with dotted leaders.',fn:P5, w:440,h:340},
+  {id:'P6', name:'Thermometer',      desc:'Mercury for spend, an arrow for where you should be.',fn:P6, w:440,h:340},
+  {id:'P7', name:'Month Battery',    desc:'How much charge is left in the budget, and for how many days.',fn:P7, w:440,h:340},
+  {id:'P8', name:'Coin Calendar',    desc:'Every day of the month as a coin sized by spend.',fn:P8, w:440,h:340},
+  {id:'P9', name:'Weekday Cups',     desc:'Spend per weekday as stacks of chai cups.',fn:P9, w:440,h:340},
+  {id:'P10',name:'Biggest Days',     desc:'A timeline of the costliest day in each category.',fn:P10,w:440,h:340},
+  {id:'P11',name:'Note Stacks',      desc:'Rupee-note stacks comparing last month, this month and budget.',fn:P11,w:440,h:340},
+  {id:'P12',name:'Bags vs Plates',   desc:'Shopping bags against plates of food, on one scale.',fn:P12,w:440,h:340}
+];
+
+/* =====================================================================
+   PAGE: tiles, picks, shuffle, download
+   ===================================================================== */
+var SECTIONS=[
+  {el:'artworks',  no:'01 · ARTWORKS',  title:'Cover artworks',blurb:'Fourteen generative banners for the statement cover. Switch the palette under each tile. Each is 16:9 and fully vector.',reg:ARTWORKS,cls:'g-art',pal:true,base:false},
+  {el:'charts',    no:'02 · CHARTS',    title:'Chart styles',  blurb:'Fifteen ways to draw the same sample month: seven categories, 30 daily totals, payment modes and a daily budget of ₹645. Shuffle jitters the data.',reg:CHARTS,cls:'g-chart',pal:false,base:true},
+  {el:'pictorials',no:'03 · PICTORIALS',title:'Pictorials',    blurb:'Twelve isotype-style visuals built from hand-drawn stroke icons, using the same month of data.',reg:PICTORIALS,cls:'g-pic',pal:false,base:true}
+];
+var STATE={},REG={},PICK_KEY='hisaab-gallery-picks',picks=[];
+function newSeed(){return 10000+Math.floor(Math.random()*89999)}
+function hashSeed(id){var h=2166136261;for(var i=0;i<id.length;i++){h^=id.charCodeAt(i);h=Math.imul(h,16777619)}return 10000+((h>>>0)%89999)}
+function seedLabel(e){var s=STATE[e.id].seed;return s===0?'seed 0 · base data':'seed '+s}
+
+try{picks=JSON.parse(localStorage.getItem(PICK_KEY)||'[]')}catch(e){picks=[]}
+if(!Array.isArray(picks))picks=[];
+
+SECTIONS.forEach(function(S){
+  S.reg.forEach(function(e){
+    REG[e.id]=e;e.sec=S;
+    STATE[e.id]={seed:S.base?0:hashSeed(e.id),pal:'Coral'};
+  });
+});
+// restore seeds/palettes of picked tiles
+picks=picks.filter(function(p){return p&&REG[p.id]});
+picks.forEach(function(p){STATE[p.id]={seed:p.seed|0,pal:PALS[p.pal]?p.pal:'Coral'}});
+
+function renderTile(id){
+  var e=REG[id],st=STATE[id],el=document.getElementById('t-'+id),svg;
+  try{svg=e.fn(st.seed,PALS[st.pal],e.w,e.h)}
+  catch(err){console.error(id,err);svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+e.w+' '+e.h+'"><rect width="'+e.w+'" height="'+e.h+'" fill="#2b1d1d"/><text x="20" y="40" fill="#fff" font-size="20">Error in '+id+'</text></svg>'}
+  el._svg=svg;
+  el.querySelector('.stage').innerHTML=svg;
+  el.querySelector('.seed').textContent=seedLabel(e);
+  var sw=el.querySelectorAll('.sw button');for(var i=0;i<sw.length;i++)sw[i].setAttribute('aria-pressed',sw[i].dataset.pal===st.pal);
+}
+function paintPicks(){
+  var ids=picks.map(function(p){return p.id}),bar=document.getElementById('bar');
+  Object.keys(REG).forEach(function(id){
+    var t=document.getElementById('t-'+id),on=ids.indexOf(id)>-1,b=t.querySelector('.pick');
+    t.classList.toggle('sel',on);b.setAttribute('aria-pressed',on);b.textContent=on?'Picked ✓':'Pick this';
+  });
+  document.getElementById('picks').innerHTML=ids.length?'Picked <b>'+ids.length+'</b>: '+ids.join(', '):'No pick yet';
+  document.getElementById('barTxt').textContent=ids.length?'Your picks: '+ids.join(' · '):'';
+  bar.classList.toggle('on',ids.length>0);
+  try{localStorage.setItem(PICK_KEY,JSON.stringify(picks))}catch(e){}
+}
+function snapshot(id){var s=STATE[id];return{id:id,seed:s.seed,pal:s.pal}}
+function describe(p){var e=REG[p.id],bits=[p.seed===0?'base data':'seed '+p.seed];if(e.sec.pal)bits.push(p.pal);return p.id+' '+e.name+' ('+bits.join(', ')+')'}
+
+function buildPage(){
+  SECTIONS.forEach(function(S){
+    var host=document.getElementById(S.el),h='<div class="shead"><div class="no">'+S.no+'</div><h3>'+S.title+'</h3><p>'+S.blurb+'</p></div><div class="grid '+S.cls+'">';
+    S.reg.forEach(function(e){
+      h+='<article class="tile" id="t-'+e.id+'"><div class="art"><div class="stage"></div><span class="badge">'+e.id+'</span></div>'+
+        '<div class="tmeta"><h4>'+e.name+'</h4><p>'+e.desc+'</p></div>'+
+        '<div class="trow"><span class="seed"></span>'+(S.pal?'<div class="sw">'+PAL_KEYS.map(function(k){return '<button type="button" data-act="pal" data-pal="'+k+'" data-id="'+e.id+'" title="'+k+'" aria-label="'+k+' palette" class="'+(PALS[k].dark?'dk':'')+'" style="--c:'+PALS[k].sw+'"></button>'}).join('')+'</div>':'')+'</div>'+
+        '<div class="trow"><button type="button" class="pick" data-act="pick" data-id="'+e.id+'">Pick this</button><button type="button" class="mini" data-act="shuffle" data-id="'+e.id+'">Shuffle</button><a class="mini" href="#" download data-act="dl" data-id="'+e.id+'">Download SVG</a></div></article>';
+    });
+    host.innerHTML=h+'</div>';
+  });
+  Object.keys(REG).forEach(renderTile);
+  paintPicks();
+}
+
+document.addEventListener('click',function(ev){
+  var t=ev.target.closest('[data-act]');if(!t)return;
+  var id=t.dataset.id,act=t.dataset.act;
+  if(act==='pick'){var i=picks.findIndex(function(p){return p.id===id});if(i>-1)picks.splice(i,1);else picks.push(snapshot(id));paintPicks()}
+  else if(act==='shuffle'){STATE[id].seed=newSeed();renderTile(id);syncPick(id)}
+  else if(act==='pal'){STATE[id].pal=t.dataset.pal;renderTile(id);syncPick(id)}
+  else if(act==='dl'){
+    var el=document.getElementById('t-'+id),st=STATE[id],blob=new Blob(['<?xml version="1.0" encoding="UTF-8"?>\n'+el._svg],{type:'image/svg+xml'});
+    t.href=URL.createObjectURL(blob);t.download='hisaab-'+id+'-seed'+st.seed+(REG[id].sec.pal?'-'+st.pal.toLowerCase():'')+'.svg';
+    setTimeout(function(){URL.revokeObjectURL(t.href)},4000);
+  }
+});
+function syncPick(id){var i=picks.findIndex(function(p){return p.id===id});if(i>-1){picks[i]=snapshot(id);paintPicks()}}
+document.getElementById('shufAll').onclick=function(){Object.keys(REG).forEach(function(id){STATE[id].seed=newSeed();renderTile(id);syncPick(id)})};
+document.getElementById('clear').onclick=function(){picks=[];paintPicks()};
+document.getElementById('copy').onclick=function(){
+  var t='I pick: '+picks.map(describe).join('; '),b=this;
+  try{navigator.clipboard&&navigator.clipboard.writeText(t)}catch(e){}
+  b.textContent='Copied';setTimeout(function(){b.textContent='Copy for chat'},1400);
+};
+buildPage();
+window.__gallery={ARTWORKS:ARTWORKS,CHARTS:CHARTS,PICTORIALS:PICTORIALS,STATE:STATE,renderTile:renderTile};
+</script>
+</body>
+</html>
