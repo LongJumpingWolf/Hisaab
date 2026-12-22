@@ -1,0 +1,4 @@
+Third-party files bundled for the PDF statement (all run in the browser, nothing is sent anywhere):
+- jspdf.umd.min.js        jsPDF 2.5.2, MIT licence, https://github.com/parallax/jsPDF
+- svg2pdf.umd.min.js      svg2pdf.js 2.2.4, MIT licence, https://github.com/yWorks/svg2pdf.js
+- pdf-fonts.js            DM Sans and Bricolage Grotesque (subsets), SIL Open Font License 1.1, https://github.com/google/fonts

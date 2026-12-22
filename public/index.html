@@ -895,6 +895,37 @@ button.tile:active{transform:scale(.97)}
 @media (prefers-reduced-motion:reduce){.bd *,.confetti i,.mcoin,.mbar i{animation:none!important}.confetti i{opacity:.0}.moment,.mcard{transition:none}}
 .calm .bd *,.calm .confetti i,.calm .mcoin{animation:none!important}
 @media(min-width:1000px) and (min-height:521px){.cap .bud{right:34px;top:96px}.cap{padding-bottom:78px}}
+
+/* ============================================================
+   Statement: bento tiles, cover artwork, charts
+   ============================================================ */
+.bento{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.bento .span2{grid-column:span 2}
+.bt{border-radius:24px;padding:14px 16px;min-width:0;position:relative;overflow:hidden;box-shadow:inset 0 1px 0 var(--top-hi)}
+.bt small{display:block;font-size:calc(11.5px*var(--fs));font-weight:600;opacity:.75;letter-spacing:.01em}
+.bt b{display:block;font-family:var(--display);font-size:calc(26px*var(--fs));font-weight:800;letter-spacing:-.04em;line-height:1.1;margin-top:3px}
+.bt>span{display:block;font-size:calc(12px*var(--fs));opacity:.75;margin-top:3px}
+.bt.cover{padding:0;aspect-ratio:3/1;width:100%;min-width:0;background:var(--surface-2)}
+.bt.cover .art{position:absolute;inset:0}.bt.cover .art svg{width:100%;height:100%;display:block}
+.bt.cover .plate{position:absolute;left:12px;bottom:12px;padding:9px 14px 10px;border-radius:16px;background:rgba(255,253,250,.94);color:#17140f;box-shadow:0 10px 24px -12px rgba(0,0,0,.5)}
+.bt.cover .plate small{font-size:calc(8.5px*var(--fs));letter-spacing:.14em;color:#7a7266;opacity:1}
+.bt.cover .plate b{font-size:calc(21px*var(--fs));margin:1px 0}
+.bt.cover .plate span{display:block;font-size:calc(11px*var(--fs));color:#7a7266;opacity:1;margin:0}
+.coverpick{display:flex;gap:6px;flex-wrap:wrap}
+.b-coral{background:radial-gradient(120% 90% at 100% 0%,rgba(255,255,255,.22),transparent 56%),linear-gradient(150deg,var(--hero-1),var(--hero-2) 60%,var(--hero-3));color:#fff;padding:18px}
+.b-coral .big{font-size:calc(44px*var(--fs));letter-spacing:-.05em;margin:4px 0 10px}
+.b-coral small{opacity:.9}
+.b-coral .chips{display:flex;flex-wrap:wrap;gap:6px}
+.b-sand{background:color-mix(in srgb,#ffd9a3 58%,var(--surface))}.b-sky{background:color-mix(in srgb,#b7e0ff 55%,var(--surface))}
+.b-lilac{background:color-mix(in srgb,#c9b8ff 50%,var(--surface))}.b-lime{background:color-mix(in srgb,#d6f26a 55%,var(--surface))}
+.b-sand,.b-sky,.b-lilac,.b-lime{color:var(--ink)}
+.bbar{height:7px;border-radius:7px;background:rgba(0,0,0,.12);overflow:hidden;margin-top:8px}.bbar i{display:block;height:100%;border-radius:7px;background:var(--ink);opacity:.85}
+.b-paper{background:#fffdfa;color:#17140f;box-shadow:0 0 0 1px rgba(23,20,15,.06),0 14px 28px -20px rgba(0,0,0,.35)}
+.b-paper.chart{padding:14px 12px 10px}
+.b-paper h4{margin:0;font-family:var(--display);font-size:calc(15px*var(--fs));font-weight:800;letter-spacing:-.02em}
+.b-paper p{margin:2px 0 4px;font-size:calc(11.5px*var(--fs));color:#7a7266}
+.b-paper.chart svg{display:block;width:100%;height:auto}
+@media(min-width:1000px) and (min-height:521px){.bento{grid-template-columns:repeat(4,1fr)}.bento .span2{grid-column:span 2}.bt.cover,.coverpick{grid-column:span 4}.b-coral{grid-column:span 2}.bt.cover{aspect-ratio:5/1}}
 </style>
 </head>
 <body>
@@ -950,6 +981,7 @@ button.tile:active{transform:scale(.97)}
 </defs></svg>
 
 <script src="smart.js"></script>
+<script src="art.js"></script>
 <main class="app" id="app">
   <div id="screen"></div>
   <div class="scrim" id="scrim"></div>
@@ -2309,6 +2341,7 @@ document.getElementById('app').addEventListener('click',function(e){
   if(d.pedit){var pe=PW().expenses.filter(function(x){return x.id===+d.pedit})[0];if(pe){editD={id:pe.id,title:pe.title,amt:String(pe.amt/100),cat:pe.cat,method:pe.method||'',when:localInput(pe.ts),orig:pe};go('editexp')}return}
   if(d.eeCat){editD.cat=d.eeCat;render();return}
   if(d.eeMeth){editD.method=editD.method===d.eeMeth?'':d.eeMeth;render();return}
+  if(d.cover){SET.cover=d.cover;saveSet();render();return}
   if(d.stmt){var sm=stmt.m+(+d.stmt),sy=stmt.y;if(sm<0){sm=11;sy--}else if(sm>11){sm=0;sy++}stmt={y:sy,m:sm};render();return}
   if(d.qCat){qaD.cat=d.qCat;drawQuick();return}
   if(d.qMeth){qaD.method=qaD.method===d.qMeth?'':d.qMeth;drawQuick();return}
@@ -2328,7 +2361,6 @@ document.getElementById('app').addEventListener('click',function(e){
   else if(a==='ee-del'){var ex0=editD.orig;commit('personalDelete',{id:editD.id}).then(function(r){if(r.ok){back();toastUndo('Expense deleted',undoPersonal(ex0))}})}
   else if(a==='stmt-pdf'){toast('Making your statement…');statementPDF(stmt.y,stmt.m).then(function(b){download('hisaab-statement-'+stmt.y+'-'+('0'+(stmt.m+1)).slice(-2)+'.pdf',b,'application/pdf');toast('Statement saved')},function(){toast('Could not make the PDF here')})}
   else if(a==='stmt-csv'){download('hisaab-statement-'+stmt.y+'-'+('0'+(stmt.m+1)).slice(-2)+'.csv',statementCSV(stmt.y,stmt.m),'text/csv;charset=utf-8');toast('CSV saved')}
-  else if(a==='stmt-all'){toast('Making your PDF…');walletPDF().then(function(b){download('hisaab-history-'+stampOf(Date.now())[0]+'.pdf',b,'application/pdf');toast('PDF saved')},function(){toast('Could not make the PDF here')})}
   else if(a==='sub-save'){var sa=subAmt();if(!subD.title.trim()||!sa)return;var pl={title:subD.title,amt:sa,cat:subD.cat,freq:subD.freq,day:subD.freq==='weekly'?subD.wd:subD.dom,month:subD.month};if(subD.id)pl.id=subD.id;
     commit(subD.id?'recurringUpdate':'recurringAdd',pl).then(function(r){if(r.ok){var was=subD.id;back();toast(was?'Subscription updated':'Subscription added')}})}
   else if(a==='sub-toggle'){commit('recurringToggle',{id:subD.id}).then(function(r){if(r.ok){back();toast(r.result&&r.result.active?'Resumed':'Paused. Nothing will be charged.')}})}
@@ -2354,7 +2386,6 @@ document.getElementById('app').addEventListener('click',function(e){
   else if(a==='cash-do'){var gg=G(gid),outc=d.dir==='out',vv=bill(gg,d.x).net;closeSheet();if(!vv)return;commit('addPayment',{gid:gid,from:outc?ME:d.x,to:outc?d.x:ME,amt:Math.abs(vv),method:'Cash'}).then(function(r){if(r.ok){render();toast('Cash payment recorded. You can undo it from the bill.')}})}
   else if(a==='view-proof'){showProof(d.p)}
   else if(a==='undo-pay'){var pid=+d.id;if(undoArm!==pid){undoArm=pid;render();setTimeout(function(){if(undoArm===pid){undoArm=null;render()}},4000);return}undoArm=null;commit('undoPayment',{gid:gid,id:pid}).then(function(r){if(r.ok){render();toast('Payment undone. The amount is due again.')}})}
-  else if(a==='wallet-pdf'){toast('Making your PDF…');walletPDF().then(function(b){download('hisaab-history-'+stampOf(Date.now())[0]+'.pdf',b,'application/pdf');toast('PDF saved')},function(){toast('Could not make the PDF')})}
   else if(a==='copy-amt'){copyText((+d.amt/100).toFixed(2),'Amount copied: '+inr(+d.amt))}
   else if(a==='mk-group'){commit('createGroup',{name:newG.name,ico:newG.ico,emails:newG.emails}).then(function(r){if(r.ok){gid=r.result.gid;tab='exp';newG={name:'',ico:'plane',emails:[]};stack.pop();go('group');toast('Group created')}})}
   else if(a==='t-dark'){SET.theme=isDark()?'light':'dark';saveSet();document.documentElement.setAttribute('data-theme',SET.theme);render()}
@@ -2407,49 +2438,6 @@ function historyItems(){
 }
 function historyTotals(){var t={personal:0,shares:0,sent:0,recv:0};historyItems().forEach(function(h){if(h.k==='personal')t.personal-=h.amt;else if(h.k==='share')t.shares-=h.amt;else if(h.k==='sent')t.sent-=h.amt;else t.recv+=h.amt});return t}
 
-function pdfFromJpegs(jpgs,W,H){
-  var enc=new TextEncoder(),parts=[],off=0,xref=[];
-  function put(x){var b=typeof x==='string'?enc.encode(x):x;parts.push(b);off+=b.length}
-  function obj(n,body){xref[n]=off;put(n+' 0 obj\n'+body+'\nendobj\n')}
-  put('%PDF-1.4\n');put(new Uint8Array([37,226,227,207,211,10]));
-  var n=jpgs.length,kids=[];for(var i=0;i<n;i++)kids.push((3+i*3)+' 0 R');
-  obj(1,'<< /Type /Catalog /Pages 2 0 R >>');obj(2,'<< /Type /Pages /Kids ['+kids.join(' ')+'] /Count '+n+' >>');
-  jpgs.forEach(function(j,i){var pg=3+i*3,ct=pg+1,im=pg+2,cs='q 595 0 0 842 0 0 cm /Im0 Do Q';
-    obj(pg,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Im0 '+im+' 0 R >> >> /Contents '+ct+' 0 R >>');
-    obj(ct,'<< /Length '+cs.length+' >>\nstream\n'+cs+'\nendstream');
-    xref[im]=off;put(im+' 0 obj\n<< /Type /XObject /Subtype /Image /Width '+W+' /Height '+H+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+j.length+' >>\nstream\n');put(j);put('\nendstream\nendobj\n');
-  });
-  var total=3+n*3,xo=off;put('xref\n0 '+total+'\n0000000000 65535 f \n');
-  for(var k=1;k<total;k++)put(('0000000000'+xref[k]).slice(-10)+' 00000 n \n');
-  put('trailer\n<< /Size '+total+' /Root 1 0 R >>\nstartxref\n'+xo+'\n%%EOF\n');
-  return new Blob(parts,{type:'application/pdf'});
-}
-/* every page is drawn as a picture, so rupee signs and any language print correctly */
-function walletPDF(){
-  var W=1240,H=1754,M=90,RH=62,fam='system-ui,-apple-system,"Segoe UI",Roboto,sans-serif',items=historyItems(),tot=historyTotals(),bud=PW().budget,spent=monthSpend();
-  var pages=[],c,k,y;
-  function newPage(){c=document.createElement('canvas');c.width=W;c.height=H;k=c.getContext('2d');k.fillStyle='#fff';k.fillRect(0,0,W,H);pages.push(c);y=M}
-  function T(t,x,yy,font,col,al){k.font=font;k.fillStyle=col;k.textAlign=al||'left';k.fillText(t,x,yy)}
-  function fit(t,w,font){k.font=font;if(k.measureText(t).width<=w)return t;while(t.length>1&&k.measureText(t+'…').width>w)t=t.slice(0,-1);return t+'…'}
-  function head(){T('Hisaab',M,y+34,'700 40px '+fam,'#0f1722');T('Transaction history · '+PEOPLE[ME].n,M+170,y+32,'500 26px '+fam,'#6b7686');T(new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}),W-M,y+32,'500 26px '+fam,'#6b7686','right');y+=62;k.fillStyle='#0f1722';k.fillRect(M,y,W-2*M,3);y+=30}
-  function colHead(){T('DATE',M,y+22,'600 20px '+fam,'#6b7686');T('DETAILS',M+190,y+22,'600 20px '+fam,'#6b7686');T('AMOUNT',W-M,y+22,'600 20px '+fam,'#6b7686','right');y+=40;k.fillStyle='#d8dee8';k.fillRect(M,y,W-2*M,2);y+=8}
-  newPage();head();
-  T('Summary',M,y+30,'700 30px '+fam,'#0f1722');y+=52;
-  [['Monthly budget',inr(bud)],['Spent in the last 30 days',inr(spent)],['      of which your own spending',inr(personalSpend30())],['      of which your share of group bills',inr(groupShare30())],['Still owed to friends right now',inr(owedToOthers())],
-   ['All time: personal spending',inr(tot.personal)],['All time: your share of group bills',inr(tot.shares)],['All time: paid to friends',inr(tot.sent)],['All time: received from friends',inr(tot.recv)]].forEach(function(r){T(r[0],M,y+24,'500 24px '+fam,'#3b4757');T(r[1],W-M,y+24,'600 24px '+fam,'#0f1722','right');y+=40});
-  y+=24;T('Transactions ('+items.length+')',M,y+30,'700 30px '+fam,'#0f1722');y+=48;colHead();
-  if(!items.length){T('Nothing recorded yet.',M,y+40,'500 26px '+fam,'#6b7686')}
-  items.forEach(function(h){
-    if(y+RH>H-M-40){newPage();head();colHead()}
-    var d=new Date(h.ts),ds=d.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'2-digit'});
-    T(ds,M,y+28,'500 22px '+fam,'#3b4757');T(fit(h.title,W-2*M-190-260,'600 25px '+fam),M+190,y+26,'600 25px '+fam,'#0f1722');T(fit(h.sub,W-2*M-190-260,'500 19px '+fam),M+190,y+50,'500 19px '+fam,'#6b7686');
-    var pos=h.amt>0,neutral=h.k==='sent';T((pos?'+ ':'− ')+inr(Math.abs(h.amt)),W-M,y+34,'700 26px ui-monospace,Consolas,monospace',neutral?'#3b4757':pos?'#157347':'#c0392b','right');
-    k.fillStyle='#eef1f6';k.fillRect(M,y+RH-2,W-2*M,2);y+=RH;
-  });
-  pages.forEach(function(p,i){var kk=p.getContext('2d');kk.font='500 20px '+fam;kk.fillStyle='#9aa4b2';kk.textAlign='center';kk.fillText('Page '+(i+1)+' of '+pages.length+' · Generated by Hisaab · Personal record, only you can see this',W/2,H-44)});
-  return Promise.all(pages.map(function(p){return new Promise(function(res){p.toBlob(function(b){b.arrayBuffer().then(function(a){res(new Uint8Array(a))})},'image/jpeg',0.82)})})).then(function(j){return pdfFromJpegs(j,W,H)});
-}
-
 /* ---------- payment mode, dates, edit, undo ---------- */
 var MICON={UPI:'phone',Card:'card',Cash:'cash',Other:'more'};
 function inrR(p){return inr(Math.round(p/100)*100)}
@@ -2496,77 +2484,129 @@ function forecastHTML(){var f=forecastFor();if(!f.ready)return '';var over=f.dif
   return '<div class="fcast '+(over?'bad':'good')+'"><span class="fi">'+ico('trend')+'</span><div><b>On pace for '+inrR(f.projected)+' by month end</b><span>'+(over?'<em>'+inrR(-f.diff)+' over</em> your '+inr(f.budget)+' budget':'<em>'+inrR(f.diff)+' under</em> your '+inr(f.budget)+' budget')+(f.pending?' · includes '+inrR(f.pending)+' still due':'')+'</span></div></div>'}
 
 /* ---------- the statement ---------- */
+/* ---------- the statement: one model, a bento screen, and a true vector PDF ---------- */
+var COVER_PICKS=[{id:'A1',kind:'contour',name:'Contour',seed:20017,pal:'Coral'},{id:'A2',kind:'ribbons',name:'Ribbons',seed:57822,pal:'Mono'},{id:'A3',kind:'rangoli',name:'Rangoli',seed:95627,pal:'Dusk'},{id:'A4',kind:'weave',name:'Weave',seed:10990,pal:'Dusk'}];
+function coverFor(y,m){var c=SET.cover||'auto',i=c==='auto'?((y*12+m)%COVER_PICKS.length):COVER_PICKS.map(function(x){return x.id}).indexOf(c);return COVER_PICKS[i<0?0:i]}
+function clip14(s){s=String(s||'');return s.length>15?s.slice(0,14)+'…':s}
+function stmtModel(y,m){
+  var items=spendItems(),A=Core.analyzeMonth(items,y,m,Date.now()),bud=PW().budget,i;
+  var cats=A.cats.slice(0,6).map(function(c){var st=HisaabArt.catStyle(c.k);return{k:cat(c.k).l,v:Math.round(c.v/100),col:st.col,icon:st.icon,n:c.n}});
+  if(A.cats.length>6){var rest=A.cats.slice(6).reduce(function(s,c){return s+c.v},0);cats.push({k:'Everything else',v:Math.round(rest/100),col:'#64748b',icon:'coin',n:0})}
+  var by={};items.forEach(function(it){if(it.ts<A.from||it.ts>=A.to)return;var key=(it.title||cat(it.cat).l).trim().toLowerCase(),o=by[key]||(by[key]={k:clip14((it.title||cat(it.cat).l).trim()),v:0,cats:{}});o.v+=it.amt;o.cats[it.cat]=(o.cats[it.cat]||0)+it.amt});
+  var names=Object.keys(by).map(function(k){return by[k]}).sort(function(a,b){return b.v-a.v}),top=names.slice(0,7).map(function(o){var cid=Object.keys(o.cats).sort(function(a,b){return o.cats[b]-o.cats[a]})[0],st=HisaabArt.catStyle(cid);return{k:o.k,v:Math.round(o.v/100),col:st.col,icon:st.icon}});
+  if(names.length>7)top.push({k:'Everything else',v:Math.round(names.slice(7).reduce(function(s,o){return s+o.v},0)/100),col:'#64748b',icon:'coin'});
+  var modes=A.methods.map(function(c){var st=HisaabArt.modeStyle(c.k);return{k:c.k,v:Math.round(c.v/100),col:st.col,icon:st.icon}});
+  var D={cats:cats,days:A.daily.map(function(v){return Math.round(v/100)}),peak:A.peakDay?A.peakDay-1:-1,budget:Math.round(bud/100/A.days),total:Math.round(A.total/100)};
+  return{A:A,D:D,byName:{cats:top},modes:{cats:modes},M:{short:new Date(y,m,1).toLocaleDateString('en-IN',{month:'short'}),days:A.days,startDow:(new Date(y,m,1).getDay()+6)%7},bud:bud,y:y,m:m}
+}
 V.statement=function(){
-  if(!stmt)stmt=stmtNow();var y=stmt.y,m=stmt.m,now=stmtNow(),isNow=y===now.y&&m===now.m,A=Core.analyzeMonth(spendItems(),y,m,Date.now()),rows=stmtRows(y,m),bud=PW().budget;
-  var maxD=Math.max.apply(null,A.daily.concat([1])),line=Math.min(100,(bud/A.days)/maxD*100),f=isNow?forecastFor():null;
-  var chips='<span class="schip">'+inrR(A.avgPerDay)+' a day</span>'+(A.deltaPct!==null?'<span class="schip">'+(A.deltaPct<=0?'':'+')+A.deltaPct+'% vs '+monthName(y,m-1).split(' ')[0]+'</span>':'')+(f&&f.ready?'<span class="schip">Pace '+inrR(f.projected)+'</span>':'');
+  if(!stmt)stmt=stmtNow();var y=stmt.y,m=stmt.m,now=stmtNow(),isNow=y===now.y&&m===now.m,S=stmtModel(y,m),A=S.A,rows=stmtRows(y,m),bud=PW().budget,cov=coverFor(y,m),f=isNow?forecastFor():null;
+  var pick=SET.cover||'auto',peak=A.peakDay?inr(A.daily[A.peakDay-1]):'None';
   var h=appbar('Statement','')+'<div class="scroll"><div class="mnav"><button class="ib" data-stmt="-1" aria-label="Previous month">'+ico('back')+'</button><b>'+monthName(y,m)+'</b><button class="ib" data-stmt="1" aria-label="Next month"'+(isNow?' disabled':'')+'><svg class="i" style="transform:scaleX(-1)"><use href="#back"/></svg></button></div>'+
-  '<div class="subhero"><small>Total spent in '+new Date(y,m,1).toLocaleDateString('en-IN',{month:'long'})+'</small><div class="big num">'+inr(A.total)+'</div><div class="chips">'+chips+'</div></div>'+
-  '<div class="sgrid"><div><small>Transactions</small><b class="num">'+A.count+'</b></div><div><small>Subscriptions</small><b class="num">'+inr(A.subs)+'</b></div><div><small>Biggest day</small><b class="num">'+(A.peakDay?inr(A.daily[A.peakDay-1]):'None')+'</b><span>'+(A.peakDay?A.peakDay+' '+new Date(y,m,1).toLocaleDateString('en-IN',{month:'short'}):'')+'</span></div><div><small>Budget</small><b class="num">'+inr(bud)+'</b><span>'+(A.total>bud?inr(A.total-bud)+' over':inr(bud-A.total)+' left')+'</span></div></div>';
-  if(!A.count)return h+'<div class="empty">Nothing recorded in '+monthName(y,m)+'.</div></div><div class="foot"><button class="btn ghost" data-act="stmt-all">'+ico('download')+'All-time history PDF</button></div>';
-  h+='<div class="sect">Where it went</div><div class="stack2" role="img" aria-label="Category split">'+A.cats.map(function(c,i){return '<i style="flex:'+c.v+';background:'+CATCOL[Math.min(i,7)]+'"></i>'}).join('')+'</div>'+
-  A.cats.slice(0,7).map(function(c,i){var k=cat(c.k);return '<div class="catrow"><span class="dot" style="background:'+CATCOL[i]+'"></span><span class="cn">'+k.l+'<small>'+c.n+' '+(c.n===1?'payment':'payments')+'</small></span><span class="cp num">'+Math.round(c.v/A.total*100)+'%</span><b class="num">'+inr(c.v)+'</b></div>'}).join('')+
-  '<div class="sect">Paid with</div>'+A.methods.map(function(c){return '<div class="mrow"><span class="mi">'+ico(MICON[c.k]||(c.k==='Group share'?'users':'wallet'))+'</span><span class="mn">'+c.k+'</span><span class="mb"><i style="width:'+Math.max(4,c.v/A.total*100)+'%"></i></span><b class="num">'+inr(c.v)+'</b></div>'}).join('')+
-  '<div class="sect">Day by day</div><div class="dchart"><u class="bl" style="bottom:'+line+'%" title="Daily budget"></u>'+A.daily.map(function(v,i){return '<i style="height:'+Math.max(v/maxD*100,v?3:1)+'%'+(i+1===A.peakDay?';background:var(--blue)':'')+'" title="'+(i+1)+': '+inr(v)+'"></i>'}).join('')+'</div><div class="dlab"><span>1</span><span>'+Math.round(A.days/3)+'</span><span>'+Math.round(A.days*2/3)+'</span><span>'+A.days+'</span></div><p class="mut cmt">Dashed line is your daily share of the budget, '+inrR(bud/A.days)+'.</p>';
+  '<div class="bento"><div class="bt cover span2"><div class="art">'+HisaabArt.cover(cov.kind,cov.seed,cov.pal,'100%','100%',3.4)+'</div><div class="plate"><small>STATEMENT OF ACCOUNT</small><b>'+monthName(y,m)+'</b><span>'+esc(PEOPLE[ME].n)+'</span></div></div>'+
+  '<div class="coverpick span2" role="group" aria-label="Cover artwork">'+[['auto','Auto']].concat(COVER_PICKS.map(function(c){return[c.id,c.name]})).map(function(c){return '<button class="chip" data-cover="'+c[0]+'" aria-pressed="'+(pick===c[0])+'">'+c[1]+'</button>'}).join('')+'</div>'+
+  '<div class="bt b-coral span2"><small>Total spent in '+new Date(y,m,1).toLocaleDateString('en-IN',{month:'long'})+'</small><div class="big num">'+inr(A.total)+'</div><div class="chips"><span class="schip">'+inrR(A.avgPerDay)+' a day</span>'+(A.deltaPct!==null?'<span class="schip">'+(A.deltaPct<=0?'':'+')+A.deltaPct+'% vs '+monthName(y,m-1).split(' ')[0]+'</span>':'')+(f&&f.ready?'<span class="schip">Pace '+inrR(f.projected)+'</span>':'')+'</div></div>'+
+  '<div class="bt b-sand"><small>Transactions</small><b class="num">'+A.count+'</b></div><div class="bt b-sky"><small>Subscriptions</small><b class="num">'+inr(A.subs)+'</b></div>'+
+  '<div class="bt b-lilac"><small>Biggest day</small><b class="num">'+peak+'</b><span>'+(A.peakDay?A.peakDay+' '+new Date(y,m,1).toLocaleDateString('en-IN',{month:'short'}):'')+'</span></div>'+
+  '<div class="bt b-lime"><small>Budget</small><b class="num">'+inr(bud)+'</b><div class="bbar"><i style="width:'+Math.min(100,bud>0?A.total/bud*100:0)+'%"></i></div><span>'+(A.total>bud?inr(A.total-bud)+' over':inr(bud-A.total)+' left')+'</span></div>';
+  if(!A.count)return h+'</div><div class="empty">Nothing recorded in '+monthName(y,m)+'.</div></div>';
+  h+='<div class="bt b-paper chart span2"><h4>Where it went</h4><p>Arc length is the amount spent</p>'+HisaabArt.chart('radial',S.D,S.M)+'</div>'+
+  '<div class="bt b-paper chart span2"><h4>Biggest spends</h4><p>Area is the amount, grouped by name</p>'+HisaabArt.chart('treemap',S.byName,S.M)+'</div>'+
+  '<div class="bt b-paper chart span2"><h4>Day by day</h4><p>Each day against your '+inr(S.D.budget*100)+' daily share</p>'+HisaabArt.chart('calendar',S.D,S.M)+'</div>'+
+  '<div class="bt b-paper chart span2"><h4>Paid with</h4><p>Ranked by amount</p>'+HisaabArt.chart('lollipop',S.modes,S.M)+'</div></div>';
   h+='<div class="sect">Biggest expenses</div>'+A.top.map(function(t){return '<div class="rowi"><span class="cat '+cat(t.cat).c+'">'+ico(cat(t.cat).i)+'</span><div class="t"><b>'+esc(t.title||cat(t.cat).l)+'</b><span>'+dateStr(t.ts)+' · '+(t.k==='share'?'Group share':t.rec?'Subscription':'Personal')+'</span></div><div class="amt num">'+inr(t.amt)+'</div></div>'}).join('');
   h+='<div class="sect">All transactions ('+rows.length+')</div>';var last='';
   rows.forEach(function(r){var dk=isoDay(r.ts);if(dk!==last){last=dk;h+='<div class="day">'+new Date(r.ts).toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'})+'</div>'}
     var pay=r.k==='sent'||r.k==='recv',c=r.cat?cat(r.cat):null;
     h+='<div class="rowi"><span class="cat '+(pay||!c?'c0':c.c)+'">'+ico(pay?(r.k==='sent'?'arrowout':'arrowin'):c.i)+'</span><div class="t"><b>'+esc(r.title)+'</b><span>'+timeStr(r.ts)+' · '+txType(r)+(r.k==='personal'&&r.method?' · '+r.method:'')+(r.group?' · '+esc(r.group):'')+'</span></div><div class="amt num'+(r.amt>0?' pos':'')+'">'+(r.amt>0?'+':'−')+inr(Math.abs(r.amt))+'</div></div>'});
-  return h+'</div><div class="foot"><div class="btns"><button class="btn" data-act="stmt-pdf">'+ico('download')+'PDF statement</button><button class="btn sec" data-act="stmt-csv">CSV</button></div><button class="linkbtn" data-act="stmt-all" style="margin-top:6px">All-time history PDF</button></div>';
+  return h+'</div><div class="foot"><div class="btns"><button class="btn" data-act="stmt-pdf">'+ico('download')+'PDF statement</button><button class="btn sec" data-act="stmt-csv">CSV</button></div></div>';
 };
 function csvCell(v){v=String(v==null?'':v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
 function statementCSV(y,m){
   var A=Core.analyzeMonth(spendItems(),y,m,Date.now()),rows=stmtRows(y,m).slice().reverse(),out=[['Date','Time','Particulars','Category','Payment mode','Type','Group','Amount (INR)']];
   rows.forEach(function(r){var d=new Date(r.ts);out.push([isoDay(r.ts),(d.getHours()<10?'0':'')+d.getHours()+':'+(d.getMinutes()<10?'0':'')+d.getMinutes(),r.title,r.cat?cat(r.cat).l:'',r.k==='personal'?(r.method||''):r.k==='sent'||r.k==='recv'?(r.method||''):'',txType(r),r.group||'',(r.amt/100).toFixed(2)])});
-  out.push([]);out.push(['Statement',monthName(y,m)]);out.push(['Prepared for',PEOPLE[ME].n,PEOPLE[ME].email]);out.push(['Generated',new Date().toLocaleString('en-IN')]);out.push(['Total spent (INR)',(A.total/100).toFixed(2)]);out.push(['Transactions',A.count]);out.push(['Daily average (INR)',(A.avgPerDay/100).toFixed(2)]);
+  out.push([]);out.push(['Statement',monthName(y,m)]);out.push(['Prepared for',PEOPLE[ME].n,PEOPLE[ME].email]);out.push(['Generated',new Date().toLocaleString('en-IN')]);out.push(['Total spent (INR)',(A.total/100).toFixed(2)]);out.push(['Transactions',A.count]);out.push(['Daily average (INR)',(Math.round(A.avgPerDay/100)).toFixed(2)]);
   A.cats.forEach(function(c){out.push(['Category: '+cat(c.k).l,(c.v/100).toFixed(2),Math.round(c.v/A.total*100)+'%'])});A.methods.forEach(function(c){out.push(['Paid with: '+c.k,(c.v/100).toFixed(2)])});
   return '﻿'+out.map(function(r){return r.map(csvCell).join(',')}).join('\r\n')+'\r\n';
 }
-/* every page is drawn as a picture so the rupee sign and any language print correctly (same approach as the history PDF) */
-function statementPDF(y,m){
-  var W=1240,H=1754,M=84,fam='system-ui,-apple-system,"Segoe UI",Roboto,sans-serif',A=Core.analyzeMonth(spendItems(),y,m,Date.now()),rows=stmtRows(y,m),bud=PW().budget,me=PEOPLE[ME],pages=[],c,k,yy;
-  function newPage(){c=document.createElement('canvas');c.width=W;c.height=H;k=c.getContext('2d');k.fillStyle='#fff';k.fillRect(0,0,W,H);pages.push(c);yy=M}
-  function T(t,x,y,font,col,al){k.font=font;k.fillStyle=col;k.textAlign=al||'left';k.fillText(t,x,y)}
-  function R(x,y,w,h,r,col){k.fillStyle=col;k.beginPath();if(k.roundRect)k.roundRect(x,y,w,h,r);else k.rect(x,y,w,h);k.fill()}
-  function fit(t,w,font){k.font=font;if(k.measureText(t).width<=w)return t;while(t.length>1&&k.measureText(t+'…').width>w)t=t.slice(0,-1);return t+'…'}
-  function sect(t){T(t,M,yy+30,'700 32px '+fam,'#14181f');yy+=52}
-  newPage();
-  var g=k.createLinearGradient(0,0,W,300);g.addColorStop(0,'#f65c4b');g.addColorStop(.6,'#ea4535');g.addColorStop(1,'#d93626');k.fillStyle=g;k.fillRect(0,0,W,300);
-  T('Hisaab',M,96,'800 46px '+fam,'#fff');T('STATEMENT OF ACCOUNT',M,170,'600 22px '+fam,'rgba(255,255,255,.85)');T(monthName(y,m),M,232,'800 66px '+fam,'#fff');
-  T(me.n,W-M,96,'700 30px '+fam,'#fff','right');T(me.email,W-M,134,'500 22px '+fam,'rgba(255,255,255,.88)','right');T('Generated '+dateStr(Date.now())+', '+timeStr(Date.now()),W-M,232,'500 22px '+fam,'rgba(255,255,255,.88)','right');
-  yy=350;
-  var bw=(W-2*M-3*20)/4;[['TOTAL SPENT',inr(A.total)],['TRANSACTIONS',String(A.count)],['DAILY AVERAGE',inrR(A.avgPerDay)],['VS LAST MONTH',A.deltaPct===null?'No data':(A.deltaPct<=0?'':'+')+A.deltaPct+'%']].forEach(function(s,i){var x=M+i*(bw+20);R(x,yy,bw,140,22,'#f4f6fb');T(s[0],x+22,yy+40,'600 18px '+fam,'#5b6572');T(s[1],x+22,yy+100,'800 '+(i===0?'44':'40')+'px '+fam,'#14181f')});yy+=140+20;
-  R(M,yy,W-2*M,86,22,'#f4f6fb');T('Budget',M+24,yy+36,'600 18px '+fam,'#5b6572');T(inr(bud)+'  ·  '+(A.total>bud?inr(A.total-bud)+' over':inr(bud-A.total)+' left'),M+24,yy+68,'700 26px '+fam,A.total>bud?'#c4243a':'#0e7d3b');
-  var bx=M+470,bwid=W-M-24-bx,pct=Math.min(A.total/Math.max(bud,1),1);R(bx,yy+34,bwid,18,9,'#e1e6ef');R(bx,yy+34,Math.max(18,bwid*pct),18,9,A.total>bud?'#c4243a':'#db3929');yy+=86+44;
-  if(A.count){
-    sect('Where it went');var cx=M,tw=W-2*M;A.cats.forEach(function(ct,i){var w=Math.max(4,tw*ct.v/A.total);R(cx,yy,w-3,34,i===0?10:6,CATCOL[Math.min(i,7)]);cx+=w});yy+=34+26;
-    A.cats.slice(0,7).forEach(function(ct,i){R(M,yy+8,18,18,9,CATCOL[i]);T(cat(ct.k).l,M+34,yy+26,'600 26px '+fam,'#14181f');T(ct.n+(ct.n===1?' payment':' payments'),M+330,yy+26,'500 22px '+fam,'#5b6572');T(Math.round(ct.v/A.total*100)+'%',W-M-250,yy+26,'600 24px '+fam,'#5b6572','right');T(inr(ct.v),W-M,yy+26,'700 26px '+fam,'#14181f','right');yy+=46});yy+=22;
-    sect('Paid with');A.methods.forEach(function(ct){T(ct.k,M,yy+26,'600 26px '+fam,'#14181f');R(M+260,yy+8,520,18,9,'#e8ecf3');R(M+260,yy+8,Math.max(14,520*ct.v/A.total),18,9,'#2f5be0');T(Math.round(ct.v/A.total*100)+'%',M+812,yy+26,'600 22px '+fam,'#5b6572');T(inr(ct.v),W-M,yy+26,'700 26px '+fam,'#14181f','right');yy+=44});yy+=22;
-    sect('Day by day');var ch=190,maxD=Math.max.apply(null,A.daily.concat([1])),cw=(W-2*M)/A.days;R(M,yy,W-2*M,ch,14,'#f4f6fb');
-    A.daily.forEach(function(v,i){var h=Math.max(v?6:2,(ch-30)*v/maxD);R(M+i*cw+4,yy+ch-12-h,cw-8,h,4,i+1===A.peakDay?'#db3929':'#9db2e8')});
-    var ly=yy+ch-12-(ch-30)*Math.min(1,(bud/A.days)/maxD);k.strokeStyle='#14181f';k.setLineDash([8,6]);k.lineWidth=2;k.beginPath();k.moveTo(M,ly);k.lineTo(W-M,ly);k.stroke();k.setLineDash([]);
-    yy+=ch+30;[1,Math.round(A.days/3),Math.round(A.days*2/3),A.days].forEach(function(d,i,a){T(String(d),M+(d-.5)*cw,yy,'500 20px '+fam,'#5b6572','center')});yy+=40;
-    T('Dashed line: your daily share of the budget, '+inrR(bud/A.days),M,yy,'500 20px '+fam,'#5b6572');yy+=26;
-    if(yy+360<H-M){yy+=30;sect('Biggest expenses');A.top.forEach(function(t){T(dateStr(t.ts),M,yy+26,'500 22px '+fam,'#5b6572');T(fit(t.title||cat(t.cat).l,W-2*M-420,'600 26px '+fam),M+190,yy+26,'600 26px '+fam,'#14181f');T(inr(t.amt),W-M,yy+26,'700 26px '+fam,'#14181f','right');yy+=44})}
-  }else T('No transactions were recorded in '+monthName(y,m)+'.',M,yy+30,'500 26px '+fam,'#5b6572');
-  /* transactions table */
-  var RH=64;
-  function thead(){R(0,0,W,96,0,'#f4f6fb');T('Hisaab',M,62,'800 30px '+fam,'#14181f');T('Statement · '+monthName(y,m)+' · '+me.n,W-M,60,'500 22px '+fam,'#5b6572','right');yy=140}
-  function colHead(){T('DATE & TIME',M,yy+20,'700 17px '+fam,'#5b6572');T('PARTICULARS',M+210,yy+20,'700 17px '+fam,'#5b6572');T('PAID WITH',W-M-250,yy+20,'700 17px '+fam,'#5b6572');T('AMOUNT',W-M,yy+20,'700 17px '+fam,'#5b6572','right');yy+=34;k.fillStyle='#14181f';k.fillRect(M,yy,W-2*M,3);yy+=6}
-  newPage();thead();sect('All transactions ('+rows.length+')');colHead();var zebra=0;
-  rows.forEach(function(r){
-    if(yy+RH>H-110){newPage();thead();colHead();zebra=0}
-    if(zebra++%2===0)R(M-14,yy,W-2*M+28,RH,10,'#f8f9fc');var pay=r.k==='sent'||r.k==='recv',mode=(r.k==='personal'||pay)&&r.method?r.method:'';
-    T(dateStr(r.ts),M,yy+30,'600 21px '+fam,'#14181f');T(timeStr(r.ts),M,yy+55,'500 19px '+fam,'#5b6572');
-    T(fit(r.title,W-2*M-210-330,'600 24px '+fam),M+210,yy+30,'600 24px '+fam,'#14181f');T(fit(txType(r)+(r.cat?' · '+cat(r.cat).l:'')+(r.group?' · '+r.group:''),W-2*M-210-330,'500 19px '+fam),M+210,yy+55,'500 19px '+fam,'#5b6572');
-    T(mode||'—',W-M-250,yy+40,'500 21px '+fam,'#3b4757');T((r.amt>0?'+ ':'− ')+inr(Math.abs(r.amt)),W-M,yy+42,'700 25px ui-monospace,Consolas,monospace',pay?'#3b4757':r.amt>0?'#0e7d3b':'#c4243a','right');yy+=RH});
-  if(yy+150>H-90){newPage();thead()}yy+=14;k.fillStyle='#14181f';k.fillRect(M,yy,W-2*M,3);yy+=44;
+
+/* ---- the PDF: real text (embedded fonts), real vector drawing ---- */
+function loadJs(src){return new Promise(function(res,rej){if(document.querySelector('script[data-lib="'+src+'"]'))return res();var s=document.createElement('script');s.src=src;s.setAttribute('data-lib',src);s.onload=function(){res()};s.onerror=function(){rej(new Error('Could not load '+src))};document.head.appendChild(s)})}
+function loadPdfLibs(){return loadJs('vendor/jspdf.umd.min.js').then(function(){return loadJs('vendor/svg2pdf.umd.min.js')}).then(function(){return loadJs('vendor/pdf-fonts.js')})}
+async function statementPDF(y,m){
+  await loadPdfLibs();
+  var jsPDF=window.jspdf.jsPDF,doc=new jsPDF({unit:'pt',format:'a4',compress:true}),FN=window.HisaabFonts,PWd=595.28,PHt=841.89,MG=36,CWd=PWd-2*MG;
+  doc.addFileToVFS('DMSans-Regular.ttf',FN.sans);doc.addFont('DMSans-Regular.ttf','DM Sans','normal');
+  doc.addFileToVFS('DMSans-Bold.ttf',FN.sansb);doc.addFont('DMSans-Bold.ttf','DM Sans','bold');
+  doc.addFileToVFS('Bricolage-ExtraBold.ttf',FN.disp);doc.addFont('Bricolage-ExtraBold.ttf','Bricolage Grotesque','normal');doc.addFont('Bricolage-ExtraBold.ttf','Bricolage Grotesque','bold');
+  var S=stmtModel(y,m),A=S.A,rows=stmtRows(y,m),bud=PW().budget,me=PEOPLE[ME],cov=coverFor(y,m),mname=monthName(y,m),stamp=dateStr(Date.now())+', '+timeStr(Date.now());
+  doc.setProperties({title:'Hisaab statement, '+mname,subject:'Personal spending statement for '+mname,author:me.n,creator:'Hisaab',keywords:'statement, spending, '+mname});
+  function rgb(h){h=h.replace('#','');return[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]}
+  function rr(x,yv,w,hh,r,col,op){var c=rgb(col);doc.setFillColor(c[0],c[1],c[2]);if(op!=null)doc.setGState(new doc.GState({opacity:op}));doc.roundedRect(x,yv,w,hh,r,r,'F');if(op!=null)doc.setGState(new doc.GState({opacity:1}))}
+  function tx(s,x,yv,o){o=o||{};doc.setFont(o.font||'DM Sans',o.bold?'bold':'normal');doc.setFontSize(o.size||9);var c=rgb(o.color||'#17140f');doc.setTextColor(c[0],c[1],c[2]);if(o.op!=null)doc.setGState(new doc.GState({opacity:o.op}));
+    if(o.cs!=null)doc.setCharSpace(o.cs);doc.text(String(s),x,yv,{align:o.align||'left'});if(o.cs!=null)doc.setCharSpace(0);if(o.op!=null)doc.setGState(new doc.GState({opacity:1}))}
+  function fitTxt(s,w,o){doc.setFont(o.font||'DM Sans',o.bold?'bold':'normal');doc.setFontSize(o.size||9);s=String(s);if(doc.getTextWidth(s)<=w)return s;while(s.length>1&&doc.getTextWidth(s+'…')>w)s=s.slice(0,-1);return s+'…'}
+  async function place(svg,x,yv,w,hh){svg=svg.replace(/font-weight="(\d+)"/g,function(_,wt){return +wt>=600?'font-weight="bold"':'font-weight="normal"'});var box=document.createElement('div');box.style.cssText='position:absolute;left:-9999px;top:0;width:'+Math.ceil(w*4)+'px';box.innerHTML=svg;document.body.appendChild(box);
+    try{await window.svg2pdf.svg2pdf(box.firstElementChild,doc,{x:x,y:yv,width:w,height:hh})}finally{box.remove()}}
+  function money(p){return inr(p)}
+  var yy=MG,i;
+  /* ---- cover ---- */
+  var ch=118,svg=HisaabArt.cover(cov.kind,cov.seed,cov.pal,CWd,ch,CWd/ch),vh=Math.min(540,Math.round(960/(CWd/ch))),vy=Math.round((540-vh)/2);
+  svg=svg.replace(/(<svg[^>]*>)/,'$1<defs><clipPath id="cvclip"><rect x="0" y="'+vy+'" width="960" height="'+vh+'" rx="30"/></clipPath></defs><g clip-path="url(#cvclip)">').replace('</svg>','</g></svg>');
+  await place(svg,MG,yy,CWd,ch);
+  rr(MG+14,yy+ch-14-60,236,60,14,'#fffdfa',.97);
+  tx('STATEMENT OF ACCOUNT',MG+28,yy+ch-14-60+19,{size:6.5,bold:true,color:'#7a7266',cs:.9});
+  tx(mname,MG+28,yy+ch-14-60+41,{font:'Bricolage Grotesque',bold:true,size:21});
+  tx(me.n+'  ·  '+me.email,MG+28,yy+ch-14-60+54,{size:7.5,color:'#7a7266'});
+  rr(PWd-MG-70,yy+14,56,20,10,'#17140f',.9);tx('Hisaab',PWd-MG-42,yy+27.5,{font:'Bricolage Grotesque',bold:true,size:10,color:'#ffffff',align:'center'});
+  yy+=ch+12;
+  /* ---- headline tiles ---- */
+  var tw=(CWd-13)/2,th=112;
+  rr(MG,yy,tw,th,20,'#e8402f');rr(MG+tw-70,yy-24,120,120,60,'#ffffff',.09);rr(MG+tw-26,yy+th-46,90,90,45,'#ffffff',.07);
+  tx('TOTAL SPENT',MG+18,yy+24,{size:7,bold:true,color:'#ffffff',cs:.9,op:.9});
+  tx(money(A.total),MG+18,yy+66,{font:'Bricolage Grotesque',bold:true,size:33,color:'#ffffff'});
+  var chip=[inrR(A.avgPerDay)+' a day'].concat(A.deltaPct!==null?[(A.deltaPct<=0?'':'+')+A.deltaPct+'% vs '+monthName(y,m-1).split(' ')[0]]:[]),cx0=MG+18;
+  chip.forEach(function(c){doc.setFont('DM Sans','bold');doc.setFontSize(7.5);var wv=doc.getTextWidth(c)+16;rr(cx0,yy+84,wv,19,9.5,'#ffffff',.2);tx(c,cx0+8,yy+96.5,{size:7.5,bold:true,color:'#ffffff'});cx0+=wv+6});
+  var mw=(tw-13)/2,mh=(th-13)/2,mx=MG+tw+13;
+  function mini(ix,iy,bg,label,val,sub){rr(mx+ix*(mw+13),yy+iy*(mh+13),mw,mh,16,bg);tx(label.toUpperCase(),mx+ix*(mw+13)+12,yy+iy*(mh+13)+16,{size:6,bold:true,color:'#5b6572',cs:.6});
+    tx(val,mx+ix*(mw+13)+12,yy+iy*(mh+13)+37,{font:'Bricolage Grotesque',bold:true,size:15});if(sub)tx(sub,mx+ix*(mw+13)+12,yy+iy*(mh+13)+48,{size:6.5,color:'#5b6572'})}
+  mini(0,0,'#ffe7bf','Transactions',String(A.count));mini(1,0,'#d7ecff','Subscriptions',money(A.subs));
+  mini(0,1,'#e2d9ff','Biggest day',A.peakDay?money(A.daily[A.peakDay-1]):'None',A.peakDay?A.peakDay+' '+new Date(y,m,1).toLocaleDateString('en-IN',{month:'short'}):'');
+  mini(1,1,'#e6f7a8','Budget',money(bud),A.total>bud?money(A.total-bud)+' over':money(bud-A.total)+' left');
+  yy+=th+13;
+  /* ---- chart tiles (vector, drawn from the same SVG as the screen) ---- */
+  var cwid=tw-24,chh=cwid*286/440,ct=chh+44;
+  async function chartTile(ix,iy,title,sub,kind,data){var x=MG+ix*(tw+13),yv=yy+iy*(ct+13);rr(x,yv,tw,ct,20,'#f6f3ee');tx(title,x+14,yv+22,{font:'Bricolage Grotesque',bold:true,size:11});tx(sub,x+14,yv+33,{size:7,color:'#7a7266'});
+    if(A.count)await place(HisaabArt.chart(kind,data,S.M),x+12,yv+40,cwid,chh)}
+  await chartTile(0,0,'Where it went','Arc length is the amount spent','radial',S.D);
+  await chartTile(1,0,'Biggest spends','Area is the amount, grouped by name','treemap',S.byName);
+  await chartTile(0,1,'Day by day','Each day against '+money(S.D.budget*100)+' a day','calendar',S.D);
+  await chartTile(1,1,'Paid with','Ranked by amount','lollipop',S.modes);
+  yy+=ct*2+13+13;
+  /* ---- biggest three ---- */
+  var bh=PHt-MG-34-yy;if(bh>=58&&A.top.length){bh=Math.min(bh,62);rr(MG,yy,CWd,bh,18,'#17140f');tx('BIGGEST EXPENSES',MG+18,yy+18,{size:6.5,bold:true,color:'#ffffff',cs:.9,op:.75});
+    var cw3=(CWd-36)/3;A.top.slice(0,3).forEach(function(t,k){var bx=MG+18+k*cw3;tx(fitTxt(t.title||cat(t.cat).l,cw3-86,{size:9,bold:true}),bx,yy+37,{size:9,bold:true,color:'#ffffff'});tx(dateStr(t.ts),bx,yy+48,{size:6.5,color:'#ffffff',op:.65});tx(money(t.amt),bx+cw3-18,yy+39,{font:'Bricolage Grotesque',bold:true,size:12,color:'#ffd9a3',align:'right'})})}
+  /* ---- transactions: real, selectable text ---- */
+  var RH=28,pageNo=1;
+  function head(){doc.addPage();pageNo++;rr(0,0,PWd,46,0,'#f6f3ee');tx('Hisaab',MG,29,{font:'Bricolage Grotesque',bold:true,size:14});tx('Statement  ·  '+mname+'  ·  '+me.n,PWd-MG,28,{size:8,color:'#7a7266',align:'right'});yy=72}
+  function colHead(){tx('DATE & TIME',MG+10,yy,{size:6.5,bold:true,color:'#7a7266',cs:.7});tx('PARTICULARS',MG+112,yy,{size:6.5,bold:true,color:'#7a7266',cs:.7});tx('PAID WITH',PWd-MG-150,yy,{size:6.5,bold:true,color:'#7a7266',cs:.7});tx('AMOUNT',PWd-MG-10,yy,{size:6.5,bold:true,color:'#7a7266',cs:.7,align:'right'});yy+=7;doc.setDrawColor(23,20,15);doc.setLineWidth(1);doc.line(MG,yy,PWd-MG,yy);yy+=6}
+  head();tx('All transactions',MG,yy+4,{font:'Bricolage Grotesque',bold:true,size:15});tx(rows.length+' entries, newest first',PWd-MG,yy+4,{size:8,color:'#7a7266',align:'right'});yy+=30;colHead();
+  if(!rows.length)tx('Nothing was recorded in '+mname+'.',MG+10,yy+20,{size:10,color:'#7a7266'});
+  var z=0;rows.forEach(function(r){
+    if(yy+RH>PHt-46){head();colHead();z=0}
+    if(z++%2===0)rr(MG,yy,CWd,RH-2,8,'#f6f3ee',.75);var pay=r.k==='sent'||r.k==='recv',mode=(r.k==='personal'||pay)&&r.method?r.method:'';
+    tx(dateStr(r.ts),MG+10,yy+11.5,{size:8,bold:true});tx(timeStr(r.ts),MG+10,yy+21,{size:7,color:'#7a7266'});
+    tx(fitTxt(r.title,PWd-MG-150-MG-122,{size:9,bold:true}),MG+112,yy+11.5,{size:9,bold:true});
+    tx(fitTxt(txType(r)+(r.cat?'  ·  '+cat(r.cat).l:'')+(r.group?'  ·  '+r.group:''),PWd-MG-150-MG-122,{size:7}),MG+112,yy+21,{size:7,color:'#7a7266'});
+    tx(mode||'—',PWd-MG-150,yy+16,{size:8,color:'#3b4757'});
+    tx((r.amt>0?'+ ':'− ')+money(Math.abs(r.amt)),PWd-MG-10,yy+16,{font:'Bricolage Grotesque',bold:true,size:10.5,color:pay?'#3b4757':r.amt>0?'#0e7d3b':'#c4243a',align:'right'});yy+=RH});
+  if(yy+64>PHt-46){head()}
+  yy+=8;doc.setDrawColor(23,20,15);doc.setLineWidth(1);doc.line(MG,yy,PWd-MG,yy);yy+=22;
   var sent=0,recv=0;rows.forEach(function(r){if(r.k==='sent')sent-=r.amt;else if(r.k==='recv')recv+=r.amt});
-  T('Total spent (personal and your share of groups)',M,yy,'600 26px '+fam,'#14181f');T(inr(A.total),W-M,yy,'800 30px '+fam,'#14181f','right');yy+=44;
-  T('Paid to friends  ·  Received from friends',M,yy,'500 22px '+fam,'#5b6572');T(inr(sent)+'  ·  '+inr(recv),W-M,yy,'600 22px '+fam,'#5b6572','right');
-  pages.forEach(function(p,i){var kk=p.getContext('2d');kk.font='500 19px '+fam;kk.fillStyle='#8a94a3';kk.textAlign='center';kk.fillText('Page '+(i+1)+' of '+pages.length+'  ·  Generated by Hisaab on '+dateStr(Date.now())+', '+timeStr(Date.now())+'  ·  A personal record, visible only to you',W/2,H-44)});
-  return Promise.all(pages.map(function(p){return new Promise(function(res){p.toBlob(function(b){b.arrayBuffer().then(function(a){res(new Uint8Array(a))})},'image/jpeg',0.84)})})).then(function(j){return pdfFromJpegs(j,W,H)});
+  tx('Total spent (personal and your share of groups)',MG+10,yy,{size:10,bold:true});tx(money(A.total),PWd-MG-10,yy,{font:'Bricolage Grotesque',bold:true,size:15,align:'right'});yy+=20;
+  tx('Paid to friends  ·  received from friends',MG+10,yy,{size:8,color:'#7a7266'});tx(money(sent)+'  ·  '+money(recv),PWd-MG-10,yy,{size:8,color:'#7a7266',align:'right'});
+  var n=doc.getNumberOfPages();for(i=1;i<=n;i++){doc.setPage(i);tx('Page '+i+' of '+n+'   ·   Generated by Hisaab on '+stamp+'   ·   A personal record, visible only to you',PWd/2,PHt-22,{size:6.5,color:'#8a94a3',align:'center'})}
+  return doc.output('blob');
 }
 
 /* ---------- insights: patterns ---------- */
