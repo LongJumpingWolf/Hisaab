@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hisaab buddy: character options</title>
+<style>
+:root{--coral:#ea4535;--ink:#17140f;--paper:#f6f3ee;--card:#fff;--mut:#6b655c;--line:#e7e1d8}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,sans-serif;padding:32px 20px 80px}
+.wrap{max-width:1180px;margin:0 auto}h1{font-size:34px;margin:0 0 6px;letter-spacing:-.02em}.lead{color:var(--mut);max-width:70ch;margin:0 0 26px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px 18px 16px;display:flex;flex-direction:column;gap:12px}
+.card.on{outline:3px solid var(--coral);outline-offset:-1px}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.top b{font-size:20px;letter-spacing:-.01em}.top span{font-size:12px;color:var(--mut);font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.card p{margin:0;color:var(--mut);font-size:14px}
+.moods{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.m{background:var(--paper);border-radius:16px;padding:6px 4px 8px;text-align:center}.m svg{width:100%;height:auto;display:block}.m small{display:block;font-size:11px;font-weight:600;color:var(--mut);letter-spacing:.04em;text-transform:uppercase}
+.app{background:linear-gradient(160deg,#ff6a58,#d93626);border-radius:18px;padding:12px 14px;display:flex;align-items:center;gap:12px;color:#fff}
+.app svg{width:64px;height:64px;flex:none;filter:drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff)}.app .b{background:#fff;color:var(--ink);border-radius:14px 14px 14px 4px;padding:8px 12px;font-size:13px;font-weight:600;line-height:1.35}
+.app .n{font-size:11px;opacity:.85;font-weight:600;letter-spacing:.05em;text-transform:uppercase;margin-bottom:2px}
+button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:10px 16px;background:var(--ink);color:#fff;cursor:pointer}button:hover{background:var(--coral)}
+.sum{position:sticky;top:0;z-index:5;background:rgba(246,243,238,.92);backdrop-filter:blur(8px);margin:0 -20px 18px;padding:10px 20px;border-bottom:1px solid var(--line);font-weight:600}
+</style></head><body><div class="wrap">
+<div class="sum" id="sum">Pick the buddy you like best. Click "Choose" on a card.</div>
+<h1>Pick a new buddy</h1>
+<p class="lead">Six completely different directions, each drawn in three moods: calm, worried (you overspent) and cheering (goal hit). Flat vector shapes, so any of them can run the same animations as Pip did, and any of them works at 56px in the app. Pip is retired in all of these.</p>
+<div class="grid" id="grid"></div></div>
+<script>
+var C={coral:'#ea4535',coralHi:'#ff6a58',coralLo:'#d93626',ink:'#17140f',paper:'#f6f3ee',gold:'#f4b942',goldD:'#d9962b',cream:'#fff4e6',terra:'#c8553d',terraD:'#a8412c',terraL:'#e07a5f',indigo:'#3b4a8c',indigoD:'#2c3870',gray:'#8aa0b8',grayL:'#a9bbd0',grayD:'#6f869e',orange:'#d9803a',orangeD:'#b8662a',teal:'#2f8f83'};
+var RUP='M-.28 -.4H.28M-.28 -.15H.28M-.28 -.4H-.02C.3 -.4 .3 .1 -.02 .1H-.28L.2 .6';
+function rup(x,y,s,col,w){return '<g transform="translate('+x+' '+y+') scale('+s+')"><path d="'+RUP+'" fill="none" stroke="'+col+'" stroke-width="'+(w||.22)+'" stroke-linecap="round" stroke-linejoin="round"/></g>'}
+function star(x,y,r,f){return '<path d="M'+x+' '+(y-r)+'Q'+x+' '+y+' '+(x+r)+' '+y+'Q'+x+' '+y+' '+x+' '+(y+r)+'Q'+x+' '+y+' '+(x-r)+' '+y+'Q'+x+' '+y+' '+x+' '+(y-r)+'Z" fill="'+(f||C.gold)+'"/>'}
+function eye(x,y,m,o){o=o||{};var r=o.r||5.5,col=o.col||C.ink,side=o.side||0;
+  if(m==='cheer')return '<path d="M'+(x-r-1)+' '+(y+2)+'Q'+x+' '+(y-r-4)+' '+(x+r+1)+' '+(y+2)+'" fill="none" stroke="'+col+'" stroke-width="3.2" stroke-linecap="round"/>';
+  var s='<circle cx="'+x+'" cy="'+(y+(m==='worry'?1:0))+'" r="'+r+'" fill="'+col+'"/><circle cx="'+(x+r*.35)+'" cy="'+(y-r*.35)+'" r="'+(r*.34)+'" fill="#fff"/>';
+  if(m==='worry'&&o.brow!==false){var d=side>=0?1:-1;s+='<path d="M'+(x-7*d)+' '+(y-r-5)+'L'+(x+7*d)+' '+(y-r-10)+'" stroke="'+col+'" stroke-width="2.6" stroke-linecap="round"/>'}
+  return s}
+function eyes(cx,cy,gap,m,o){return eye(cx-gap,cy,m,Object.assign({side:-1},o))+eye(cx+gap,cy,m,Object.assign({side:1},o))}
+function mouth(x,y,w,m,col){col=col||C.ink;
+  if(m==='cheer')return '<path d="M'+(x-w)+' '+y+'Q'+x+' '+(y+w*1.7)+' '+(x+w)+' '+y+'Z" fill="'+col+'"/><ellipse cx="'+x+'" cy="'+(y+w*.78)+'" rx="'+(w*.42)+'" ry="'+(w*.26)+'" fill="#ff7a6a"/>';
+  if(m==='worry')return '<path d="M'+(x-w*.7)+' '+(y+4)+'Q'+x+' '+(y-3)+' '+(x+w*.7)+' '+(y+4)+'" fill="none" stroke="'+col+'" stroke-width="3" stroke-linecap="round"/>';
+  return '<path d="M'+(x-w)+' '+y+'Q'+x+' '+(y+w*.95)+' '+(x+w)+' '+y+'" fill="none" stroke="'+col+'" stroke-width="3" stroke-linecap="round"/>'}
+function sweat(x,y){return '<path d="M'+x+' '+y+'Q'+(x+7)+' '+(y+10)+' '+x+' '+(y+13)+'Q'+(x-7)+' '+(y+10)+' '+x+' '+y+'Z" fill="#7cc4f2"/>'}
+function sparks(m){return m==='cheer'?star(26,40,9)+star(176,34,11)+star(168,112,7,C.coralHi)+star(30,104,6,C.coralHi)+'<rect x="150" y="60" width="7" height="3.5" rx="1.5" fill="'+C.teal+'" transform="rotate(30 150 60)"/><rect x="42" y="68" width="7" height="3.5" rx="1.5" fill="'+C.coral+'" transform="rotate(-25 42 68)"/>':''}
+function shadow(rx){return '<ellipse cx="100" cy="177" rx="'+(rx||56)+'" ry="6" fill="#17140f" opacity=".1"/>'}
+function blush(x,y,r){return '<circle cx="'+x+'" cy="'+y+'" r="'+(r||7)+'" fill="#ff6a58" opacity=".32"/>'}
+
+var CH=[
+{id:'dot',name:'Dot',tag:'The brand mark, alive',blurb:'The coin from the Hisaab logo, standing on the i. Ties the buddy to the app icon, so there is one identity, not two. Calm and a little formal.',
+ draw:function(m){var up=m==='cheer',dr=m==='worry';
+  return shadow(34)+'<path d="M80 124Q58 '+(up?96:140)+' 56 '+(up?84:150)+'" fill="none" stroke="'+C.coral+'" stroke-width="10" stroke-linecap="round"/><path d="M120 124Q142 '+(up?96:140)+' 144 '+(up?84:150)+'" fill="none" stroke="'+C.coral+'" stroke-width="10" stroke-linecap="round"/>'+
+  '<rect x="78" y="98" width="44" height="74" rx="22" fill="'+C.coral+'"/><rect x="82" y="102" width="12" height="40" rx="6" fill="#fff" opacity=".18"/><circle cx="100" cy="142" r="13" fill="#fff"/>'+rup(100,142,12,C.coralLo,.24)+
+  '<ellipse cx="90" cy="173" rx="10" ry="5" fill="'+C.ink+'"/><ellipse cx="110" cy="173" rx="10" ry="5" fill="'+C.ink+'"/>'+
+  '<g transform="translate(0 '+(dr?4:0)+')"><circle cx="100" cy="62" r="42" fill="'+C.gold+'"/><circle cx="100" cy="62" r="34" fill="none" stroke="'+C.goldD+'" stroke-width="3"/><path d="M72 44Q80 30 96 27" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".55"/>'+
+  eyes(100,58,13,m,{r:5.5})+mouth(100,76,11,m)+blush(76,72,6)+blush(124,72,6)+'</g>'+(dr?sweat(148,34):'')+sparks(m)}},
+{id:'gullak',name:'Gullak',tag:'The terracotta piggy bank',blurb:'Every Indian household knows the gullak. Warm and familiar. Saving is literally its job: coin goes in the slot when you do well, a crack shows when you overspend.',
+ draw:function(m){var ch=m==='cheer',wo=m==='worry';
+  return shadow(66)+'<path d="M38 112Q18 106 26 88Q32 80 40 90" fill="none" stroke="'+C.terraD+'" stroke-width="6" stroke-linecap="round"/>'+
+  '<rect x="58" y="142" width="17" height="30" rx="7" fill="'+C.terraD+'"/><rect x="84" y="146" width="16" height="26" rx="7" fill="'+C.terraD+'"/><rect x="110" y="146" width="16" height="26" rx="7" fill="'+C.terraD+'"/><rect x="134" y="142" width="17" height="30" rx="7" fill="'+C.terraD+'"/>'+
+  '<ellipse cx="96" cy="112" rx="66" ry="48" fill="'+C.terra+'"/><ellipse cx="78" cy="92" rx="34" ry="16" fill="#fff" opacity=".16" transform="rotate(-14 78 92)"/>'+
+  '<path d="M108 74L126 52L140 82Z" fill="'+C.terraD+'"/><path d="M114 74L126 60L134 78Z" fill="'+C.terraL+'"/>'+
+  '<rect x="70" y="63" width="40" height="8" rx="4" fill="'+C.ink+'"/>'+
+  '<ellipse cx="154" cy="118" rx="17" ry="14" fill="'+C.terraL+'"/><ellipse cx="150" cy="116" rx="2.6" ry="4" fill="'+C.ink+'"/><ellipse cx="160" cy="116" rx="2.6" ry="4" fill="'+C.ink+'"/>'+
+  eye(130,98,m,{r:5.5,side:1})+blush(128,118,8)+mouth(140,136,8,m)+
+  (wo?'<path d="M70 86L78 98L70 108L80 122" fill="none" stroke="'+C.ink+'" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/>'+sweat(150,62):'<g><circle cx="90" cy="'+(ch?34:44)+'" r="12" fill="'+C.gold+'"/><circle cx="90" cy="'+(ch?34:44)+'" r="8.5" fill="none" stroke="'+C.goldD+'" stroke-width="2"/>'+rup(90,ch?34:44,6.4,C.goldD,.26)+'</g>')+sparks(m)}},
+{id:'ullu',name:'Ullu',tag:'The wise owl',blurb:'The classic keeper of fortune, and the one who watches your spending at night. Reads as calm and trustworthy, a bit more grown-up than the rest.',
+ draw:function(m){var up=m==='cheer',wo=m==='worry';
+  return shadow(44)+'<path d="M86 168l-4 8M92 168l-1 8M108 168l1 8M114 168l4 8" stroke="'+C.goldD+'" stroke-width="4" stroke-linecap="round"/>'+
+  '<ellipse cx="100" cy="112" rx="52" ry="62" fill="'+C.indigo+'"/><path d="M62 56L58 34L84 50Z" fill="'+C.indigo+'"/><path d="M138 56L142 34L116 50Z" fill="'+C.indigo+'"/>'+
+  '<ellipse cx="100" cy="132" rx="34" ry="42" fill="'+C.cream+'"/><path d="M80 120Q100 132 120 120M82 136Q100 148 118 136M88 152Q100 160 112 152" fill="none" stroke="#e8d6bc" stroke-width="3" stroke-linecap="round"/>'+
+  (up?'<path d="M52 100Q22 84 32 52Q50 66 60 94Z" fill="'+C.indigoD+'"/><path d="M148 100Q178 84 168 52Q150 66 140 94Z" fill="'+C.indigoD+'"/>':'<path d="M54 98Q36 132 56 158Q66 130 60 100Z" fill="'+C.indigoD+'"/><path d="M146 98Q164 132 144 158Q134 130 140 100Z" fill="'+C.indigoD+'"/>')+
+  '<circle cx="78" cy="88" r="21" fill="#fff"/><circle cx="122" cy="88" r="21" fill="#fff"/>'+
+  (m==='cheer'?'<path d="M66 92Q78 74 90 92M110 92Q122 74 134 92" fill="none" stroke="'+C.ink+'" stroke-width="4" stroke-linecap="round"/>':
+   '<circle cx="'+(wo?80:78)+'" cy="'+(wo?94:88)+'" r="'+(wo?6:9)+'" fill="'+C.ink+'"/><circle cx="'+(wo?124:122)+'" cy="'+(wo?94:88)+'" r="'+(wo?6:9)+'" fill="'+C.ink+'"/><circle cx="'+(wo?82:81)+'" cy="'+(wo?92:85)+'" r="2.4" fill="#fff"/><circle cx="'+(wo?126:125)+'" cy="'+(wo?92:85)+'" r="2.4" fill="#fff"/>')+
+  (wo?'<path d="M62 66L88 72M138 66L112 72" stroke="'+C.ink+'" stroke-width="3.2" stroke-linecap="round"/>'+sweat(160,70):'')+
+  '<path d="M93 100L107 100L100 116Z" fill="'+C.gold+'"/>'+
+  '<circle cx="100" cy="148" r="12" fill="'+C.gold+'"/>'+rup(100,148,10.5,C.goldD,.26)+sparks(m)}},
+{id:'gaja',name:'Gaja',tag:'The baby elephant',blurb:'Elephants never forget, which is exactly what a ledger should do. Round, gentle, friendly: the easiest to love. Trunk holds a coin, and lifts it when you win.',
+ draw:function(m){var up=m==='cheer',wo=m==='worry';
+  return shadow(58)+'<rect x="64" y="140" width="26" height="32" rx="11" fill="'+C.grayD+'"/><rect x="110" y="140" width="26" height="32" rx="11" fill="'+C.grayD+'"/>'+
+  '<ellipse cx="100" cy="124" rx="56" ry="44" fill="'+C.gray+'"/>'+
+  '<ellipse cx="50" cy="84" rx="26" ry="34" fill="'+C.grayL+'"/><ellipse cx="52" cy="86" rx="14" ry="22" fill="#f2b8b0" opacity=".7"/><ellipse cx="150" cy="84" rx="26" ry="34" fill="'+C.grayL+'"/><ellipse cx="148" cy="86" rx="14" ry="22" fill="#f2b8b0" opacity=".7"/>'+
+  '<circle cx="100" cy="84" r="42" fill="'+C.gray+'"/><ellipse cx="82" cy="62" rx="16" ry="9" fill="#fff" opacity=".18" transform="rotate(-24 82 62)"/>'+
+  (up?'<path d="M100 104C100 134 70 134 66 100" fill="none" stroke="'+C.gray+'" stroke-width="17" stroke-linecap="round"/><circle cx="66" cy="86" r="13" fill="'+C.gold+'"/>'+rup(66,86,10,C.goldD,.26):
+   wo?'<path d="M100 104C100 134 112 150 104 164" fill="none" stroke="'+C.gray+'" stroke-width="17" stroke-linecap="round"/>':
+   '<path d="M100 104C100 132 76 136 76 156" fill="none" stroke="'+C.gray+'" stroke-width="17" stroke-linecap="round"/><circle cx="76" cy="164" r="11" fill="'+C.gold+'"/>'+rup(76,164,8.6,C.goldD,.26))+
+  eyes(100,80,15,m,{r:5})+blush(70,98,7)+blush(130,98,7)+(wo?sweat(152,40):'')+sparks(m)}},
+{id:'gilheri',name:'Gilheri',tag:'The saver squirrel',blurb:'Squirrels hoard for the winter: saving is in its nature. Energetic and quick, the most playful of the six. The tail is a big expressive shape that can wag when you are on track.',
+ draw:function(m){var up=m==='cheer',wo=m==='worry';
+  return shadow(48)+'<path d="M128 152C196 156 202 74 164 46C160 82 146 96 118 108Z" fill="'+C.orangeD+'"/><path d="M134 142C184 142 186 84 162 62C158 90 146 102 124 112Z" fill="'+C.orange+'"/>'+
+  '<ellipse cx="96" cy="136" rx="36" ry="38" fill="'+C.orange+'"/><ellipse cx="96" cy="142" rx="22" ry="28" fill="'+C.cream+'"/>'+
+  '<ellipse cx="82" cy="174" rx="11" ry="5" fill="'+C.orangeD+'"/><ellipse cx="110" cy="174" rx="11" ry="5" fill="'+C.orangeD+'"/>'+
+  '<path d="M70 62L62 34L90 52Z" fill="'+C.orange+'"/><path d="M114 52L122 34L124 64Z" fill="'+C.orange+'"/><path d="M72 56L68 42L82 52Z" fill="#f2b8b0"/>'+
+  '<circle cx="94" cy="86" r="32" fill="'+C.orange+'"/><ellipse cx="94" cy="100" rx="17" ry="13" fill="'+C.cream+'"/><ellipse cx="94" cy="93" rx="4.2" ry="3.2" fill="'+C.ink+'"/>'+
+  eyes(94,80,13,m,{r:5})+mouth(94,104,6,m)+blush(72,96,6)+blush(116,96,6)+
+  '<circle cx="96" cy="'+(up?112:134)+'" r="13" fill="'+C.gold+'"/><circle cx="96" cy="'+(up?112:134)+'" r="9.5" fill="none" stroke="'+C.goldD+'" stroke-width="2"/>'+rup(96,up?112:134,7,C.goldD,.26)+
+  '<ellipse cx="82" cy="'+(up?118:136)+'" rx="6" ry="5" fill="'+C.orangeD+'"/><ellipse cx="110" cy="'+(up?118:136)+'" rx="6" ry="5" fill="'+C.orangeD+'"/>'+(wo?sweat(134,44):'')+sparks(m)}},
+{id:'bindi',name:'Bindi',tag:'The minimal blob',blurb:'No animal, no costume: a soft coral blob with a gold coin dot on its forehead. The most modern and least childish; it stays out of the way of the numbers and fits the Coral theme exactly.',
+ draw:function(m){var up=m==='cheer',wo=m==='worry';
+  var body=up?'M44 158C30 96 58 30 100 30C142 30 170 96 156 158C154 174 46 174 44 158Z':wo?'M34 160C28 112 56 58 100 58C144 58 172 112 166 160C164 172 36 172 34 160Z':'M40 158C30 96 60 42 100 42C140 42 170 96 160 158C158 172 42 172 40 158Z';
+  var ey=up?82:wo?112:100;
+  return shadow(50)+'<ellipse cx="'+(up?32:34)+'" cy="'+(up?84:132)+'" rx="10" ry="15" fill="'+C.coralLo+'" transform="rotate('+(up?-30:12)+' '+(up?32:34)+' '+(up?84:132)+')"/><ellipse cx="'+(up?168:166)+'" cy="'+(up?84:132)+'" rx="10" ry="15" fill="'+C.coralLo+'" transform="rotate('+(up?30:-12)+' '+(up?168:166)+' '+(up?84:132)+')"/>'+
+  '<path d="'+body+'" fill="'+C.coral+'"/><ellipse cx="74" cy="'+(up?58:72)+'" rx="18" ry="11" fill="#fff" opacity=".2" transform="rotate(-28 74 '+(up?58:72)+')"/>'+
+  '<circle cx="100" cy="'+(up?52:wo?82:64)+'" r="9" fill="'+C.gold+'"/><circle cx="100" cy="'+(up?52:wo?82:64)+'" r="5.5" fill="none" stroke="'+C.goldD+'" stroke-width="1.8"/>'+
+  eyes(100,ey,22,m,{r:7,col:C.ink})+mouth(100,ey+22,11,m)+'<circle cx="64" cy="'+(ey+14)+'" r="8" fill="'+C.coralLo+'" opacity=".5"/><circle cx="136" cy="'+(ey+14)+'" r="8" fill="'+C.coralLo+'" opacity=".5"/>'+
+  '<ellipse cx="80" cy="172" rx="13" ry="6" fill="'+C.ink+'"/><ellipse cx="120" cy="172" rx="13" ry="6" fill="'+C.ink+'"/>'+(wo?sweat(150,70):'')+sparks(m)}}
+];
+var SAY={calm:'Left today: ₹420. Steady so far.',worry:'That one pushed you over today. Next two days will be lighter.',cheer:'Goal reached. ₹30,000 saved!'};
+function svg(f,m){return '<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+m+'">'+f.draw(m==='calm'?'happy':m)+'</svg>'}
+var g=document.getElementById('grid'),pick=null;try{pick=localStorage.getItem('buddy')}catch(e){}
+function render(){g.innerHTML=CH.map(function(f){return '<section class="card'+(pick===f.id?' on':'')+'"><div class="top"><b>'+f.name+'</b><span>'+f.tag+'</span></div><p>'+f.blurb+'</p><div class="moods">'+
+ ['calm','worry','cheer'].map(function(m){return '<div class="m">'+svg(f,m)+'<small>'+(m==='calm'?'Calm':m==='worry'?'Worried':'Cheering')+'</small></div>'}).join('')+'</div>'+
+ '<div class="app">'+svg(f,'calm')+'<div><div class="n">In the app</div><div class="b">'+SAY.calm+'</div></div></div><button data-p="'+f.id+'">'+(pick===f.id?'Chosen':'Choose '+f.name)+'</button></section>'}).join('');
+ document.getElementById('sum').textContent=pick?'You chose: '+CH.filter(function(f){return f.id===pick})[0].name+'. Tell Claude the name.':'Pick the buddy you like best. Click "Choose" on a card.'}
+g.addEventListener('click',function(e){var b=e.target.closest('[data-p]');if(!b)return;pick=b.dataset.p;try{localStorage.setItem('buddy',pick)}catch(x){}render()});
+render();
+</script></body></html>
