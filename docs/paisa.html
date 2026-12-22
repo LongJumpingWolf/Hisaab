@@ -4,52 +4,50 @@
 <style>
 :root{--coral:#ea4535;--ink:#17140f;--paper:#f6f3ee;--mut:#6b655c;--line:#e7e1d8}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 "Segoe UI",system-ui,sans-serif;padding:36px 20px 90px}
-.wrap{max-width:1120px;margin:0 auto}h1{font-size:40px;letter-spacing:-.025em;margin:0}h2{font-size:13px;letter-spacing:.09em;text-transform:uppercase;color:var(--mut);margin:44px 0 14px}
-.lead{color:var(--mut);max-width:68ch;margin:6px 0 0;font-size:17px}
+.wrap{max-width:1180px;margin:0 auto}h1{font-size:40px;letter-spacing:-.025em;margin:0}h2{font-size:13px;letter-spacing:.09em;text-transform:uppercase;color:var(--mut);margin:44px 0 14px}
+.lead{color:var(--mut);max-width:70ch;margin:6px 0 0;font-size:17px}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.st{border-radius:26px;padding:22px 18px 16px;text-align:center;position:relative;min-height:330px;display:flex;flex-direction:column;justify-content:flex-end}
+.st{border-radius:28px;padding:96px 14px 16px;text-align:center;position:relative;min-height:500px;display:flex;flex-direction:column;justify-content:flex-end}
 .st.a{background:#fff;border:1px solid var(--line)}.st.b{background:linear-gradient(160deg,#ff6a58,#d93626);color:#fff}.st.c{background:#17140f;color:#fff}.st.d{background:#ffe9c9}.st.e{background:#e8eef7}.st.f{background:#fff;border:1px solid var(--line)}
-.st svg{width:62%;margin:0 auto;display:block;overflow:visible;image-rendering:pixelated}
+.st svg{width:88%;margin:0 auto;display:block;overflow:visible}
 .bubble{position:absolute;top:16px;left:50%;transform:translateX(-50%);background:#fff;color:var(--ink);border:3px solid var(--ink);padding:6px 12px;font:800 15px/1.2 ui-monospace,Consolas,monospace;white-space:nowrap;border-radius:4px;box-shadow:4px 4px 0 var(--ink)}
 .bubble:after{content:"";position:absolute;left:50%;bottom:-11px;width:12px;height:12px;background:#fff;border:3px solid var(--ink);border-top:0;border-left:0;transform:translateX(-50%) rotate(45deg)}
-.lab{font:800 12px ui-monospace,Consolas,monospace;letter-spacing:.1em;text-transform:uppercase;margin-top:14px;opacity:.7}
+.lab{font:800 12px ui-monospace,Consolas,monospace;letter-spacing:.1em;text-transform:uppercase;margin-top:10px;opacity:.7}
 .row{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.pane{border-radius:22px;padding:22px;display:flex;align-items:flex-end;gap:24px;justify-content:center}
+.pane{border-radius:22px;padding:22px;display:flex;align-items:flex-end;gap:22px;justify-content:center}
 .pane.w{background:#fff;border:1px solid var(--line)}.pane.c{background:linear-gradient(160deg,#ff6a58,#d93626)}.pane.d{background:#17140f}
-.pane figure{margin:0;text-align:center;font-size:11px;font-weight:600;opacity:.75}.pane.c figure,.pane.d figure{color:#fff}.pane figure svg{display:block;margin:0 auto 4px;image-rendering:pixelated}
+.pane figure{margin:0;text-align:center;font-size:11px;font-weight:600;opacity:.75}.pane.c figure,.pane.d figure{color:#fff}.pane figure svg{display:block;margin:0 auto 4px}
 .chat{display:flex;gap:12px;align-items:flex-end}
 .bub2{background:#fff;color:var(--ink);border-radius:16px 16px 16px 4px;padding:10px 14px;font-weight:600;font-size:14px;max-width:220px;box-shadow:0 8px 20px -10px rgba(0,0,0,.4)}
 .why{display:grid;grid-template-columns:repeat(2,1fr);gap:12px 26px}.why div{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px}.why b{display:block;margin-bottom:2px}.why span{color:var(--mut);font-size:14px}
-@media(max-width:860px){.grid,.row,.why{grid-template-columns:1fr}}
+@media(max-width:860px){.grid,.row,.why{grid-template-columns:1fr}.st{min-height:400px}}
 
-/* ---------- animation: everything is on a 17x17 cell grid, so 1px == one pixel of the sprite ---------- */
+/* animation: 1px == one sprite pixel, so every move is a whole number of pixels and stays crisp */
 svg .box{transform-box:fill-box;transform-origin:center}
-@keyframes bob{0%,49%{transform:translateY(0)}50%,100%{transform:translateY(-1px)}}
+@keyframes bob{0%,49%{transform:translateY(0)}50%,100%{transform:translateY(-2px)}}
 @keyframes blink{0%,90%,100%{transform:scaleY(1)}93%,97%{transform:scaleY(.1)}}
-@keyframes coinbob{0%,60%{transform:translateY(0)}61%,100%{transform:translateY(-1px)}}
-@keyframes jump{0%,100%{transform:translateY(0)}30%{transform:translateY(-3px)}50%{transform:translateY(-4px)}75%{transform:translateY(-1px)}}
-@keyframes flip{0%,100%{transform:translateY(-3px) scaleX(1)}25%{transform:translateY(-5px) scaleX(.2)}50%{transform:translateY(-6px) scaleX(1)}75%{transform:translateY(-4px) scaleX(.2)}}
-@keyframes shiver{0%,100%{transform:translateX(0)}25%{transform:translateX(-.5px)}75%{transform:translateX(.5px)}}
+@keyframes coinbob{0%,60%{transform:translateY(0)}61%,100%{transform:translateY(-2px)}}
+@keyframes jump{0%,100%{transform:translateY(0)}30%{transform:translateY(-6px)}50%{transform:translateY(-8px)}75%{transform:translateY(-2px)}}
+@keyframes flip{0%,100%{transform:translateY(-6px) scaleX(1)}25%{transform:translateY(-10px) scaleX(.2)}50%{transform:translateY(-12px) scaleX(1)}75%{transform:translateY(-8px) scaleX(.2)}}
+@keyframes shiver{0%,100%{transform:translateX(0)}25%{transform:translateX(-1px)}75%{transform:translateX(1px)}}
 @keyframes f1{0%,49%{opacity:1}50%,100%{opacity:0}}@keyframes f2{0%,49%{opacity:0}50%,100%{opacity:1}}
-@keyframes legA{0%,49%{transform:translateY(0)}50%,100%{transform:translateY(-1px)}}@keyframes legB{0%,49%{transform:translateY(-1px)}50%,100%{transform:translateY(0)}}
-@keyframes sway{0%,100%{transform:translateX(0)}50%{transform:translateX(1px)}}
-@keyframes drop{0%,40%{opacity:0;transform:translateY(-1px)}50%{opacity:1}100%{opacity:1;transform:translateY(2px)}}
+@keyframes legA{0%,49%{transform:translateY(0)}50%,100%{transform:translateY(-2px)}}@keyframes legB{0%,49%{transform:translateY(-2px)}50%,100%{transform:translateY(0)}}
+@keyframes drop{0%,40%{opacity:0;transform:translateY(-2px)}50%{opacity:1}100%{opacity:1;transform:translateY(4px)}}
 @keyframes twinkle{0%,100%{opacity:1}50%{opacity:0}}
-@keyframes zz{0%{opacity:0;transform:translate(0,2px)}40%{opacity:1}100%{opacity:0;transform:translate(1px,-3px)}}
-@keyframes pop{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-1px) scale(1.15)}}
+@keyframes zz{0%{opacity:0;transform:translate(0,4px)}40%{opacity:1}100%{opacity:0;transform:translate(2px,-6px)}}
+@keyframes pop{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-2px) scale(1.12)}}
 .calm .char{animation:bob 1.2s steps(1) infinite}.calm .eyes{animation:blink 4s infinite}.calm .coin{animation:coinbob 1.2s steps(1) infinite}
-.worry .char{animation:shiver .5s steps(1) infinite}.worry .coin{transform:translate(.5px,1px) rotate(-12deg)}
+.worry .char{animation:shiver .5s steps(1) infinite}.worry .coin{transform:translate(2px,3px) rotate(-14deg)}
 .cheer .char{animation:jump .9s steps(5) infinite}.cheer .coin{animation:flip .9s steps(5) infinite}
-.cheer .fa{animation:f1 .45s steps(1) infinite}.cheer .fb{animation:f2 .45s steps(1) infinite}
-.cheer .spk{animation:twinkle .45s steps(1) infinite}
+.cheer .fa{animation:f1 .45s steps(1) infinite}.cheer .fb{animation:f2 .45s steps(1) infinite}.cheer .spk{animation:twinkle .45s steps(1) infinite}
 .worry .drop{animation:drop 1.3s steps(3) infinite}
-.sleep .char{animation:bob 2.4s steps(1) infinite}.sleep .z{animation:zz 2.4s steps(4) infinite}.sleep .z2{animation-delay:.8s}.sleep .z3{animation-delay:1.6s}
+.sleep .char{animation:bob 2.4s steps(1) infinite}.sleep .z{animation:zz 2.4s steps(4) infinite}.sleep .z2{animation-delay:1.2s}
 .walk .char{animation:bob .4s steps(1) infinite}.walk .la{animation:legA .4s steps(1) infinite}.walk .lb{animation:legB .4s steps(1) infinite}.walk .eyes{animation:blink 3s infinite}.walk .coin{animation:coinbob .4s steps(1) infinite}
 .alert .char{animation:shiver .25s steps(1) infinite}.alert .coin{animation:coinbob .5s steps(1) infinite}.alert .bang{animation:pop .5s steps(2) infinite}
 @media (prefers-reduced-motion:reduce){svg *{animation:none!important}}
 </style></head><body><div class="wrap">
 <h1>Meet Paisa</h1>
-<p class="lead">A tiny pixel creature in Hisaab coral, built the way terminal mascots are: a few blocks, a lot of attitude. It has a coin slot on its head and eats the rupee coin you save. Everything below is live and animated, drawn on a 17 by 17 pixel grid with no images, so it is a few hundred bytes of SVG.</p>
+<p class="lead">Same buddy, now on a much finer pixel grid (35 by 38 instead of 17 by 17) and drawn bigger. More shading, a proper rupee coin, glossy eyes, rivets, dithered edges and an outline. Everything is live and animated, and it is still just SVG, no image files.</p>
 <div class="grid" id="g1" style="margin-top:26px"></div>
 <h2>More states</h2>
 <div class="grid" id="g2"></div>
@@ -59,67 +57,90 @@ svg .box{transform-box:fill-box;transform-origin:center}
 <div class="row" id="app"></div>
 <h2>Design decisions</h2>
 <div class="why">
-<div><b>Few parts, strong silhouette</b><span>One wide block, two stub arms, four legs, a coin on top. It is recognisable as a black shape and stays crisp at 28px because every pixel is a whole pixel.</span></div>
-<div><b>The coin slot is the idea</b><span>It is a piggy bank in mascot form. Coin sits in the slot while you are on track, flips and drops in when you hit a goal, and tilts out when you overspend.</span></div>
-<div><b>Personality from tiny changes</b><span>Calm bobs and blinks. Worry shivers with a sweat drop and a low frown. Cheer jumps, flips the coin and waves both arms. Sleep puts its eyes down and floats a Z. All from moving a few pixels.</span></div>
-<div><b>Brand-matched</b><span>The body is the exact Hisaab coral with a one-step highlight and shade, the coin is the logo coin with a pixel rupee sign, and the eyes are the same ink as the text.</span></div>
-<div><b>Cheap to ship</b><span>No raster files, no extra libraries. One SVG per state, animated by CSS with stepped timing so it stays pixel-crisp, and it switches off when the phone asks for reduced motion.</span></div>
-<div><b>Room to grow</b><span>Because it is a pixel grid, new states (counting coins, holding a bill, wearing a party hat) are a few edited rows each. Seasonal outfits for Diwali or a birthday are cheap.</span></div>
+<div><b>Strong silhouette</b><span>One wide block, two arms, four legs and a big coin on top. It still reads as a black shape at 28px.</span></div>
+<div><b>The coin slot is the idea</b><span>A piggy bank in mascot form. The coin sits in the slot while you are on track, flips and drops in when you hit a goal, and tilts out when you overspend.</span></div>
+<div><b>More bits, same rules</b><span>Light from the top left: highlight on top and left edges, shade on the bottom and right, with dithered transitions between. Rivets, cheeks, eye gloss and a coin with a rim, bevel and glint add detail without breaking the blocky look.</span></div>
+<div><b>Personality from small changes</b><span>Calm bobs and blinks. Worry shivers with slanted brows, a sweat drop and a frown. Cheer jumps, flips the coin and waves. Sleep closes its eyes and floats a Z.</span></div>
+<div><b>Brand-matched</b><span>Body is the exact Hisaab coral, coin is the logo coin, and the pixel outline keeps it visible on coral banners.</span></div>
+<div><b>Cheap to ship</b><span>No raster files. Each state is a few hundred merged rectangles, animated by CSS with stepped timing, and it stops when the phone asks for reduced motion.</span></div>
 </div></div>
 <script>
-var PAL={c:'#ea4535',h:'#ff7a68',d:'#c42f20',k:'#17140f',w:'#ffffff',p:'#ff9e92',o:'#ff6a58',G:'#ffe08a',g:'#f4b942',O:'#c98a1e',R:'#8f5606',b:'#7cc4f2',y:'#f4b942',z:'#9aa3b2'};
-function px(rows,ox,oy){var s='';rows.forEach(function(r,y){for(var x=0;x<r.length;x++){var ch=r[x];if(ch!=='.'&&PAL[ch])s+='<rect x="'+(x+(ox||0))+'" y="'+(y+(oy||0))+'" width="1" height="1" fill="'+PAL[ch]+'"/>'}});return s}
-function cells(list,ch,ox,oy){return list.map(function(p){return '<rect x="'+(p[0]+(ox||0))+'" y="'+(p[1]+(oy||0))+'" width="1" height="1" fill="'+PAL[ch]+'"/>'}).join('')}
-function outline(list,own){var set={},o=[];list.forEach(function(p){set[p[0]+','+p[1]]=1});
-  list.forEach(function(p){[[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){var q=[p[0]+d[0],p[1]+d[1]],k=q[0]+','+q[1];if(!set[k]&&q[1]<=16){set[k]=2;o.push(q)}})});return cells(o,'k')}
-function bodyList(){var l=[];BODY.forEach(function(r,y){for(var x=0;x<r.length;x++)if(r[x]!=='.')l.push([x,y])});return l}
-function mir(list){return list.map(function(p){return [16-p[0],p[1]]})}
-var BODY=(function(){var r=[];for(var i=0;i<17;i++)r.push('.................');
-  r[7]='...hhhhhhhhhhh...';for(var y=8;y<=12;y++)r[y]='..h'+'ccccccccccc'+'d..';r[13]='...ddddddddddd...';return r})();
-var COIN=['..GGGgg..','.GGggggO.','GggRRRRoO','GgggggRoO','GggRRRRoO','GggggRgoO','.gggggRo.'];
-var LEGS=[[4,14],[4,15],[6,14],[6,15],[10,14],[10,15],[12,14],[12,15]];
-function legs(a){return cells(LEGS.filter(function(p){return a?(p[0]===4||p[0]===10):(p[0]===6||p[0]===12)}),'d')}
-function eyes(m){var L=[5,6],R=[10,11],s='';
-  if(m==='cheer')return cells([[5,9],[4,10],[6,10],[10,9],[9,10],[11,10]],'k');
-  if(m==='sleep')return cells([[5,10],[6,10],[10,10],[11,10]],'k');
-  var y=m==='worry'?10:9;
-  s+=cells([[5,y],[6,y],[5,y+1],[6,y+1],[10,y],[11,y],[10,y+1],[11,y+1]],'k')+cells([[5,y],[10,y]],'w');
-  if(m==='worry')s+=cells([[4,9],[5,8],[6,8],[12,9],[11,8],[10,8]],'k');
-  if(m==='alert')s=cells([[5,9],[6,9],[5,10],[6,10],[10,9],[11,9],[10,10],[11,10]],'k')+cells([[5,9],[10,9]],'w');
-  return s}
-function mouth(m){
-  if(m==='cheer')return cells([[6,11],[7,11],[8,11],[9,11],[10,11],[7,12],[8,12],[9,12]],'k')+cells([[8,12]],'o');
-  if(m==='worry')return cells([[7,12],[8,12],[9,12],[6,13],[10,13]],'k');
-  if(m==='sleep')return cells([[7,12],[8,12],[9,12]],'k');
-  if(m==='alert')return cells([[7,11],[8,11],[9,11],[7,12],[9,12],[8,12]],'k').replace('','');
-  return cells([[6,11],[10,11],[7,12],[8,12],[9,12]],'k')}
-function arms(m){
-  var low=[[0,10],[1,10],[0,11],[1,11]],lowW=[[0,11],[1,11],[0,12],[1,12]],
-      up=[[0,6],[1,6],[0,7],[1,7],[1,8],[1,9]],out=[[0,8],[1,8],[0,9],[1,9],[1,10]];
-  function pair(a,col){return outline(a.concat([]))+outline(mir(a))+cells(a,col)+cells(mir(a),col)}
-  if(m==='cheer')return '<g class="fa">'+pair(up,'c')+'</g><g class="fb">'+pair(out,'c')+'</g>';
-  if(m==='worry')return pair(lowW,'c')+cells([[0,12],[1,12],[15,12],[16,12]],'d');
-  return pair(low,'c')+cells([[0,11],[1,11],[15,11],[16,11]],'d')}
+var PAL={c:'#ea4535',h:'#ff7a68',d:'#c42f20',D:'#9e2417',k:'#17140f',w:'#ffffff',p:'#ff9e92',o:'#ff6a58',G:'#fff0b0',g:'#f4b942',q:'#e29a22',O:'#b26f0a',R:'#8a4f06',b:'#7cc4f2',y:'#f4b942',z:'#9aa3b2',m:'#5a1d1d'};
+var W=35,CX=17;
+function L(){return {}}
+function set(l,x,y,ch){l[x+','+y]=ch}
+function get(l,x,y){return l[x+','+y]}
+function rr(x0,y0,x1,y1,r){return function(x,y){if(x<x0||x>x1||y<y0||y>y1)return false;var cx=x<x0+r?x0+r:x>x1-r?x1-r:x,cy=y<y0+r?y0+r:y>y1-r?y1-r:y;var dx=x-cx,dy=y-cy;return dx*dx+dy*dy<=r*r+.2}}
+function fill(l,x0,y0,x1,y1,pred,fn){for(var y=y0;y<=y1;y++)for(var x=x0;x<=x1;x++)if(pred(x,y)){var ch=fn(x,y);if(ch)set(l,x,y,ch)}}
+function shade(x0,y0,x1,y1,base,hi,lo){return function(x,y){var t=y-y0,b=y1-y,lf=x-x0,rg=x1-x,ch=base,dit=(x+y)%2===0;
+  if(t<2)ch=hi;else if(t===2&&dit)ch=hi;if(lf<1&&ch===base)ch=hi;
+  if(b<2||rg<2)ch=lo;else if((b===2||rg===2)&&dit)ch=lo;return ch}}
+function put(l,list,ch,ox,oy){list.forEach(function(p){set(l,p[0]+(ox||0),p[1]+(oy||0),ch)})}
+function mir(list){return list.map(function(p){return [W-1-p[0],p[1]]})}
+function keys(l){return Object.keys(l)}
+function outline(l,clipY){var o={},n=[[1,0],[-1,0],[0,1],[0,-1]];keys(l).forEach(function(k){var p=k.split(',').map(Number);n.forEach(function(d){var x=p[0]+d[0],y=p[1]+d[1],kk=x+','+y;if(!(kk in l)&&(clipY==null||y<=clipY))o[kk]='k'})});return o}
+function merge(a,b){var r={},k;for(k in a)r[k]=a[k];for(k in b)r[k]=b[k];return r}
+function svgOf(l){var rows={};keys(l).forEach(function(k){var p=k.split(',').map(Number);(rows[p[1]]=rows[p[1]]||[]).push([p[0],l[k]])});
+  var s='';Object.keys(rows).forEach(function(y){var r=rows[y].sort(function(a,b){return a[0]-b[0]}),i=0;while(i<r.length){var j=i;while(j+1<r.length&&r[j+1][0]===r[j][0]+1&&r[j+1][1]===r[i][1])j++;s+='<rect x="'+r[i][0]+'" y="'+y+'" width="'+(j-i+1)+'" height="1" fill="'+PAL[r[i][1]]+'"/>';i=j+1}});return s}
+function withOutline(l,clipY){return svgOf(merge(outline(l,clipY),l))}
+
+/* ---- parts ---- */
+var BX0=3,BX1=31,BY0=14,BY1=29;
+function body(){var l=L();fill(l,BX0,BY0,BX1,BY1,rr(BX0,BY0,BX1,BY1,4),shade(BX0,BY0,BX1,BY1,'c','h','d'));
+  [[6,17],[27,17],[6,26],[27,26]].forEach(function(p){set(l,p[0],p[1],'p');set(l,p[0]+1,p[1],'p');set(l,p[0],p[1]+1,'h');set(l,p[0]+1,p[1]+1,'c')});
+  for(var x=10;x<=24;x++){}return l}
+function slot(){var l=L();for(var x=8;x<=26;x++){set(l,x,14,'k');set(l,x,15,'k')}for(var x=9;x<=25;x++)set(l,x,13,'D');return l}
+var RUPEE=[[0,0],[1,0],[2,0],[3,0],[4,0],[4,1],[0,2],[1,2],[2,2],[3,2],[4,2],[0,3],[1,3],[1,4],[2,4],[2,5],[3,5],[3,6],[4,6]];
+function coin(){var l=L(),cx=CX,cy=7,r=7.6;
+  for(var y=-1;y<=15;y++)for(var x=cx-9;x<=cx+9;x++){var dx=x-cx,dy=y-cy,d=Math.sqrt(dx*dx+dy*dy);if(d>r||y>13||y<0)continue;
+    var ch='g';if(d>r-1.4)ch=(dx+dy<-2)?'G':(dx+dy>3?'O':'q');else if(d>r-2.6)ch=(dx+dy>2)?'q':'O';else{if(dx+dy<-5)ch='G';else if(dx+dy>5)ch='q'}
+    set(l,x,y,ch)}
+  put(l,RUPEE,'R',cx-2,cy-3);return l}
+function leg(x0,l){fill(l,x0,30,x0+2,33,function(){return true},function(x,y){return x===x0?'c':'d'});for(var x=x0-1;x<=x0+3;x++)set(l,x,33,x===x0-1?'c':'D')}
+function legs(which){var l=L();(which===0?[6,21]:which===1?[11,26]:[6,11,21,26]).forEach(function(x){leg(x,l)});return l}
+function armBlock(x0,y0,w,h){var l=L();fill(l,x0,y0,x0+w-1,y0+h-1,rr(x0,y0,x0+w-1,y0+h-1,1),shade(x0,y0,x0+w-1,y0+h-1,'c','h','d'));return l}
+function mirrorLayer(l){var r={};keys(l).forEach(function(k){var p=k.split(',').map(Number);r[(W-1-p[0])+','+p[1]]=l[k]});return r}
+function armsFor(m){var A=[];
+  if(m==='cheer'){var up=merge(armBlock(1,16,4,10),armBlock(0,8,6,6)),out=merge(armBlock(0,17,6,5),armBlock(1,22,4,5));A=[['fa',up],['fb',out]]}
+  else if(m==='worry')A=[['',armBlock(0,24,4,6)]];else A=[['',armBlock(0,21,4,6)]];
+  return A.map(function(a){var both=merge(a[1],mirrorLayer(a[1]));return (a[0]?'<g class="'+a[0]+'">':'<g>')+withOutline(both)+'</g>'}).join('')}
+function eyes(m){var l=L();
+  function e(x0,y0,h){fill(l,x0,y0,x0+3,y0+h-1,function(){return true},function(){return 'k'});set(l,x0,y0,'w');set(l,x0+1,y0,'w');set(l,x0,y0+1,'w');set(l,x0+1,y0+1,'w');set(l,x0+3,y0+h-1,'z')}
+  if(m==='cheer'){var a=[[8,22],[9,21],[10,20],[11,20],[12,21],[13,22],[8,23],[9,22],[12,22],[13,23]];put(l,a,'k');put(l,mir(a),'k');return l}
+  if(m==='sleep'){for(var x=8;x<=13;x++){set(l,x,21,'k');set(l,x,22,'k')}for(var x2=21;x2<=26;x2++){set(l,x2,21,'k');set(l,x2,22,'k')}return l}
+  var y0=m==='worry'?19:18,h=m==='alert'?6:5;e(9,y0,h);e(22,y0,h);return l}
+function brows(m){var l=L();
+  if(m==='worry'){var b=[[7,18],[8,18],[9,17],[10,17],[11,16],[12,16],[13,15]];put(l,b,'k');put(l,mir(b),'k')}
+  else if(m==='cheer'){var c=[[8,17],[9,16],[10,16],[11,16],[12,17]];put(l,c,'D');put(l,mir(c),'D')}
+  else if(m==='alert'){var a=[[9,15],[10,15],[11,15],[12,15]];put(l,a,'k');put(l,mir(a),'k')}
+  else if(m!=='sleep'){for(var x=9;x<=12;x++){set(l,x,16,'D');set(l,x+13,16,'D')}}
+  return l}
+function mouth(m){var l=L(),k=function(a){put(l,a,'k')};
+  if(m==='cheer'){for(var y=24;y<=27;y++){var w=y===24?6:y===25?5:y===26?4:2;for(var x=CX-w;x<=CX+w;x++)set(l,x,y,'k')}for(var x2=CX-2;x2<=CX+2;x2++){set(l,x2,26,'m');set(l,x2,27,'m')}for(var x3=CX-2;x3<=CX+2;x3++)set(l,x3,26,'o');set(l,CX-1,25,'w');set(l,CX,25,'w');set(l,CX+1,25,'w');return l}
+  if(m==='worry'){k([[13,26],[14,25],[15,25],[16,25],[17,25],[18,25],[19,25],[20,25],[21,26]]);return l}
+  if(m==='alert'){for(var y2=24;y2<=26;y2++)for(var x4=CX-2;x4<=CX+2;x4++)set(l,x4,y2,'k');return l}
+  if(m==='sleep'){k([[15,25],[16,25],[17,25],[18,25],[19,25]]);return l}
+  k([[13,24],[21,24],[14,25],[15,25],[16,25],[17,25],[18,25],[19,25],[20,25]]);return l}
+function cheeks(){var l=L();[[6,23],[7,23],[8,23],[6,24],[7,24],[8,24]].forEach(function(p){set(l,p[0],p[1],'p');set(l,W-1-p[0],p[1],'p')});return l}
 function extras(m){var s='';
-  if(m==='worry')s='<g class="drop">'+cells([[15,3],[15,4],[14,5],[15,5]],'b')+cells([[15,5]],'w')+'</g>';
-  if(m==='cheer')s='<g class="spk">'+cells([[1,1],[0,2],[1,2],[2,2],[1,3]],'y')+cells([[15,0],[14,1],[15,1],[16,1],[15,2]],'y')+'</g><g class="spk" style="animation-delay:.2s">'+cells([[3,4],[14,15]],'p')+cells([[16,5],[2,13]],'y')+'</g>';
-  if(m==='sleep')s='<g class="z">'+cells([[13,3],[14,3],[15,3],[14,4],[13,5],[14,5],[15,5]],'z')+'</g><g class="z z2">'+cells([[15,0],[16,0],[16,1],[15,2],[16,2]],'z')+'</g>';
-  if(m==='alert')s='<g class="bang">'+cells([[8,0],[8,1],[8,2],[8,3],[8,5]],'y').replace(/y/g,'y')+'</g>';
+  function plus(x,y,c){var l=L();put(l,[[x,y-2],[x,y-1],[x,y],[x,y+1],[x,y+2],[x-2,y],[x-1,y],[x+1,y],[x+2,y]],c);return svgOf(l)}
+  if(m==='worry'){var d=L();put(d,[[31,6],[31,7],[30,8],[31,8],[32,8],[30,9],[31,9],[32,9],[31,10]],'b');set(d,30,9,'w');s='<g class="drop">'+svgOf(d)+'</g>'}
+  if(m==='cheer')s='<g class="spk">'+plus(3,4,'y')+plus(31,2,'y')+'</g><g class="spk" style="animation-delay:.22s">'+plus(33,17,'p')+plus(1,15,'p')+'</g>';
+  if(m==='sleep'){var z=[[0,0],[1,0],[2,0],[3,0],[4,0],[3,1],[2,2],[1,3],[0,4],[1,4],[2,4],[3,4],[4,4]],a=L(),b=L();put(a,z,'z',28,6);put(b,z,'z',31,0);s='<g class="z">'+svgOf(a)+'</g><g class="z z2">'+svgOf(b)+'</g>'}
+  if(m==='alert'){var bl=L();put(bl,[[0,0],[1,0],[0,1],[1,1],[0,2],[1,2],[0,3],[1,3],[0,4],[1,4],[0,6],[1,6],[0,7],[1,7]],'y',30,0);s='<g class="bang">'+withOutline(bl)+'</g>'}
   return s}
-function sprite(m,uid){var cls=m==='walk'?'walk':m,mm=m==='walk'?'calm':m;
-  var body=px(BODY),slot=cells([[6,7],[7,7],[8,7],[9,7],[10,7]],'k'),cheeks=cells([[4,11],[12,11]],'p');
-  var shadow='<rect x="3" y="16" width="11" height="1" fill="#000" opacity=".16"/>';
-  var cornerShade=m==='sleep'?'':'';
-  var coinG='<g class="box coin">'+(m==='alert'?'':'')+px(COIN,4,0)+'</g>';
-  var legg=m==='walk'?'<g class="la">'+legs(true)+'</g><g class="lb">'+legs(false)+'</g>':legs(true)+legs(false);
-  var legOut=cells(LEGS.filter(function(p){return p[1]===15}).map(function(p){return [p[0],16]}),'k');
-  var out='<svg viewBox="-1 -3 19 21" shape-rendering="crispEdges" class="'+cls+'" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Paisa, '+m+'">'+shadow+
-   '<g class="char">'+outline(bodyList())+legOut+legg+arms(mm)+body+slot+coinG+'<g class="box eyes">'+eyes(mm==='alert'?'alert':mm)+'</g>'+cheeks+mouth(mm)+'</g>'+extras(m)+'</svg>';
-  return out}
+function sprite(m){var cls=m,mm=m==='walk'?'calm':m,B=body();
+  var shadow='<rect x="5" y="36" width="25" height="2" fill="#000" opacity=".15"/>';
+  var legbottom=L();[6,11,21,26].forEach(function(x){for(var xx=x-1;xx<=x+3;xx++)set(legbottom,xx,34,'k')});
+  var legsSvg=m==='walk'?'<g class="la">'+svgOf(legs(0))+'</g><g class="lb">'+svgOf(legs(1))+'</g>':svgOf(legs(2));
+  var C=coin(),coinSvg=svgOf(merge(outline(C,13),C));
+  var face=svgOf(merge(merge(cheeks(),brows(mm)),merge(mouth(mm),L())));
+  return '<svg viewBox="-2 -3 39 43" shape-rendering="crispEdges" class="'+cls+'" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Paisa, '+m+'">'+shadow+
+   '<g class="char">'+svgOf(legbottom)+legsSvg+armsFor(mm)+withOutline(B)+svgOf(slot())+'<g class="box coin">'+coinSvg+'</g>'+face+'<g class="box eyes">'+svgOf(eyes(mm))+'</g></g>'+extras(m)+'</svg>'}
 function st(m,k,lab,say){return '<div class="st '+k+'">'+(say?'<div class="bubble">'+say+'</div>':'')+sprite(m)+'<div class="lab">'+lab+'</div></div>'}
 document.getElementById('g1').innerHTML=st('calm','a','Calm','Hi! ₹420 left today')+st('worry','b','Over budget','Uh oh...')+st('cheer','d','Goal reached','₹30,000 saved!');
 document.getElementById('g2').innerHTML=st('sleep','c','Night, nothing due','zzz')+st('walk','e','Syncing / loading','on my way')+st('alert','f','Bill due tomorrow','Rent in 1 day');
-function sz(m,px){return '<figure>'+sprite(m).replace('<svg ','<svg width="'+px+'" height="'+Math.round(px*21/19)+'" ')+px+'px</figure>'}
-document.getElementById('sizes').innerHTML=['w','c','d'].map(function(k){return '<div class="pane '+k+'">'+sz('calm',120)+sz('calm',72)+sz('calm',44)+sz('calm',28)+'</div>'}).join('');
-document.getElementById('app').innerHTML=[['calm','Left today: ₹420. Steady so far.'],['worry','That one pushed you over today. The next two days will be lighter.'],['cheer','Goal reached. ₹30,000 saved!']].map(function(a){return '<div class="pane c"><div class="chat">'+sprite(a[0]).replace('<svg ','<svg width="86" height="95" style="flex:none" ')+'<div class="bub2">'+a[1]+'</div></div></div>'}).join('');
+function sz(m,px){return '<figure>'+sprite(m).replace('<svg ','<svg width="'+px+'" height="'+Math.round(px*43/39)+'" ')+px+'px</figure>'}
+document.getElementById('sizes').innerHTML=['w','c','d'].map(function(k){return '<div class="pane '+k+'">'+sz('calm',130)+sz('calm',80)+sz('calm',48)+sz('calm',32)+'</div>'}).join('');
+document.getElementById('app').innerHTML=[['calm','Left today: ₹420. Steady so far.'],['worry','That one pushed you over today. The next two days will be lighter.'],['cheer','Goal reached. ₹30,000 saved!']].map(function(a){return '<div class="pane c"><div class="chat">'+sprite(a[0]).replace('<svg ','<svg width="104" height="115" style="flex:none" ')+'<div class="bub2">'+a[1]+'</div></div></div>'}).join('');
 </script></body></html>
