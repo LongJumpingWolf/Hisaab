@@ -803,7 +803,7 @@ input,select{caret-color:var(--blue)}
 .toast .tact{height:34px;padding:0 14px;border-radius:99px;background:var(--hero-1);color:#fff;font-weight:700;font-size:calc(13px*var(--fs));flex:none}
 
 /* ============================================================
-   Pip the money buddy, moments (reward, warning, goal result), goals, the breakdown
+   the status emblem, moments (reward, warning, goal result), goals, the breakdown
    ============================================================ */
 .bd{display:block;overflow:visible}
 .bd .f{display:none}
@@ -834,7 +834,7 @@ input,select{caret-color:var(--blue)}
 @keyframes bdRain{0%{transform:translateY(-3px);opacity:0}30%{opacity:1}100%{transform:translateY(9px);opacity:0}}
 @keyframes bdTwinkle{0%,100%{transform:scale(.4) rotate(0);opacity:.2}50%{transform:scale(1.25) rotate(25deg);opacity:1}}
 
-/* the buddy and its one-line read on the home screen */
+/* the status emblem and its one-line read on the home screen */
 .cap .bud{position:absolute;right:calc(var(--gut) - 4px);top:78px;width:84px;height:84px;border-radius:50%;z-index:2;display:grid;place-items:center;filter:drop-shadow(0 10px 14px rgba(60,10,0,.28))}
 .cap .bud:active{transform:scale(.94)}
 .cap .bud svg{width:84px;height:84px}
@@ -848,7 +848,7 @@ button.tile:active{transform:scale(.97)}
 .tile b.neg2{color:var(--red)}
 .cap{padding-bottom:84px}.tiles{margin-top:-52px}
 
-/* moments: the buddy in the middle of the screen */
+/* moments: the status emblem in the middle of the screen */
 .moment{position:absolute;inset:0;z-index:40;display:grid;place-items:center;padding:20px;background:color-mix(in srgb,#05070b 58%,transparent);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);opacity:0;pointer-events:none;transition:opacity .3s var(--ease)}
 .moment.on{opacity:1;pointer-events:auto}
 .mcard{position:relative;width:min(100%,340px);max-height:100%;overflow:hidden auto;text-align:center;padding:22px 22px 20px;border-radius:30px;background:var(--screen);box-shadow:0 40px 80px -30px rgba(0,0,0,.7),0 0 0 1px var(--hair);transform:translateY(24px) scale(.94);transition:transform .45s var(--spring)}
@@ -992,7 +992,7 @@ button.tile:active{transform:scale(.97)}
   <form class="sheet" id="sheet" autocomplete="off" aria-label="New expense"></form>
   <div class="sheet" id="acct" role="dialog" aria-label="Choose an account"></div>
   <div class="toast" id="toast" role="status"></div>
-  <div class="moment" id="moment" role="dialog" aria-modal="true" aria-label="Pip the money buddy"></div>
+  <div class="moment" id="moment" role="dialog" aria-modal="true" aria-label="Money update"></div>
 </main>
 
 <script>/* Hisaab core: the single source of truth for rules, permissions and money maths.
@@ -1683,7 +1683,7 @@ V.home=function(){
   MG().forEach(function(g){var v=nets(g)[ME]||0;if(v>0)get+=v;else owe-=v});
   var hr=new Date().getHours(),greet=hr<12?'Good morning':hr<17?'Good afternoon':'Good evening',first=((PEOPLE[ME]&&PEOPLE[ME].n)||'').split(' ')[0],items=historyItems().slice(0,5);
   return '<div class="scroll"><div class="cap"><div class="hello"><div class="hi"><small>'+greet+'</small><b>'+esc(first||'there')+'</b></div><button class="ib" data-go="search" aria-label="Search">'+ico('search')+'</button><button class="av c0 mebtn" data-reset="settings" aria-label="Your profile and settings">'+initials()+'</button></div>'+
-  '<button class="bud" data-act="calc" aria-label="Safe to spend today. Tap to see how it is worked out">'+buddy(MOOD[sf.status]||'idle',86)+'</button><div class="capl">You have spent this month</div><div class="capn num">'+inr(tot)+'</div><div class="ybar'+(left<0?' over':'')+'" role="progressbar" aria-label="Budget used" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(pct)+'"><i style="width:'+pct+'%"></i></div>'+
+  '<button class="bud" data-act="calc" aria-label="Safe to spend today. Tap to see how it is worked out">'+emblem(MOOD[sf.status]||'idle',86)+'</button><div class="capl">You have spent this month</div><div class="capn num">'+inr(tot)+'</div><div class="ybar'+(left<0?' over':'')+'" role="progressbar" aria-label="Budget used" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(pct)+'"><i style="width:'+pct+'%"></i></div>'+
   '<button class="ysub" data-reset="wallet">'+(left<0?'<span><b class="num">'+inr(-left)+'</b> over your '+inr(bud)+' budget</span>':'<span><b class="num">'+inr(left)+'</b> left of your '+inr(bud)+' budget</span>')+ico('chev')+'</button><button class="bmsg" data-act="calc">'+esc(buddyMsg(sf))+'</button></div>'+
   '<div class="tiles"><button class="tile" data-act="calc"><small>Left today</small><b class="num'+(sf.left<0?' neg2':'')+'">'+moneyS(sf.left)+'</b><span class="tsub">of '+inrR(sf.limit)+' for today</span></button><button class="tile" data-act="calc"><small>Free this month</small><b class="num'+(sf.free<0?' neg2':'')+'">'+moneyS(sf.free)+'</b><span class="tsub">after '+inrR(sf.pending+sf.reserve)+' set aside</span></button></div>'+
   qaddHTML()+'<div class="quick"><button data-act="open-add"><span class="circ">'+ico('plus')+'</span>Add expense</button><button data-go="scan"><span class="circ">'+ico('camera')+'</span>Scan bill</button><button data-go="subs"><span class="circ">'+ico('refresh')+'</span>Subscriptions</button><button data-reset="activity"><span class="circ">'+ico('activity')+'</span>Insights</button></div>'+
@@ -2651,7 +2651,7 @@ function quickSubmit(txt){
   if(!r.hasAmount){closeSheet();openSheet({title:r.title,cat:r.cat,method:r.method,daysAgo:r.daysAgo,ts:r.ts});toast('Got "'+r.title+'". How much was it?');return}
   qaD=r;drawQuick()}
 
-/* ---------- safe to spend (smart), goals, and Pip the money buddy ---------- */
+/* ---------- safe to spend (smart), goals, and the status emblem ---------- */
 function safeNow(extra){
   var items=spendItems();if(extra>0)items=items.concat([{k:'personal',ts:Date.now(),amt:extra,cat:'other'}]);
   return Core.safeSpend({now:Date.now(),budget:PW().budget,items:items,pending:Core.pendingThisMonth(recs()),goals:PW().goals||[],assumeUntracked:SET.assumeUntracked!==false});
@@ -2660,43 +2660,39 @@ function goals(){return PW().goals||[]}
 function moneyS(p){return p<0?'−'+inrR(-p):inrR(p)}
 var MOOD={comfortable:'happy',steady:'idle','new':'idle',tight:'worried',stretch:'worried','over-today':'sad',over:'sad'};
 var MOODNAME={idle:'calm',happy:'happy',worried:'worried',sad:'sad',celebrate:'celebrating'};
-function buddy(mood,size){
-  var body='#f0503f',dark='#2a120c',spark='';
-  for(var i=0;i<5;i++)spark+='<path class="tw" style="animation-delay:'+(i*.25)+'s" d="M'+[16,104,100,22,60][i]+' '+[30,28,70,76,8][i]+'l1.6 3.6 3.6 1.6-3.6 1.6-1.6 3.6-1.6-3.6-3.6-1.6 3.6-1.6z" fill="#ffd966"/>';
-  return '<svg class="bd m-'+mood+'" viewBox="0 0 120 120" width="'+size+'" height="'+size+'" role="img" aria-label="Pip, your money buddy, feeling '+(MOODNAME[mood]||'calm')+'">'+
-  '<ellipse class="sh" cx="60" cy="109" rx="30" ry="5" fill="#000" opacity=".16"/>'+
-  '<g class="all"><rect x="36" y="92" width="18" height="13" rx="6.5" fill="#c9341f"/><rect x="66" y="92" width="18" height="13" rx="6.5" fill="#c9341f"/>'+
-  '<g class="armL"><ellipse cx="19" cy="66" rx="9" ry="13" fill="#e8402f"/></g><g class="armR"><ellipse cx="101" cy="66" rx="9" ry="13" fill="#e8402f"/></g>'+
-  '<circle cx="40" cy="30" r="9" fill="'+body+'"/><circle cx="80" cy="30" r="9" fill="'+body+'"/><circle cx="40" cy="30" r="4.5" fill="#ffb3a6"/><circle cx="80" cy="30" r="4.5" fill="#ffb3a6"/>'+
-  '<rect x="24" y="30" width="72" height="68" rx="28" fill="'+body+'"/><path d="M34 47c4-9 13-13 24-13" stroke="#fff" stroke-opacity=".38" stroke-width="5" stroke-linecap="round" fill="none"/>'+
-  '<circle cx="60" cy="86" r="8.5" fill="#fff" fill-opacity=".92"/><text x="60" y="90" text-anchor="middle" font-size="12" font-weight="800" fill="#d93626" font-family="Bricolage Grotesque,DM Sans,sans-serif">₹</text>'+
-  '<circle cx="35" cy="68" r="5" fill="#ff8a9a" opacity=".55"/><circle cx="85" cy="68" r="5" fill="#ff8a9a" opacity=".55"/>'+
-  '<g class="f f-idle"><g class="blink"><ellipse cx="46" cy="56" rx="6" ry="7.5" fill="#fff"/><ellipse cx="74" cy="56" rx="6" ry="7.5" fill="#fff"/><circle cx="47" cy="57" r="3.8" fill="'+dark+'"/><circle cx="75" cy="57" r="3.8" fill="'+dark+'"/></g><path d="M52 68q8 6 16 0" stroke="'+dark+'" stroke-width="3" stroke-linecap="round" fill="none"/></g>'+
-  '<g class="f f-happy"><path d="M39 58q7-9 14 0M67 58q7-9 14 0" stroke="'+dark+'" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M50 66q10 15 20 0z" fill="'+dark+'"/><path d="M54 72q6 5 12 0" fill="#ff7a8a"/></g>'+
-  '<g class="f f-celebrate"><path d="M46 48l2.4 5.3 5.6.5-4.2 3.8 1.3 5.6-5.1-3-5.1 3 1.3-5.6-4.2-3.8 5.6-.5z" fill="#ffe27a"/><path d="M74 48l2.4 5.3 5.6.5-4.2 3.8 1.3 5.6-5.1-3-5.1 3 1.3-5.6-4.2-3.8 5.6-.5z" fill="#ffe27a"/><path d="M48 66q12 19 24 0z" fill="'+dark+'"/><path d="M54 74q6 6 12 0" fill="#ff7a8a"/>'+spark+'</g>'+
-  '<g class="f f-worried"><ellipse cx="46" cy="57" rx="6.5" ry="8" fill="#fff"/><ellipse cx="74" cy="57" rx="6.5" ry="8" fill="#fff"/><circle cx="46" cy="59" r="3" fill="'+dark+'"/><circle cx="74" cy="59" r="3" fill="'+dark+'"/><path d="M38 46l13 4M82 46l-13 4" stroke="'+dark+'" stroke-width="3" stroke-linecap="round"/><path d="M50 73q3.3-4 6.6 0t6.6 0 6.6 0" stroke="'+dark+'" stroke-width="3" stroke-linecap="round" fill="none"/><path class="drip" d="M93 44q6 9 0 12.5-6-3.5 0-12.5z" fill="#7fd0ff"/></g>'+
-  '<g class="f f-sad"><path d="M38 57q8 6 16 0M66 57q8 6 16 0" stroke="'+dark+'" stroke-width="4" fill="none" stroke-linecap="round"/><path class="tear" d="M43 63q3 6 0 8-3-2 0-8z" fill="#7fd0ff"/><path d="M52 76q8-8 16 0" stroke="'+dark+'" stroke-width="3" stroke-linecap="round" fill="none"/>'+
-    '<g class="cloud"><ellipse cx="60" cy="9" rx="24" ry="8" fill="#9aa4b5"/><ellipse cx="48" cy="12" rx="12" ry="6" fill="#aeb7c6"/><ellipse cx="73" cy="12" rx="13" ry="6" fill="#aeb7c6"/><path class="rain" d="M50 22v6M60 22v7M70 22v6" stroke="#7fd0ff" stroke-width="2" stroke-linecap="round"/></g></g>'+
-  '</g></svg>';
+var EMB=0;
+/* the status emblem: the logo coin plus a small badge for how things stand (no character) */
+function emblem(mood,size){
+  var id='em'+(++EMB),tint=mood==='worried'?'#ffcf70':mood==='sad'?'#d3d6dc':'#ffe08a',mid=mood==='worried'?'#f0a830':mood==='sad'?'#aeb3bd':'#f4b942',low=mood==='worried'?'#b9770f':mood==='sad'?'#7d8492':'#c98a1e',ink=mood==='sad'?'#5c6370':'#8f5606',
+      badge={happy:['#12a150','<path d="M-6 0l4.2 4.4L6.4-4.4" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>'],
+             worried:['#ea8a00','<path d="M0-6.4V1.2" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/><circle cx="0" cy="6" r="2.1" fill="#fff"/>'],
+             sad:['#e5483f','<path d="M0-6V4.4M-5 .2L0 5.2 5 .2" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>']}[mood],
+      spark='';
+  if(mood==='celebrate'){for(var i=0;i<5;i++)spark+='<path class="tw" style="animation-delay:'+(i*.25)+'s" d="M'+[16,104,100,22,60][i]+' '+[30,28,76,84,6][i]+'l1.8 4 4 1.8-4 1.8-1.8 4-1.8-4-4-1.8 4-1.8z" fill="#ffd966"/>'}
+  return '<svg class="bd m-'+mood+'" viewBox="0 0 120 120" width="'+size+'" height="'+size+'" role="img" aria-label="Status: '+(MOODNAME[mood]||'calm')+'"><defs><radialGradient id="'+id+'" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="'+tint+'"/><stop offset=".55" stop-color="'+mid+'"/><stop offset="1" stop-color="'+low+'"/></radialGradient></defs>'+
+  '<ellipse cx="60" cy="108" rx="30" ry="5" fill="#000" opacity=".16"/><g class="all"><circle cx="60" cy="58" r="44" fill="url(#'+id+')" stroke="'+low+'" stroke-width="3"/><circle cx="60" cy="58" r="35" fill="none" stroke="'+low+'" stroke-width="2.4" opacity=".55"/>'+
+  '<path d="M26 42Q33 24 52 18" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".5"/>'+
+  '<g transform="translate(60 58) scale(24)"><path d="M-.28 -.4H.28M-.28 -.15H.28M-.28 -.4H-.02C.3 -.4 .3 .1 -.02 .1H-.28L.2 .6" fill="none" stroke="'+ink+'" stroke-width=".2" stroke-linecap="round" stroke-linejoin="round"/></g>'+
+  (badge?'<g transform="translate(94 94)"><circle r="16" fill="'+badge[0]+'" stroke="#fff" stroke-width="4"/>'+badge[1]+'</g>':'')+'</g>'+spark+'</svg>';
 }
 function buddyMsg(sf){
   var wd=['Sundays','Mondays','Tuesdays','Wednesdays','Thursdays','Fridays','Saturdays'][sf.weekday],note=sf.dayHeavy?' '+wd+' run higher for you.':sf.dayLight?' '+wd+' are usually quiet.':'';
-  if(sf.status==='over')return 'This month is fully spoken for. Go easy, I will keep watch.';
+  if(sf.status==='over')return 'This month is fully spoken for. Go easy for the rest of it.';
   if(sf.status==='over-today')return 'Over today\'s limit by '+inrR(-sf.left)+'. Tomorrow\'s cap becomes '+inrR(sf.tomorrow)+'.';
   if(sf.status==='stretch')return 'Stretch: '+inrR(sf.perDay)+' a day vs your usual '+inrR(sf.typical)+'.';
   if(sf.status==='tight')return 'Tight: '+inrR(sf.perDay)+' a day vs your usual '+inrR(sf.typical)+'.'+note;
-  if(sf.status==='new')return inrR(sf.left)+' left today. Log a few days and I will learn your habits.';
+  if(sf.status==='new')return inrR(sf.left)+' left today. Log a few days and this will learn your habits.';
   if(sf.status==='comfortable')return 'Comfortable. '+inrR(sf.left)+' left today.'+note;
   return 'On track. '+inrR(sf.left)+' left today.'+note;
 }
 
-/* ---- moments: the buddy takes the middle of the screen for a reward, a warning or a goal result ---- */
+/* ---- moments: the emblem takes the middle of the screen for a reward, a warning or a goal result ---- */
 var momentCb=null,momentTimer=null;
 function confettiHTML(){var cols=['#f65c4b','#ffd966','#2f5be0','#0d8a74','#c9246f','#7c3aed','#fff'],h='';for(var i=0;i<34;i++)h+='<i style="left:'+Math.round(Math.random()*100)+'%;background:'+cols[i%cols.length]+';animation-delay:'+(Math.random()*.7).toFixed(2)+'s;--dx:'+Math.round(Math.random()*120-60)+'px;--rot:'+Math.round(Math.random()*720-360)+'deg;width:'+(6+Math.round(Math.random()*6))+'px;height:'+(9+Math.round(Math.random()*8))+'px"></i>';return '<div class="confetti" aria-hidden="true">'+h+'</div>'}
 function coinsHTML(){var h='';for(var i=0;i<7;i++)h+='<b class="mcoin" style="--cx:'+Math.round(Math.random()*160-80)+'px;animation-delay:'+(i*.14).toFixed(2)+'s">₹</b>';return '<div class="coins" aria-hidden="true">'+h+'</div>'}
 function showMoment(o){
   var el=document.getElementById('moment'),bar=o.bar!==undefined?'<div class="mbar"><i style="width:'+Math.max(2,Math.min(100,o.bar))+'%"></i></div>':'';
-  el.innerHTML='<div class="mcard m-'+o.mood+'">'+(o.confetti?confettiHTML():'')+(o.coins?coinsHTML():'')+'<div class="mbuddy">'+buddy(o.mood,o.big?168:140)+'</div><h2>'+esc(o.title)+'</h2><p>'+o.text+'</p>'+bar+(o.lines?'<ul class="mlines">'+o.lines.map(function(l){return '<li>'+l+'</li>'}).join('')+'</ul>':'')+
+  el.innerHTML='<div class="mcard m-'+o.mood+'">'+(o.confetti?confettiHTML():'')+(o.coins?coinsHTML():'')+'<div class="mbuddy">'+emblem(o.mood,o.big?150:120)+'</div><h2>'+esc(o.title)+'</h2><p>'+o.text+'</p>'+bar+(o.lines?'<ul class="mlines">'+o.lines.map(function(l){return '<li>'+l+'</li>'}).join('')+'</ul>':'')+
     '<div class="btns" style="margin-top:14px">'+(o.cta?'<button class="btn" data-m-act>'+o.cta+'</button>':'')+'<button class="btn '+(o.cta?'ghost':'')+'" data-m-close>'+(o.close||'Got it')+'</button></div></div>';
   momentCb=o.onCta||null;clearTimeout(momentTimer);el.classList.add('on');if(o.auto)momentTimer=setTimeout(closeMoment,o.auto)}
 function closeMoment(){clearTimeout(momentTimer);var el=document.getElementById('moment');el.classList.remove('on');setTimeout(function(){if(!el.classList.contains('on'))el.innerHTML=''},300)}
@@ -2736,7 +2732,7 @@ function alertAfter(before){
 function openCalc(){
   var sf=safeNow(0),row=function(l,v,cls,sub){return '<div class="crow'+(cls?' '+cls:'')+'"><span>'+l+(sub?'<small>'+sub+'</small>':'')+'</span><b class="num">'+v+'</b></div>'};
   var verdict={comfortable:'Comfortable. Your limit is above what you usually spend on a day.',steady:'Steady. Your limit is close to what you usually spend on a day.',tight:'Tight. Your limit is below your usual day'+(sf.cutPct?', so spending about '+sf.cutPct+'% less than usual keeps you on budget':'')+'.',stretch:'A real stretch. Your limit is far below your usual day'+(sf.cutPct?' (you would need to cut about '+sf.cutPct+'%)':'')+'.',over:'The free money for this month is used up.','over-today':'You are past today\'s limit.','new':'Not enough history yet to compare with your usual day.'}[sf.status];
-  openAcctSheet('<div class="grab"></div><div class="calchead">'+buddy(MOOD[sf.status]||'idle',64)+'<div><h2>Safe to spend today</h2><div class="calcbig num'+(sf.left<0?' neg':'')+'">'+moneyS(sf.left)+'</div><small class="mut">left of a '+inrR(sf.limit)+' limit</small></div></div>'+
+  openAcctSheet('<div class="grab"></div><div class="calchead">'+emblem(MOOD[sf.status]||'idle',64)+'<div><h2>Safe to spend today</h2><div class="calcbig num'+(sf.left<0?' neg':'')+'">'+moneyS(sf.left)+'</div><small class="mut">left of a '+inrR(sf.limit)+' limit</small></div></div>'+
   '<div class="calc">'+row('Monthly budget',inrR(sf.budget))+row('Spent so far this month','−'+inrR(sf.spentBefore),'','before today')+
   (sf.assumed>0?row('Days before you started tracking','−'+inrR(sf.assumed),'','counted at a fair share, '+sf.untrackedDays+' days'):'')+
   row('Subscriptions still due','−'+inrR(sf.pending))+row('Set aside for goals','−'+inrR(sf.reserve))+
