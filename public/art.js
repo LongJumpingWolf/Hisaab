@@ -235,10 +235,13 @@
       out += rect(x, y, ww, hh, c.col, 12);
       var big = ww > 120 && hh > 90, fs = Math.max(9.5, Math.min(12.5, (ww - 14) / (c.k.length * .6)));
       if (ww < 54 && hh > ww) {
-        out += '<g transform="rotate(-90 ' + f(x + ww / 2) + ' ' + f(y + hh - 9) + ')">' + T(x + ww / 2 - 1, y + hh - 5, c.k, 11.5, '#fff', { w: 700 }) + T(x + ww / 2 + Math.max(36, c.k.length * 7) + 8, y + hh - 5, inr(c.v), 10.5, '#fff', { op: .92 }) + '</g>';
+        var avail = hh - 18, lab = c.k, vs = inr(c.v), fit = Math.floor(avail / 6.6);                 // text runs bottom-to-top, so its length is limited by the cell height
+        if (lab.length > fit) lab = fit > 3 ? lab.slice(0, fit - 1) + '…' : '';
+        var showVal = lab && (lab.length * 6.6 + vs.length * 6.3 + 14) < avail;
+        if (lab) out += '<g transform="rotate(-90 ' + f(x + ww / 2) + ' ' + f(y + hh - 9) + ')">' + T(x + ww / 2 - 1, y + hh - 5, lab, 11, '#fff', { w: 700 }) + (showVal ? T(x + ww / 2 - 1 + lab.length * 6.6 + 10, y + hh - 5, vs, 10, '#fff', { op: .92 }) : '') + '</g>';
         return;
       }
-      var maxc = Math.max(3, Math.floor((ww - 14) / (fs * .58))), lab = c.k.length > maxc ? c.k.slice(0, maxc - 1) + '…' : c.k;
+      var maxc = Math.max(3, Math.floor((ww - (big ? 46 : 14)) / (fs * .58))), lab = c.k.length > maxc ? c.k.slice(0, maxc - 1) + '…' : c.k;
       out += T(x + 9, y + 18, lab, fs, '#fff', { w: 700 });
       if (big) { out += T(x + 10, y + hh - 12, inr(c.v), 26, '#fff', { w: 800, fam: FONT_DISP }); out += icon(c.icon, x + ww - 24, y + 24, 24, '#fff'); }
       else if (hh > 40) out += T(x + 9, y + 33, inr(c.v), Math.min(11.5, fs), '#fff', { op: .92 });

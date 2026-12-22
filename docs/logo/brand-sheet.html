@@ -1,0 +1,73 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hisaab identity</title>
+<link rel="icon" href="hisaab-icon.svg"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=DM+Mono:wght@400&display=swap">
+<style>
+:root{--coral:#ea4535;--coral-hi:#ff6a58;--coral-lo:#d93626;--ink:#17140f;--paper:#f6f3ee;--line:#e1dbcf;--mute:#7a7266}
+*{box-sizing:border-box}body{margin:0;background:#ebe7df;color:var(--ink);font:16px/1.55 'DM Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:'Bricolage Grotesque','DM Sans',sans-serif;letter-spacing:-.03em;margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding:40px 28px 80px}
+.hero{display:grid;grid-template-columns:1.3fr 1fr;gap:18px}
+.tile{border-radius:34px;padding:34px;position:relative;overflow:hidden}
+.paper{background:#fffdfa}.coralbg{background:linear-gradient(155deg,var(--coral-hi),var(--coral) 55%,var(--coral-lo));color:#fff}.inkbg{background:var(--ink);color:#fff}
+.hero .a{display:grid;place-items:center;min-height:330px}.hero .a img{width:min(88%,560px)}
+.hero .b{display:grid;place-items:center}.hero .b img{width:min(70%,320px)}
+section{margin-top:64px}.kick{font:500 12px 'DM Mono',monospace;letter-spacing:.16em;color:var(--mute);text-transform:uppercase}
+h2{font-size:clamp(28px,4vw,44px);line-height:1.05;margin:8px 0 14px}
+p{margin:0 0 12px;max-width:62ch}.muted{color:var(--mute)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.story li{margin:0 0 10px}.story{padding-left:20px}
+.rej{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:10px}.rej div{background:#fffdfa;border-radius:20px;padding:14px;font-size:13px;color:var(--mute)}.rej b{display:block;color:var(--ink);font-size:13.5px;margin-bottom:2px}.rej svg{width:56px;height:56px;margin-bottom:8px;display:block}
+.sw{border-radius:24px;padding:18px;min-height:150px;display:flex;flex-direction:column;justify-content:flex-end;font-size:13px}.sw b{font:800 20px 'Bricolage Grotesque';letter-spacing:-.02em}.sw code{font:400 12px 'DM Mono',monospace;opacity:.85}
+.cons{display:grid;grid-template-columns:1.1fr 1fr;gap:18px;align-items:center}
+.sizes{display:flex;align-items:flex-end;gap:26px;flex-wrap:wrap}.sizes figure{margin:0;text-align:center;font:12px 'DM Mono',monospace;color:var(--mute)}.sizes img{display:block;margin:0 auto 8px}
+.clear{position:relative;display:inline-block;padding:56px;background:repeating-linear-gradient(45deg,transparent 0 6px,rgba(234,69,53,.08) 6px 7px);border:1.5px dashed var(--coral);border-radius:24px}
+.clear img{display:block;width:180px;position:relative;z-index:1;background:#fffdfa}
+.dont{position:relative;border-radius:24px;background:#fffdfa;padding:20px;text-align:center;font-size:13px}.dont .x{position:absolute;top:10px;right:12px;width:24px;height:24px;border-radius:50%;background:var(--coral);color:#fff;font-weight:800;display:grid;place-items:center;font-size:14px}.dont img{width:92px;height:92px;display:block;margin:0 auto 12px}
+.phone{background:#1a1d24;border-radius:44px;padding:14px;width:250px;margin:0 auto;box-shadow:0 30px 60px -30px #000}.phone .scr{border-radius:32px;aspect-ratio:9/17;background:linear-gradient(160deg,#4a6fa5,#2b3a67 60%,#1b2142);padding:40px 18px 20px;display:grid;grid-template-columns:repeat(4,1fr);gap:16px 10px;align-content:start}.phone .app{aspect-ratio:1;border-radius:22%;background:rgba(255,255,255,.18)}.phone .app img{width:100%;height:100%;border-radius:22%;display:block}.phone .lbl{grid-column:1/-1;margin-top:4px}
+.tab{background:#dfe3ea;border-radius:16px 16px 0 0;padding:10px 12px 0;max-width:340px}.tab .t{background:#fff;border-radius:12px 12px 0 0;padding:9px 14px;display:flex;align-items:center;gap:9px;font:13px system-ui;color:#333}.tab img{width:16px;height:16px}
+.splash{aspect-ratio:9/16;max-width:250px;margin:0 auto;display:grid;place-items:center;border-radius:36px}.splash img{width:76%}
+.avatar{width:120px;height:120px;flex:none;border-radius:50%;overflow:hidden}.avatar img{width:100%;height:100%;display:block}
+@media(max-width:860px){.hero,.grid2,.grid3,.cons,.rej{grid-template-columns:1fr}.grid4{grid-template-columns:1fr 1fr}}
+</style></head><body><div class="wrap">
+
+<div class="hero"><div class="tile paper a"><img src="hisaab-lockup.svg" alt="Hisaab logo"></div>
+<div class="tile coralbg b"><img src="hisaab-mark-on-coral.svg" alt="" style="width:min(62%,260px)"></div></div>
+
+<section><div class="kick">The idea</div><h2>Hisaab starts with “Hi”.</h2>
+<div class="grid2"><div><p>An accounting app that says hello. The mark is the first two letters of the name, <b>H</b> and <b>i</b>, drawn as one shape: a tall stem, a crossbar, a short stem, and a <b>coin for the dot of the i</b>, with the rupee sign on it.</p>
+<ul class="story"><li><b>It is how Pip greets you.</b> The product speaks in the first person: warm, direct, never preachy.</li><li><b>The coin is the whole story.</b> Money is the dot on the i: small, round, and the thing your eye lands on.</li><li><b>Rounded stems</b> echo Pip, the buttons and the cards, so the logo is part of the interface, not stuck on it.</li><li><b>It works as a letter and as a symbol.</b> Read at 16px it is a clear “Hi” with a dot; at poster size it is a rupee coin.</li></ul></div>
+<div><p class="muted">Eight constructions were drawn and compared at 16, 32 and 64px and in one colour. The seven that lost:</p>
+<div class="rej"><div><svg viewBox="0 0 120 120"><rect x="26" y="20" width="18" height="80" rx="9"/><rect x="76" y="20" width="18" height="80" rx="9"/><rect x="38" y="44" width="44" height="11" rx="5.5" fill="#ea4535"/><rect x="38" y="65" width="44" height="11" rx="5.5" fill="#ea4535"/></svg><b>Ledger H</b>Reads as a ladder. Generic.</div>
+<div><svg viewBox="0 0 120 120"><rect x="24" y="20" width="16" height="80" rx="8"/><rect x="80" y="20" width="16" height="80" rx="8"/><rect x="48" y="44" width="24" height="11" rx="5.5" fill="#ea4535"/><rect x="48" y="65" width="24" height="11" rx="5.5" fill="#ea4535"/></svg><b>Floating equals</b>Reads as a pause button.</div>
+<div><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="42"/><rect x="34" y="46" width="52" height="10" rx="5" fill="#fff"/><rect x="34" y="66" width="52" height="10" rx="5" fill="#fff"/></svg><b>Coin equals</b>Clean, but it is a menu icon.</div>
+<div><svg viewBox="0 0 120 120"><circle cx="60" cy="42" r="24"/><rect x="26" y="78" width="68" height="9" rx="4.5" fill="#ea4535"/><rect x="26" y="93" width="68" height="9" rx="4.5" fill="#ea4535"/></svg><b>Dot on rule</b>Reads as a profile avatar.</div>
+<div><svg viewBox="0 0 120 120"><path d="M33 20v80" stroke="#17140f" stroke-width="17" stroke-linecap="round" fill="none"/><path d="M87 100V45a25 25 0 0 0-25-25H33" stroke="#17140f" stroke-width="17" stroke-linecap="round" fill="none"/></svg><b>Rupee-H</b>Accidentally an “A”.</div>
+<div><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="44"/><rect x="36" y="33" width="11" height="54" rx="5.5" fill="#fff"/><rect x="73" y="33" width="11" height="54" rx="5.5" fill="#fff"/><rect x="43" y="50" width="34" height="7" rx="3.5" fill="#fff"/></svg><b>Seal H</b>Corporate, lifeless.</div>
+<div><svg viewBox="0 0 120 120"><circle cx="87" cy="30" r="13" fill="#ea4535"/><rect x="24" y="18" width="18" height="84" rx="9"/><rect x="78" y="50" width="18" height="52" rx="9"/><rect x="33" y="58" width="54" height="16" rx="8"/></svg><b>Plain coin Hi</b>Right idea, says nothing about money.</div></div></div></div></section>
+
+<section><div class="kick">Construction</div><h2>One drawing, every size.</h2>
+<div class="cons"><div class="tile paper" style="padding:22px"><svg viewBox="0 0 120 120" style="width:100%;max-width:520px;display:block;margin:auto"><defs><pattern id="gp" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M6 0H0V6" fill="none" stroke="#17140f" stroke-opacity=".08" stroke-width=".3"/></pattern></defs><rect width="120" height="120" fill="url(#gp)"/><g transform="translate(-2.5 0)"><rect x="24" y="18" width="18" height="84" rx="9" fill="#17140f"/><rect x="78" y="48" width="18" height="54" rx="9" fill="#17140f"/><rect x="33" y="56" width="54" height="14" rx="7" fill="#17140f"/><circle cx="87" cy="29" r="14" fill="#ea4535"/></g>
+<g stroke="#ea4535" stroke-width=".5" fill="none"><path d="M21.5 8v6M39.5 8v6"/><path d="M21.5 11h18"/><path d="M107 15h4M107 43h4M109 15v28"/><path d="M92 108h-3M92 48h-3"/><path d="M13 18h-4M13 102h-4M11 18v84"/></g>
+<g font-family="DM Mono,monospace" font-size="3.2" fill="#ea4535"><text x="22" y="7">stem 18</text><text x="104" y="12">coin Ø28</text><text x="3" y="62" transform="rotate(-90 5 60)">84 tall</text><text x="62" y="82">bar 14</text></g></svg></div>
+<div><p>Everything sits on a 6-unit grid inside a 120-unit box.</p><ul class="story"><li><b>Stem 18</b> (3 units) with fully round ends, the same radius language as Pip and the UI.</li><li><b>Coin Ø28</b>, 1.55x the stem, so the dot clearly outranks the stem it sits on.</li><li><b>Gap 7</b> between coin and stem: enough to read as a dot, close enough to belong.</li><li><b>The i rises 8 above the crossbar</b>: the typographic x-height, which is what makes it an “i” and not a block.</li><li><b>Optical centring.</b> The whole mark is shifted 2.5 left because the coin adds weight on the right.</li></ul></div></div></section>
+
+<section><div class="kick">Colour</div><h2>Coral, ink, paper.</h2>
+<div class="grid4"><div class="sw coralbg"><b>Coral</b><code>#EA4535</code>Primary. Brand and actions.</div><div class="sw" style="background:#ff6a58;color:#fff"><b>Coral light</b><code>#FF6A58</code>Top of the icon gradient. Coin on dark.</div><div class="sw" style="background:#d93626;color:#fff"><b>Coral deep</b><code>#D93626</code>Bottom of the gradient. Text-safe (4.7:1 with white).</div><div class="sw inkbg"><b>Ink</b><code>#17140F</code>Letters and wordmark.</div></div>
+<p class="muted" style="margin-top:14px">The icon gradient runs #FF6A58 to #D93626, top to bottom, a quiet change that reads as light from above. On busy artwork the mark is used flat, with no shadow or glow.</p></section>
+
+<section><div class="kick">Typography</div><h2>A wordmark with a coin.</h2>
+<div class="grid2"><div class="tile paper" style="display:grid;place-items:center;min-height:200px"><img src="hisaab-wordmark.svg" style="width:min(80%,420px)" alt=""></div><div><p>Lowercase <b>hisaab</b> in Bricolage Grotesque ExtraBold, drawn as outlines so it never depends on an installed font. The i carries the same coral coin as the symbol, so the name and the mark agree. Product text is set in DM Sans.</p><p class="muted">Bricolage has a slightly ink-trapped, humane build that keeps the wordmark friendly without turning it cartoonish.</p></div></div></section>
+
+<section><div class="kick">Scale and space</div><h2>Small is a feature.</h2>
+<div class="sizes"><figure><img src="hisaab-icon.svg" width="128">128</figure><figure><img src="hisaab-icon.svg" width="64">64</figure><figure><img src="hisaab-icon.svg" width="48">48</figure><figure><img src="hisaab-icon.svg" width="32">32</figure><figure><img src="hisaab-icon.svg" width="24">24</figure><figure><img src="hisaab-icon.svg" width="16">16 favicon</figure><figure><img src="hisaab-mark-mono.svg" width="48">one colour</figure><figure><img src="hisaab-mark-reversed.svg" width="48" style="background:#17140f;border-radius:10px;padding:4px">reversed</figure></div>
+<div style="margin-top:30px" class="grid2"><div><span class="clear"><img src="hisaab-lockup.svg" alt=""></span></div><div><p><b>Clear space</b> equals the diameter of the coin on every side. <b>Minimum sizes:</b> icon 16px, mark 20px, full lockup 96px wide. Below that, use the icon alone.</p></div></div></section>
+
+<section><div class="kick">Please don’t</div><h2>Four easy ways to break it.</h2>
+<div class="grid4"><div class="dont"><span class="x">×</span><img src="hisaab-icon.svg" style="transform:scaleX(1.5)" alt="">Stretch or squash</div><div class="dont"><span class="x">×</span><img src="hisaab-icon.svg" style="transform:rotate(-14deg)" alt="">Rotate or tilt</div><div class="dont"><span class="x">×</span><img src="hisaab-icon.svg" style="filter:hue-rotate(150deg) saturate(1.4)" alt="">Recolour outside the palette</div><div class="dont"><span class="x">×</span><img src="hisaab-icon.svg" style="filter:drop-shadow(8px 8px 0 #000) blur(.6px)" alt="">Add effects or outlines</div></div></section>
+
+<section><div class="kick">In use</div><h2>On a phone, in a tab, on a statement.</h2>
+<div class="grid3" style="align-items:start"><div><div class="phone"><div class="scr"><div class="app"></div><div class="app"></div><div class="app"></div><div class="app"></div><div class="app"></div><div class="app"><img src="hisaab-icon.svg" alt=""></div><div class="app"></div><div class="app"></div><div class="app"></div><div class="app"></div><div class="app"></div><div class="app"></div></div></div></div>
+<div><div class="splash coralbg"><img src="hisaab-lockup-reversed.svg" alt="" style="width:78%"></div></div>
+<div style="display:grid;gap:22px"><div class="tab"><div class="t"><img src="hisaab-icon.svg" alt="">Hisaab: your money, clearly</div></div><div style="display:flex;gap:18px;align-items:center"><div class="avatar"><img src="hisaab-icon-square.svg" alt=""></div><p class="muted" style="margin:0;font-size:14px">Social avatar: the full-bleed square icon, cropped to a circle. The coin stays well inside the safe area.</p></div><div class="tile inkbg" style="padding:22px;border-radius:24px"><img src="hisaab-lockup-reversed.svg" style="width:220px;display:block" alt=""><p style="margin:10px 0 0;color:#cfc9bb;font-size:13px">Statement of account, December 2026</p></div></div></div></section>
+
+</div></body></html>
