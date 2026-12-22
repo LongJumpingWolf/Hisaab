@@ -14,7 +14,8 @@
   var UPI_RE = /^[A-Za-z0-9._\-]{2,64}@[A-Za-z0-9.\-]{2,40}$/;
   var IMG_RE = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/;
   var FREQ = ['monthly', 'weekly', 'yearly'], METHODS = ['UPI', 'Card', 'Cash', 'Other'];
-  var LIM = { groupsPerUser: 50, members: 50, pendingInvites: 50, expenses: 5000, personal: 5000, receipt: 300000, items: 40, recurring: 60 };
+  var LIM = { groupsPerUser: 50, members: 50, pendingInvites: 50, expenses: 5000, personal: 5000, receipt: 300000, items: 40, recurring: 60, goals: 20, goalLog: 200 };
+  var GOAL_ICONS = ['plane', 'house', 'phone', 'cart', 'shield', 'heart', 'bolt', 'wallet'];
 
   function fail(code, error) { return { ok: false, code: code, error: error }; }
   function ok(result) { return { ok: true, result: result || {} }; }
@@ -84,30 +85,67 @@
     if (lo < 0 || hi === lo) return null; var ratio = sums[hi] / sums[lo]; return ratio >= 1.4 ? { hi: hi, lo: lo, ratio: Math.round(ratio * 10) / 10 } : null;
   }
   function underStreak(items, budget, now) {                   // consecutive days (up to yesterday) at or under a fair daily share of the budget
-    now = now || Date.now(); var per = {}, streak = 0, d0 = new Date(now); d0.setHours(0, 0, 0, 0);
-    items.forEach(function (it) { if (it.rec) return; var d = new Date(it.ts); d.setHours(0, 0, 0, 0); per[d.getTime()] = (per[d.getTime()] || 0) + it.amt; });
-    for (var i = 1; i <= 90; i++) { var day = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() - i), lim = budget / new Date(day.getFullYear(), day.getMonth() + 1, 0).getDate(); if ((per[day.getTime()] || 0) > lim) break; streak++; }
+    now = now || Date.now(); var per = {}, streak = 0, d0 = new Date(now), first = now; d0.setHours(0, 0, 0, 0);
+    if (!items.length) return 0;                               // nothing logged yet: nothing to celebrate
+    items.forEach(function (it) { if (it.ts < first) first = it.ts; if (it.rec) return; var d = new Date(it.ts); d.setHours(0, 0, 0, 0); per[d.getTime()] = (per[d.getTime()] || 0) + it.amt; });
+    var f0 = new Date(first); f0.setHours(0, 0, 0, 0);
+    for (var i = 1; i <= 90; i++) { var day = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() - i); if (day.getTime() < f0.getTime()) break;   // only days since the first logged expense count
+      var lim = budget / new Date(day.getFullYear(), day.getMonth() + 1, 0).getDate(); if ((per[day.getTime()] || 0) > lim) break; streak++; }
     return streak;
   }
 
-  /* ---------- type it like a text: "zomato 349 dinner yesterday upi" ---------- */
-  var QCATS = { food: 'chai tea coffee lunch dinner breakfast brunch snack snacks zomato swiggy pizza burger biryani restaurant cafe meal thali dosa maggi juice ice cream', transport: 'auto uber ola metro bus cab taxi fuel petrol diesel rapido train ticket parking toll', groceries: 'grocery groceries blinkit zepto bigbasket vegetables fruits milk kirana supermarket', fun: 'movie movies cinema netflix game games concert party pub bar', bills: 'electricity wifi broadband recharge bill bills water gas dth', health: 'medicine medicines pharmacy doctor gym hospital clinic', shopping: 'amazon flipkart myntra clothes shirt shoes shopping mall', stay: 'hotel hostel airbnb stay', rent: 'rent' };
-  function parseQuick(text, now) {
-    now = now || Date.now(); var raw = clean(text, 140); if (!raw) return null; var t = ' ' + raw.toLowerCase().replace(/[,](?=\d{3})/g, '') + ' ', daysAgo = 0, method = '', m;
-    if ((m = /\b(\d{1,3}) days? ago\b/.exec(t))) { daysAgo = +m[1]; t = t.replace(m[0], ' '); }
-    else if (/\bday before yesterday\b/.test(t)) { daysAgo = 2; t = t.replace(/day before yesterday/, ' '); }
-    else if (/\byesterday\b/.test(t)) { daysAgo = 1; t = t.replace(/yesterday/, ' '); }
-    else if (/\btoday\b/.test(t)) t = t.replace(/today/, ' ');
-    if (/\b(upi|gpay|phonepe|paytm|bhim)\b/.test(t)) { method = 'UPI'; t = t.replace(/\b(upi|gpay|phonepe|paytm|bhim)\b/g, ' '); }
-    else if (/\b(card|credit|debit)\b/.test(t)) { method = 'Card'; t = t.replace(/\b(credit card|debit card|card|credit|debit)\b/g, ' '); }
-    else if (/\bcash\b/.test(t)) { method = 'Cash'; t = t.replace(/\bcash\b/, ' '); }
-    var re = /(₹|rs\.?|inr)?\s*(\d+(?:\.\d{1,2})?)\s*(k|thousand)?(?![\w])/g, best = null, x;
-    while ((x = re.exec(t))) { var cand = { s: x.index, e: re.lastIndex, v: parseFloat(x[2]) * (x[3] ? 1000 : 1), sym: !!x[1] }; if (!best || (cand.sym && !best.sym)) best = cand; if (best.sym) break; }
-    if (!best || !(best.v > 0)) return null; var amt = Math.round(best.v * 100); if (amt < 1 || amt > MAX_AMT) return null;
-    var rest = (t.slice(0, best.s) + ' ' + t.slice(best.e)).replace(/\b(for|on|at|paid|via|using|with|spent|bought|the|a|an|to|in|of)\b/g, ' ').replace(/\s+/g, ' ').trim();
-    var cat = 'other', words = rest.split(' '), done = false; Object.keys(QCATS).forEach(function (k) { if (done) return; var list = ' ' + QCATS[k] + ' '; for (var i = 0; i < words.length; i++) if (words[i] && list.indexOf(' ' + words[i] + ' ') > -1) { cat = k; done = true; return; } });
-    var title = rest ? rest.charAt(0).toUpperCase() + rest.slice(1) : ''; if (!title) title = cat.charAt(0).toUpperCase() + cat.slice(1);
-    return { amt: amt, title: title.slice(0, 60), cat: cat, method: method, ts: now - daysAgo * DAY, daysAgo: daysAgo };
+
+  /* ---------- saving goals and the safe-to-spend number ----------
+     safeSpend answers "how much can I spend today without regret?" It starts from the budget and takes out what is already
+     spoken for, then spreads the rest over the days left in line with how you really spend:
+       free money  = budget - spent so far - subscriptions still due - money set aside for goals
+                     (days before you started tracking are counted at the budget's fair daily share, so a new account cannot look rich)
+       today's cap = free money at the start of today x today's weight / total weight of the days left (weekday habits, 56 days)
+       feasibility = the per-day figure compared with what you typically spend on a day, so the number is honest about being tight */
+  function monthIndex(t) { var d = new Date(t); return d.getFullYear() * 12 + d.getMonth(); }
+  function goalMonthDone(g, now) { var mi = monthIndex(now), t = 0; (g.log || []).forEach(function (e) { if (monthIndex(e.ts) === mi) t += e.amt; }); return t; }
+  function goalPlan(g, now) {                                 // what this goal wants set aside this month (stable through the month)
+    now = now || Date.now(); if (g.done) return 0;
+    var startSaved = g.saved - goalMonthDone(g, now), remaining = g.target - startSaved; if (remaining <= 0) return 0;
+    if (g.deadline > 0) { var d = new Date(now), e = new Date(g.deadline), months = (e.getFullYear() - d.getFullYear()) * 12 + (e.getMonth() - d.getMonth()) + 1; if (months < 1) months = 1; return Math.min(remaining, Math.ceil(remaining / months / 1000) * 1000); }
+    return Math.min(remaining, g.monthly || 0);
+  }
+  function goalsReserve(goals, now) {                          // money spoken for this month: the plan, or what was already put in if that is more
+    now = now || Date.now(); var t = 0; (goals || []).forEach(function (g) { t += Math.max(goalPlan(g, now), Math.max(0, goalMonthDone(g, now))); }); return t;
+  }
+  function goalStatus(g, now) {                                // 'done' | 'missed' | 'behind' | 'on-track' | 'open'
+    now = now || Date.now(); if (g.done) return 'done'; if (g.deadline > 0 && g.deadline < now - DAY) return 'missed';
+    if (g.deadline > 0) { var months = Math.max(1, (new Date(g.deadline).getFullYear() - new Date(now).getFullYear()) * 12 + new Date(g.deadline).getMonth() - new Date(now).getMonth() + 1), need = (g.target - g.saved) / months, pace = goalMonthDone(g, now); return pace >= Math.min(need, goalPlan(g, now)) * 0.999 ? 'on-track' : 'behind'; }
+    return 'open';
+  }
+  function safeSpend(o) {
+    var now = o.now || Date.now(), d = new Date(now), y = d.getFullYear(), m = d.getMonth(), items = o.items || [], budget = o.budget || 0;
+    var a = analyzeMonth(items, y, m, now), dim = a.days, dom = d.getDate(), daysLeft = dim - dom + 1, today0 = new Date(y, m, dom).getTime();
+    var spentToday = 0; items.forEach(function (it) { if (it.ts >= today0 && it.ts < today0 + DAY) spentToday += it.amt; });
+    var first = now; items.forEach(function (it) { if (it.ts < first) first = it.ts; });
+    var mStart = new Date(y, m, 1).getTime(), fair = Math.floor(budget / dim), untrackedDays = 0;
+    if (o.assumeUntracked !== false && first > mStart) untrackedDays = Math.max(0, Math.min(dom - 1, new Date(first).getMonth() === m && new Date(first).getFullYear() === y ? new Date(first).getDate() - 1 : dom - 1));
+    var assumed = fair * untrackedDays, pending = o.pending || 0, reserve = goalsReserve(o.goals, now);
+    var spentBefore = a.total - spentToday, freeStart = budget - spentBefore - assumed - pending - reserve, free = freeStart - spentToday;
+    /* the weekday weights: heavier days (say Fridays) get a bigger share, quieter days a smaller one */
+    var from = Math.max(now - 56 * DAY, first), sums = [0, 0, 0, 0, 0, 0, 0], cnt = [0, 0, 0, 0, 0, 0, 0], n = 0, k;
+    for (var t = new Date(new Date(from).getFullYear(), new Date(from).getMonth(), new Date(from).getDate()).getTime(); t < today0; t += DAY) cnt[new Date(t).getDay()]++;
+    items.forEach(function (it) { if (!it.rec && it.ts >= from && it.ts < today0) { sums[new Date(it.ts).getDay()] += it.amt; n++; } });
+    var avg = [], tot = 0, seen = 0; for (k = 0; k < 7; k++) { avg[k] = cnt[k] ? sums[k] / cnt[k] : 0; if (cnt[k]) { tot += avg[k]; seen++; } }
+    var overall = seen ? tot / seen : 0, conf = Math.min(1, n / 40) * Math.min(1, (today0 - from) / (28 * DAY)), w = [];
+    for (k = 0; k < 7; k++) { var raw = overall > 0 && cnt[k] ? Math.max(0.4, Math.min(2, avg[k] / overall)) : 1; w[k] = 1 + conf * (raw - 1); }
+    var wsum = 0; for (var q = 0; q < daysLeft; q++) wsum += w[new Date(y, m, dom + q).getDay()];
+    var wToday = w[d.getDay()], limit = freeStart > 0 && wsum > 0 ? Math.floor(freeStart * wToday / wsum) : 0, left = limit - spentToday;
+    var perDay = freeStart > 0 ? Math.floor(freeStart / daysLeft) : 0;
+    /* what a normal day costs you (last 14 tracked days, one huge day cannot skew it) */
+    var span = Math.min(14, Math.floor((today0 - first) / DAY)), typical = null;
+    if (span >= 5) { var per = []; for (var i = 1; i <= span; i++) { var s0 = today0 - i * DAY, v = 0; items.forEach(function (it) { if (!it.rec && it.ts >= s0 && it.ts < s0 + DAY) v += it.amt; }); per.push(v); }
+      var srt = per.slice().sort(function (x, y2) { return x - y2; }), cap = srt[Math.max(0, Math.floor(srt.length * 0.9) - 1)], sum = 0; per.forEach(function (v2) { sum += Math.min(v2, cap || v2); }); typical = Math.round(sum / per.length); }
+    var ratio = typical ? perDay / typical : null, status = freeStart <= 0 ? 'over' : left < 0 ? 'over-today' : typical === null ? 'new' : ratio >= 1.15 ? 'comfortable' : ratio >= 0.85 ? 'steady' : ratio >= 0.55 ? 'tight' : 'stretch';
+    var tomorrow = freeStart - Math.max(spentToday, 0) > 0 && daysLeft > 1 ? Math.floor((freeStart - spentToday) / (daysLeft - 1)) : 0;
+    return { status: status, limit: limit, left: left, spentToday: spentToday, perDay: perDay, tomorrow: tomorrow, freeStart: freeStart, free: free, budget: budget, spent: a.total, spentBefore: spentBefore, assumed: assumed, untrackedDays: untrackedDays,
+      pending: pending, reserve: reserve, daysLeft: daysLeft, weightToday: Math.round(wToday * 100) / 100, weightSum: Math.round(wsum * 100) / 100, typical: typical, ratio: ratio === null ? null : Math.round(ratio * 100) / 100,
+      cutPct: typical && perDay < typical ? Math.round((1 - perDay / typical) * 100) : 0, dayHeavy: wToday >= 1.15, dayLight: wToday <= 0.85, weekday: d.getDay() };
   }
 
   /* ---------- state ---------- */
@@ -115,8 +153,8 @@
   function G(state, id) { for (var i = 0; i < state.groups.length; i++) if (state.groups[i].id === id) return state.groups[i]; return null; }
   function personByEmail(state, email) { email = normEmail(email); for (var k in state.people) if ((state.people[k].email || '').toLowerCase() === email) return k; return null; }
   function wallet(state, user) {
-    if (!state.personalBy[user]) state.personalBy[user] = { budget: 2000000, expenses: [], recurring: [] };
-    var w = state.personalBy[user]; if (!w.recurring) w.recurring = []; return w;
+    if (!state.personalBy[user]) state.personalBy[user] = { budget: 2000000, expenses: [], recurring: [], goals: [] };
+    var w = state.personalBy[user]; if (!w.recurring) w.recurring = []; if (!w.goals) w.goals = []; return w;
   }
 
   /* ---------- recurring payments (subscriptions, rent, SIPs) ----------
@@ -157,6 +195,13 @@
     if (p.ts === undefined || p.ts === null) return { ok: true, ts: env.now };
     if (!isInt(p.ts, env.now - 5 * 365 * DAY, env.now + 6 * 3600000)) return fail(400, 'Pick a date in the past, within 5 years.');
     return { ok: true, ts: p.ts };
+  }
+  function parseGoal(p, env) {
+    var name = clean(p.name, 40); if (!name) return fail(400, 'Give the goal a name, like Laptop or Goa trip.');
+    if (!isInt(p.target, 100, MAX_AMT)) return fail(400, 'Enter how much you want to save.');
+    var deadline = 0; if (p.deadline !== undefined && p.deadline !== null && p.deadline !== 0) { if (!isInt(p.deadline, env.now - DAY, env.now + 30 * 365 * DAY)) return fail(400, 'Pick a date that has not passed yet.'); deadline = p.deadline; }
+    var monthly = 0; if (p.monthly !== undefined && p.monthly !== null) { if (!isInt(p.monthly, 0, MAX_AMT)) return fail(400, 'Enter a monthly amount.'); monthly = p.monthly; }
+    return { ok: true, v: { name: name, target: p.target, deadline: deadline, monthly: monthly, icon: GOAL_ICONS.indexOf(p.icon) > -1 ? p.icon : 'wallet' } };
   }
   function parseSchedule(p, cur) {                            // validated schedule fields, or a failure
     var title = clean(p.title, 60); if (!title) return fail(400, 'Give it a name, like Netflix or Rent.');
@@ -358,6 +403,28 @@
     recurringDelete: function (s, u, p) {                     // past charges stay in history
       var w = wallet(s, u), n = w.recurring.length; w.recurring = w.recurring.filter(function (x) { return x.id !== p.id; }); return w.recurring.length === n ? fail(404, 'Not found.') : ok();
     },
+    goalAdd: function (s, u, p, env) {
+      var w = wallet(s, u); if (w.goals.length >= LIM.goals) return fail(400, 'You have too many goals.');
+      var r = parseGoal(p, env); if (!r.ok) return r;
+      var g = { id: s.nextId++, name: r.v.name, target: r.v.target, saved: 0, deadline: r.v.deadline, monthly: r.v.monthly, icon: r.v.icon, created: env.now, done: 0, log: [] };
+      w.goals.push(g); return ok({ id: g.id });
+    },
+    goalUpdate: function (s, u, p, env) {
+      var w = wallet(s, u), g = w.goals.filter(function (x) { return x.id === p.id; })[0]; if (!g) return fail(404, 'Not found.');
+      var r = parseGoal(p, env); if (!r.ok) return r;
+      g.name = r.v.name; g.target = r.v.target; g.deadline = r.v.deadline; g.monthly = r.v.monthly; g.icon = r.v.icon;
+      if (g.saved >= g.target) { if (!g.done) g.done = env.now; } else g.done = 0; return ok();
+    },
+    goalContribute: function (s, u, p, env) {                 // add money to a goal (or take some back out with a negative amount)
+      var w = wallet(s, u), g = w.goals.filter(function (x) { return x.id === p.id; })[0]; if (!g) return fail(404, 'Not found.');
+      if (!isInt(p.amt, -MAX_AMT, MAX_AMT) || p.amt === 0) return fail(400, 'Enter an amount.');
+      if (p.amt < 0 && -p.amt > g.saved) return fail(400, 'You only have ₹' + Math.round(g.saved / 100).toLocaleString('en-IN') + ' saved in this goal.');
+      if (g.saved + p.amt > MAX_AMT) return fail(400, 'That is too large.');
+      var was = g.done > 0; g.saved += p.amt; g.log.push({ ts: env.now, amt: p.amt }); if (g.log.length > LIM.goalLog) g.log = g.log.slice(-LIM.goalLog);
+      var achieved = false; if (g.saved >= g.target) { if (!g.done) { g.done = env.now; achieved = !was; } } else g.done = 0;
+      return ok({ achieved: achieved, saved: g.saved, target: g.target });
+    },
+    goalDelete: function (s, u, p) { var w = wallet(s, u), n = w.goals.length; w.goals = w.goals.filter(function (x) { return x.id !== p.id; }); return w.goals.length === n ? fail(404, 'Not found.') : ok(); },
     personalBudget: function (s, u, p) { if (!isInt(p.budget, 100, MAX_AMT)) return fail(400, 'Enter a budget between ₹1 and ₹10,00,00,000.'); wallet(s, u).budget = p.budget; return ok(); },
     setName: function (s, u, p) {
       var n = clean(p.name, 40); if (!n) return fail(400, 'Enter your name.');
@@ -446,7 +513,7 @@
     });
     state.groups.forEach(function (g) { if (isMember(g, user)) return; g.invites.forEach(function (i) { if (i.email === email && i.status === 'pending') { seen[g.host] = 1; stubs.push({ gid: g.id, name: g.name, ico: g.ico, host: g.host, members: g.members.length }); } }); });
     var people = {}; Object.keys(seen).forEach(function (id) { var p = state.people[id]; if (p) people[id] = { n: p.n, email: p.email, c: p.c, upi: p.upi || '', picture: p.picture || '' }; });
-    var w = wallet(state, user), personal = { budget: w.budget, expenses: aged(w.expenses), recurring: w.recurring.map(function (r) { var c = {}; for (var k in r) c[k] = r[k]; return c; }) };
+    var w = wallet(state, user), personal = { budget: w.budget, expenses: aged(w.expenses), recurring: w.recurring.map(function (r) { var c = {}; for (var k in r) c[k] = r[k]; return c; }), goals: w.goals.map(function (g) { var c = {}; for (var k in g) c[k] = g[k]; c.log = (g.log || []).slice(-60); return c; }) };
     return { me: user, people: people, groups: groups, invitesForMe: stubs, personal: personal, serverTime: now };
   }
   function coMembers(state, user) {                  // everyone who shares a group with user (they should hear about profile changes)
@@ -457,5 +524,5 @@
   }
 
   return { DAY: DAY, MAX_AMT: MAX_AMT, CATS: CATS, ICONS: ICONS, MODES: MODES, EMAIL_RE: EMAIL_RE, UPI_RE: UPI_RE, LIM: LIM, eq: eq, nets: nets, plan: plan, newState: newState, G: G,
-    personByEmail: personByEmail, pairNet: pairNet, pairCounts: pairCounts, maskAmt: maskAmt, topDebt: topDebt, EMOJIS: EMOJIS, ensurePerson: ensurePerson, wallet: wallet, applyOp: applyOp, tick: tick, METHODS: METHODS, analyzeMonth: analyzeMonth, pendingThisMonth: pendingThisMonth, forecastMonth: forecastMonth, weekdayPattern: weekdayPattern, underStreak: underStreak, parseQuick: parseQuick, firstDue: firstDue, monthlyEquivalent: monthly, FREQ: FREQ, viewFor: viewFor, audience: audience, coMembers: coMembers, normEmail: normEmail, validEmail: validEmail, clean: clean };
+    personByEmail: personByEmail, pairNet: pairNet, pairCounts: pairCounts, maskAmt: maskAmt, topDebt: topDebt, EMOJIS: EMOJIS, ensurePerson: ensurePerson, wallet: wallet, applyOp: applyOp, tick: tick, GOAL_ICONS: GOAL_ICONS, goalPlan: goalPlan, goalsReserve: goalsReserve, goalStatus: goalStatus, goalMonthDone: goalMonthDone, safeSpend: safeSpend, METHODS: METHODS, analyzeMonth: analyzeMonth, pendingThisMonth: pendingThisMonth, forecastMonth: forecastMonth, weekdayPattern: weekdayPattern, underStreak: underStreak, firstDue: firstDue, monthlyEquivalent: monthly, FREQ: FREQ, viewFor: viewFor, audience: audience, coMembers: coMembers, normEmail: normEmail, validEmail: validEmail, clean: clean };
 });

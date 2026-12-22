@@ -28,13 +28,6 @@ test('subscriptions carry their payment mode into the charges they create', () =
   const t = setup(); op(t, 'recurringAdd', { title: 'Netflix', amt: 64900, freq: 'monthly', day: 22, method: 'Card' });
   assert.equal(exp(t)[0].method, 'Card');
 });
-test('parseQuick reads amount, category, mode and date from a sentence', () => {
-  const now = Date.UTC(2026, 11, 22, 10), q = s => C.parseQuick(s, now);
-  let r = q('zomato 349 dinner yesterday upi'); assert.deepEqual([r.amt, r.cat, r.method, r.daysAgo, r.title], [34900, 'food', 'UPI', 1, 'Zomato dinner']); assert.equal(r.ts, now - DAY);
-  assert.equal(q('1.5k petrol').amt, 150000); assert.equal(q('₹250 uber 2 days ago cash').daysAgo, 2); assert.equal(q('rent 8,000').amt, 800000);
-  assert.equal(q('1,200 amazon shoes card').cat, 'shopping'); assert.equal(q('chai'), null); assert.equal(q(''), null); assert.equal(q('no numbers here'), null);
-  assert.equal(q('spent ₹99 on 3 coffees').amt, 9900);                        // a currency symbol beats a stray number
-});
 function mk(y, m, d, amt, extra) { return Object.assign({ ts: new Date(y, m, d, 12).getTime(), amt, cat: 'food', k: 'personal' }, extra); }
 test('analyzeMonth totals, categories, modes, daily series, previous month', () => {
   const now = new Date(2026, 11, 20, 12).getTime();
@@ -68,4 +61,10 @@ test('underStreak counts consecutive days within a fair daily share', () => {
   const now = new Date(2026, 11, 22, 12).getTime(), budget = 310000;        // 10,000 paise a day in a 31 day month
   const items = [mk(2026, 11, 21, 5000), mk(2026, 11, 20, 9000), mk(2026, 11, 19, 15000), mk(2026, 11, 18, 100)];
   assert.equal(C.underStreak(items, budget, now), 2);
+});
+
+test('underStreak does not reward days before anything was logged', () => {
+  const now = new Date(2026, 11, 22, 12).getTime();
+  assert.equal(C.underStreak([], 310000, now), 0);                              // empty account: no streak
+  assert.equal(C.underStreak([mk(2026, 11, 20, 5000)], 310000, now), 2);       // first logged 2 days ago: at most 2 days count
 });

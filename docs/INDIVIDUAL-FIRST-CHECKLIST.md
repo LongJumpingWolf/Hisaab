@@ -113,3 +113,14 @@ Weighting decided up front, so effort matched importance:
 | Quiet | Mode breakdown, CSV | Part of the statement |
 
 Not built yet (lower weight): per-category budgets, search/filter in Spending, notes on expenses, favourites and repeat-last, CSV import, share-sheet for the PDF, text-selectable PDF (pages are images so the rupee sign prints everywhere).
+
+---
+
+## 10. Smart safe-to-spend, saving goals, Pip the buddy, and the dictionary parser
+
+- **Safe to spend (algorithm, `Core.safeSpend`).** Free money = budget - spent - subscriptions still due - goal set-asides. Days before you started tracking count at the budget's fair daily share (so a new account cannot look rich; there is a switch). Today's cap = free money x today's weight / total weight of the days left, using your weekday habits over 56 days. A feasibility check compares the per-day figure with your usual day. Every number is explained in the "how this is worked out" sheet.
+- **Saving goals** (`goalAdd/Update/Contribute/Delete`): target, optional date or fixed monthly amount; the monthly set-aside is taken out of what you can spend. Statuses: on track, behind, reached, missed.
+- **Pip the money buddy**: five moods (calm, happy, worried, sad, celebrating) in vector SVG with CSS animation. Warnings when a purchase takes you over today's limit, the month, or endangers a goal; rewards for contributions, goals reached, a month finished under budget, and streaks; a sad moment when a goal misses its date.
+- **Dictionary parser** (`public/smart.js`): about 3,700 terms (merchants, dishes, services, Hinglish), fuzzy matching, number words in English and Hinglish, dates, payment modes. Held-out corpus of 270 phrases (written before the dictionary): 97.8% fully right on first run, 100% after fixing the 6 bugs it exposed (so the real figure is somewhere between). Typo robustness 97%.
+
+Still to do: vector bento statement PDF (selectable text, drawn charts), bento in-app statement, tags saved on expenses, chosen artwork on the statement cover.
