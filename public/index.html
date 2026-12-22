@@ -649,18 +649,39 @@ input,select{caret-color:var(--blue)}
 .quick{margin-top:22px}
 .cmt{font-size:calc(12.5px*var(--fs));line-height:1.5;margin:8px 2px 0}
 
-/* floating pill navigation, Add in the middle */
-.nav{position:absolute;left:16px;right:16px;bottom:calc(14px + env(safe-area-inset-bottom,0px));height:66px;padding:0 6px;border-radius:99px;z-index:6;
-  background:var(--pill);border:0;-webkit-backdrop-filter:none;backdrop-filter:none;align-items:center;box-shadow:0 24px 44px -18px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.06)}
-.nav button{color:var(--pill-ink);gap:1px;font-size:calc(10px*var(--fs));font-weight:600;position:relative}
-.nav .ic{background:transparent!important;box-shadow:none!important;height:26px}
-.nav button[aria-current="page"]{color:#fff}
-.nav button[aria-current="page"]::after{content:"";position:absolute;bottom:-1px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--hero-1)}
-.nav .plus{flex:none;width:54px;height:54px;border-radius:50%;margin:-10px 4px 0;padding:0;display:grid;place-items:center;color:#fff;
-  background:linear-gradient(160deg,var(--hero-1),var(--hero-3));box-shadow:0 14px 24px -8px color-mix(in srgb,var(--hero-2) 80%,transparent),inset 0 1px 0 rgba(255,255,255,.3)}
-.nav .plus svg{width:26px;height:26px;stroke-width:2.4}
+
+/* invite links: host panel and the landing page */
+.linkbox{margin-top:8px}.linkbox p{margin:0 0 12px;font-size:calc(13px*var(--fs));line-height:1.5;color:var(--ink-2)}
+.linkbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}.linkbtns .btn{height:48px;font-size:calc(14px*var(--fs))}
+.lrow{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line)}.lrow:first-of-type{margin-top:12px}
+.lrow .t{flex:1;min-width:0}.lrow .t b{display:block;font-size:calc(14px*var(--fs))}.lrow .t span{display:block;font-size:calc(12px*var(--fs));color:var(--ink-2);margin-top:1px}
+.lrow .t span.live{color:var(--green)}
+.lrow .lb{display:flex;gap:6px}.lrow .lb button{height:34px;padding:0 12px;border-radius:999px;font-size:calc(12.5px*var(--fs));font-weight:700;background:var(--surface-2);color:var(--ink)}.lrow .lb button.off{color:var(--red)}
+.lrow.dead .t b{color:var(--ink-2);font-weight:600}
+.invwrap{display:flex;flex-direction:column;justify-content:center;min-height:100%;padding:28px 22px}
+.invcard{text-align:center;padding:30px 22px 24px;border-radius:30px;background:var(--surface);box-shadow:inset 0 1px 0 var(--top-hi)}
+.invic{width:76px;height:76px;margin:0 auto 16px;border-radius:26px;display:grid;place-items:center;background:var(--blue-soft);color:var(--blue)}.invic svg{width:34px;height:34px}
+.invic.bad{background:var(--amber-soft);color:var(--amber)}.invic.stop{background:var(--red-soft);color:var(--red)}.invic.done{background:var(--green-soft);color:var(--green)}
+.invcard h1{margin:0 0 8px;font-family:var(--display);font-size:calc(26px*var(--fs));letter-spacing:-.03em;line-height:1.15}
+.invcard p{margin:0 auto;max-width:32ch;color:var(--ink-2);font-size:calc(15px*var(--fs));line-height:1.5}
+.invcard .meta{margin-top:14px;font-size:calc(12.5px*var(--fs));color:var(--ink-2)}
+.invcard .btns{margin-top:22px;display:grid;gap:10px}
+.invbrand{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:18px;font-family:var(--display);font-weight:800;font-size:calc(18px*var(--fs));letter-spacing:-.02em}.invbrand img{width:30px;height:30px;border-radius:9px}
+/* docked bottom bar: soft active pill, Add rises in the middle with a ring in the screen colour */
+.nav{position:absolute;left:0;right:0;bottom:0;height:calc(70px + env(safe-area-inset-bottom,0px));padding:6px 8px env(safe-area-inset-bottom,0px);border-radius:26px 26px 0 0;z-index:6;
+  background:color-mix(in srgb,var(--screen) 90%,transparent);-webkit-backdrop-filter:saturate(1.6) blur(22px);backdrop-filter:saturate(1.6) blur(22px);border-top:1px solid var(--hair);align-items:center;
+  box-shadow:0 -14px 32px -20px rgba(23,20,15,.28)}
+.nav button{color:var(--ink-2);gap:3px;font-size:calc(11px*var(--fs));font-weight:600;position:relative;letter-spacing:.005em}
+.nav .ic{width:56px;height:30px;border-radius:999px;background:transparent!important;box-shadow:none!important}
+.nav .ic svg{width:22px;height:22px}
+.nav button[aria-current="page"]{color:var(--blue);font-weight:700}
+.nav button[aria-current="page"] .ic{background:var(--blue-soft)!important}
+.nav button[aria-current="page"]::after{display:none}
+.nav .plus{flex:none;width:56px;height:56px;border-radius:50%;margin:-26px 6px 0;padding:0;display:grid;place-items:center;color:#fff;border:5px solid var(--screen);
+  background:linear-gradient(160deg,var(--hero-1),var(--hero-3));box-shadow:0 10px 18px -8px color-mix(in srgb,var(--hero-2) 75%,transparent)}
+.nav .plus svg{width:24px;height:24px;stroke-width:2.6}
 .nav .plus:active{transform:scale(.92)}
-#screen:has(>.nav)>.scroll{padding-bottom:116px}
+#screen:has(>.nav)>.scroll{padding-bottom:104px}
 .fab.up{display:none}
 
 /* subscriptions */
@@ -716,10 +737,10 @@ input,select{caret-color:var(--blue)}
 @media(min-width:1000px) and (min-height:521px){
   .cap{margin:14px 0 0;border-radius:34px;padding:22px 28px 72px}
   .cap .hello .hi b{font-size:calc(22px*var(--fs))}
-  #screen:has(>.nav)>.nav{position:static;height:auto;border-radius:0;padding:22px 6px;background:color-mix(in srgb,var(--surface) 55%,var(--screen));box-shadow:none;align-items:stretch;z-index:auto}
-  .nav button{color:var(--ink-2)}.nav button[aria-current="page"]{color:var(--ink)}.nav button[aria-current="page"]::after{display:none}
+  #screen:has(>.nav)>.nav{position:static;height:auto;border-radius:0;padding:22px 6px;background:color-mix(in srgb,var(--surface) 55%,var(--screen));box-shadow:none;border-top:0;align-items:stretch;z-index:auto}
+  .nav button{color:var(--ink-2)}.nav button[aria-current="page"]{color:var(--ink)}
   .nav button[aria-current="page"] .ic{background:var(--blue-soft)!important;color:var(--blue)}
-  .nav .plus{margin:6px auto;align-self:center}
+  .nav .plus{margin:6px auto;align-self:center;border:0;width:54px;height:54px}
   #screen:has(>.nav)>.scroll{padding-bottom:28px}
 }
 
@@ -839,7 +860,7 @@ input,select{caret-color:var(--blue)}
 .cap .bud:active{transform:scale(.94)}
 .cap .bud svg{width:84px;height:84px}
 .bmsg{display:block;width:100%;text-align:left;margin-top:12px;padding:9px 13px;border-radius:16px;background:rgba(255,255,255,.17);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);font-size:calc(12.5px*var(--fs));font-weight:600;line-height:1.4;color:#fff;font-family:var(--sans)}
-.cap .capl,.cap .capn{max-width:calc(100% - 96px)}
+.cap .capl,.cap .capn{max-width:100%}
 .cap .capn{font-size:calc(56px*var(--fs))}
 button.tile{text-align:left;width:100%;font-family:inherit;cursor:pointer;transition:transform .16s var(--ease),box-shadow .2s var(--ease)}
 button.tile:active{transform:scale(.97)}
@@ -1011,10 +1032,10 @@ button.tile:active{transform:scale(.97)}
   var UPI_RE = /^[A-Za-z0-9._\-]{2,64}@[A-Za-z0-9.\-]{2,40}$/;
   var IMG_RE = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/;
   var FREQ = ['monthly', 'weekly', 'yearly'], METHODS = ['UPI', 'Card', 'Cash', 'Other'];
-  var LIM = { groupsPerUser: 50, members: 50, pendingInvites: 50, expenses: 5000, personal: 5000, receipt: 300000, items: 40, recurring: 60, goals: 20, goalLog: 200 };
+  var LIM = { groupsPerUser: 50, members: 50, pendingInvites: 50, links: 10, expenses: 5000, personal: 5000, receipt: 300000, items: 40, recurring: 60, goals: 20, goalLog: 200 };
   var GOAL_ICONS = ['plane', 'house', 'phone', 'cart', 'shield', 'heart', 'bolt', 'wallet'];
 
-  function fail(code, error) { return { ok: false, code: code, error: error }; }
+  function fail(code, error, reason) { var r = { ok: false, code: code, error: error }; if (reason) r.reason = reason; return r; }
   function ok(result) { return { ok: true, result: result || {} }; }
   function isInt(x, min, max) { return typeof x === 'number' && isFinite(x) && Math.floor(x) === x && x >= min && x <= max; }
   function clean(x, max) { return typeof x === 'string' ? x.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max) : ''; }
@@ -1150,7 +1171,7 @@ button.tile:active{transform:scale(.97)}
   function G(state, id) { for (var i = 0; i < state.groups.length; i++) if (state.groups[i].id === id) return state.groups[i]; return null; }
   function personByEmail(state, email) { email = normEmail(email); for (var k in state.people) if ((state.people[k].email || '').toLowerCase() === email) return k; return null; }
   function wallet(state, user) {
-    if (!state.personalBy[user]) state.personalBy[user] = { budget: 2000000, expenses: [], recurring: [], goals: [] };
+    if (!state.personalBy[user]) state.personalBy[user] = { budget: 2000000, budgetSet: false, expenses: [], recurring: [], goals: [] };
     var w = state.personalBy[user]; if (!w.recurring) w.recurring = []; if (!w.goals) w.goals = []; return w;
   }
 
@@ -1216,6 +1237,23 @@ button.tile:active{transform:scale(.97)}
     state.people[id] = { n: name, email: email, c: 'c' + (Object.keys(state.people).length % 5), upi: '', picture: prof.picture || '', sub: prof.sub || '' };
     return id;
   }
+
+  /* ---------- invite links: one-time or 24-hour, host can switch them off ----------
+     A link is a random token the host shares. kind 'once' dies the moment someone joins with it, kind 'day' admits anyone who
+     holds it until it expires. Both expire 24 hours after they are made, and the host can turn either off at any time. */
+  var LINK_MS = 24 * 60 * 60 * 1000, TOKEN_RE = /^[A-Za-z0-9_-]{16,64}$/;
+  function linkList(g) { return g.links || (g.links = []); }
+  function makeToken(env) { if (env && typeof env.token === 'function') return env.token(); var a = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789', t = ''; for (var i = 0; i < 24; i++) t += a.charAt(Math.floor(Math.random() * a.length)); return t; }
+  function linkStatus(l, now) { if (l.revoked) return 'off'; if (l.kind === 'once' && l.usedBy) return 'used'; if (now >= l.expires) return 'expired'; return 'active'; }
+  function findLink(s, token) { if (typeof token !== 'string' || !TOKEN_RE.test(token)) return null; for (var i = 0; i < s.groups.length; i++) { var L = s.groups[i].links || []; for (var j = 0; j < L.length; j++) if (L[j].token === token) return { g: s.groups[i], l: L[j] }; } return null; }
+  /* what the landing page may show to whoever holds the link: a status, and for a live link the group's name */
+  function linkInfo(s, token, now, user) {
+    var f = findLink(s, token); if (!f) return { status: 'invalid' };
+    var st = linkStatus(f.l, now), host = s.people[f.g.host], hostName = host ? String(host.n || '').split(' ')[0] : '';
+    if (st === 'active' && user && isMember(f.g, user)) return { status: 'member', gid: f.g.id, host: hostName, group: { name: f.g.name, ico: f.g.ico } };
+    if (st === 'active' && f.g.members.length >= LIM.members) st = 'full';
+    var out = { status: st, host: hostName }; if (st === 'active') { out.group = { name: f.g.name, ico: f.g.ico, members: f.g.members.length }; out.expires = f.l.expires; out.kind = f.l.kind; } return out;
+  }
   function isMember(g, u) { return g.members.indexOf(u) > -1; }
   function userEmail(state, u) { return state.people[u] ? state.people[u].email : ''; }
 
@@ -1253,7 +1291,7 @@ button.tile:active{transform:scale(.97)}
       var ico = ICONS.indexOf(p.ico) > -1 ? p.ico : 'plane', seen = {}, me = userEmail(s, u), emails = [];
       var raw = Array.isArray(p.emails) ? p.emails : [];
       for (var i = 0; i < raw.length && emails.length < LIM.pendingInvites; i++) { var em = normEmail(raw[i]); if (!validEmail(em)) return fail(400, 'One of the emails is not valid.'); if (em === me || seen[em]) continue; seen[em] = 1; emails.push(em); }
-      var g = { id: 'g' + (s.nextId++), name: name, ico: ico, host: u, members: [u], invites: emails.map(function (em) { return { email: em, status: 'pending', by: u }; }), expenses: [], payments: [], created: env.now };
+      var g = { id: 'g' + (s.nextId++), name: name, ico: ico, host: u, members: [u], invites: emails.map(function (em) { return { email: em, status: 'pending', by: u }; }), expenses: [], payments: [], links: [], created: env.now };
       s.groups.push(g); return ok({ gid: g.id });
     },
     addExpense: function (s, u, p, env) {
@@ -1334,6 +1372,36 @@ button.tile:active{transform:scale(.97)}
       if (g.host !== u) return fail(403, 'Only the host can cancel invites.');
       var em = normEmail(p.email), n = g.invites.length; g.invites = g.invites.filter(function (i) { return i.email !== em; });
       return g.invites.length === n ? fail(404, 'No such invite.') : ok();
+    },
+    linkCreate: function (s, u, p, env) {
+      var g = G(s, p.gid); if (!g || !isMember(g, u)) return fail(404, 'Group not found.');
+      if (g.host !== u) return fail(403, 'Only the host can make invite links.');
+      if (p.kind !== 'once' && p.kind !== 'day') return fail(400, 'Choose a one-time link or a 24-hour link.');
+      var L = linkList(g), live = L.filter(function (x) { return linkStatus(x, env.now) === 'active'; }).length;
+      if (live >= LIM.links) return fail(400, 'You already have ' + LIM.links + ' live links. Turn one off first.');
+      if (g.members.length >= LIM.members) return fail(400, 'This group is full.');
+      var l = { id: 'l' + (s.nextId++), token: makeToken(env), kind: p.kind, by: u, created: env.now, expires: env.now + LINK_MS, revoked: false, usedBy: null, uses: [] };
+      L.push(l); if (L.length > 40) { var keep = L.filter(function (x) { return linkStatus(x, env.now) === 'active'; }).concat(L.filter(function (x) { return linkStatus(x, env.now) !== 'active'; }).slice(-10)); g.links = keep; }
+      return ok({ id: l.id, token: l.token });
+    },
+    linkRevoke: function (s, u, p, env) {
+      var g = G(s, p.gid); if (!g || !isMember(g, u)) return fail(404, 'Group not found.');
+      if (g.host !== u) return fail(403, 'Only the host can turn links off.');
+      var l = linkList(g).filter(function (x) { return x.id === p.id; })[0]; if (!l) return fail(404, 'That link no longer exists.');
+      l.revoked = true; l.revokedAt = env.now; return ok();
+    },
+    linkJoin: function (s, u, p, env) {
+      var f = findLink(s, p.token); if (!f) return fail(404, 'This invite link is not valid.', 'invalid');
+      var st = linkStatus(f.l, env.now);
+      if (st === 'off') return fail(410, 'The host turned this link off.', 'off');
+      if (st === 'used') return fail(410, 'This link was already used.', 'used');
+      if (st === 'expired') return fail(410, 'This link has expired.', 'expired');
+      if (isMember(f.g, u)) return ok({ gid: f.g.id, already: true });
+      if (f.g.members.length >= LIM.members) return fail(409, 'This group is full.', 'full');
+      f.g.members.push(u); f.l.uses.push({ u: u, at: env.now });
+      if (f.l.kind === 'once') { f.l.usedBy = u; f.l.usedAt = env.now; }
+      var em = userEmail(s, u); f.g.invites = f.g.invites.filter(function (i) { return i.email !== em; });
+      return ok({ gid: f.g.id });
     },
     acceptInvite: function (s, u, p) { return respond(s, u, p, true); },
     declineInvite: function (s, u, p) { return respond(s, u, p, false); },
@@ -1426,7 +1494,7 @@ button.tile:active{transform:scale(.97)}
       if (p.confirm !== true) return fail(400, 'Confirm to delete your personal data.');
       delete s.personalBy[u]; wallet(s, u); return ok();
     },
-    personalBudget: function (s, u, p) { if (!isInt(p.budget, 100, MAX_AMT)) return fail(400, 'Enter a budget between ₹1 and ₹10,00,00,000.'); wallet(s, u).budget = p.budget; return ok(); },
+    personalBudget: function (s, u, p) { if (!isInt(p.budget, 100, MAX_AMT)) return fail(400, 'Enter a budget between ₹1 and ₹10,00,00,000.'); var bw = wallet(s, u); bw.budget = p.budget; bw.budgetSet = true; return ok(); },
     setName: function (s, u, p) {
       var n = clean(p.name, 40); if (!n) return fail(400, 'Enter your name.');
       s.people[u].n = n; s.people[u].nameEdited = true; return ok();
@@ -1510,11 +1578,12 @@ button.tile:active{transform:scale(.97)}
       var vis = visibleParts(g, user, aged, now);
       groups.push({ id: g.id, name: g.name, ico: g.ico, host: g.host, created: g.created, members: g.members.slice(),
         invites: g.invites.map(function (i) { return g.host === user ? { email: i.email, status: i.status, by: i.by } : { email: i.email, status: i.status }; }),
-        expenses: vis.expenses, payments: vis.payments, nets: nets(g), pairs: vis.pairs, spot: vis.spot, full: g.host === user });
+        expenses: vis.expenses, payments: vis.payments, nets: nets(g), pairs: vis.pairs, spot: vis.spot, full: g.host === user,
+        links: g.host === user ? (g.links || []).map(function (l) { var st = linkStatus(l, now); return { id: l.id, kind: l.kind, created: l.created, expires: l.expires, status: st, token: st === 'active' ? l.token : '', usedBy: l.usedBy || '', uses: (l.uses || []).length }; }) : [] });
     });
     state.groups.forEach(function (g) { if (isMember(g, user)) return; g.invites.forEach(function (i) { if (i.email === email && i.status === 'pending') { seen[g.host] = 1; stubs.push({ gid: g.id, name: g.name, ico: g.ico, host: g.host, members: g.members.length }); } }); });
     var people = {}; Object.keys(seen).forEach(function (id) { var p = state.people[id]; if (p) people[id] = { n: p.n, email: p.email, c: p.c, upi: p.upi || '', picture: p.picture || '' }; });
-    var w = wallet(state, user), personal = { budget: w.budget, expenses: aged(w.expenses), recurring: w.recurring.map(function (r) { var c = {}; for (var k in r) c[k] = r[k]; return c; }), goals: w.goals.map(function (g) { var c = {}; for (var k in g) c[k] = g[k]; c.log = (g.log || []).slice(-60); return c; }) };
+    var w = wallet(state, user), personal = { budget: w.budget, budgetSet: w.budgetSet !== false, expenses: aged(w.expenses), recurring: w.recurring.map(function (r) { var c = {}; for (var k in r) c[k] = r[k]; return c; }), goals: w.goals.map(function (g) { var c = {}; for (var k in g) c[k] = g[k]; c.log = (g.log || []).slice(-60); return c; }) };
     return { me: user, people: people, groups: groups, invitesForMe: stubs, personal: personal, serverTime: now };
   }
   function coMembers(state, user) {                  // everyone who shares a group with user (they should hear about profile changes)
@@ -1524,7 +1593,7 @@ button.tile:active{transform:scale(.97)}
     var ids = g.members.slice(); g.invites.forEach(function (i) { var p = personByEmail(state, i.email); if (p && ids.indexOf(p) < 0) ids.push(p); }); return ids;
   }
 
-  return { DAY: DAY, MAX_AMT: MAX_AMT, CATS: CATS, ICONS: ICONS, MODES: MODES, EMAIL_RE: EMAIL_RE, UPI_RE: UPI_RE, LIM: LIM, eq: eq, nets: nets, plan: plan, newState: newState, G: G,
+  return { DAY: DAY, MAX_AMT: MAX_AMT, CATS: CATS, ICONS: ICONS, MODES: MODES, EMAIL_RE: EMAIL_RE, UPI_RE: UPI_RE, LIM: LIM, eq: eq, nets: nets, plan: plan, newState: newState, G: G, linkInfo: linkInfo, linkStatus: linkStatus, LINK_MS: LINK_MS,
     personByEmail: personByEmail, pairNet: pairNet, pairCounts: pairCounts, maskAmt: maskAmt, topDebt: topDebt, EMOJIS: EMOJIS, ensurePerson: ensurePerson, wallet: wallet, applyOp: applyOp, tick: tick, GOAL_ICONS: GOAL_ICONS, goalPlan: goalPlan, goalsReserve: goalsReserve, goalStatus: goalStatus, goalMonthDone: goalMonthDone, safeSpend: safeSpend, METHODS: METHODS, analyzeMonth: analyzeMonth, pendingThisMonth: pendingThisMonth, forecastMonth: forecastMonth, weekdayPattern: weekdayPattern, underStreak: underStreak, firstDue: firstDue, monthlyEquivalent: monthly, FREQ: FREQ, viewFor: viewFor, audience: audience, coMembers: coMembers, normEmail: normEmail, validEmail: validEmail, clean: clean };
 });
 </script>
@@ -1683,7 +1752,7 @@ V.home=function(){
   MG().forEach(function(g){var v=nets(g)[ME]||0;if(v>0)get+=v;else owe-=v});
   var hr=new Date().getHours(),greet=hr<12?'Good morning':hr<17?'Good afternoon':'Good evening',first=((PEOPLE[ME]&&PEOPLE[ME].n)||'').split(' ')[0],items=historyItems().slice(0,5);
   return '<div class="scroll"><div class="cap"><div class="hello"><div class="hi"><small>'+greet+'</small><b>'+esc(first||'there')+'</b></div><button class="ib" data-go="search" aria-label="Search">'+ico('search')+'</button><button class="av c0 mebtn" data-reset="settings" aria-label="Your profile and settings">'+initials()+'</button></div>'+
-  '<button class="bud" data-act="calc" aria-label="Safe to spend today. Tap to see how it is worked out">'+emblem(MOOD[sf.status]||'idle',86)+'</button><div class="capl">You have spent this month</div><div class="capn num">'+inr(tot)+'</div><div class="ybar'+(left<0?' over':'')+'" role="progressbar" aria-label="Budget used" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(pct)+'"><i style="width:'+pct+'%"></i></div>'+
+  '<div class="capl">You have spent this month</div><div class="capn num">'+inr(tot)+'</div><div class="ybar'+(left<0?' over':'')+'" role="progressbar" aria-label="Budget used" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(pct)+'"><i style="width:'+pct+'%"></i></div>'+
   '<button class="ysub" data-reset="wallet">'+(left<0?'<span><b class="num">'+inr(-left)+'</b> over your '+inr(bud)+' budget</span>':'<span><b class="num">'+inr(left)+'</b> left of your '+inr(bud)+' budget</span>')+ico('chev')+'</button><button class="bmsg" data-act="calc">'+esc(buddyMsg(sf))+'</button></div>'+
   '<div class="tiles"><button class="tile" data-act="calc"><small>Left today</small><b class="num'+(sf.left<0?' neg2':'')+'">'+moneyS(sf.left)+'</b><span class="tsub">of '+inrR(sf.limit)+' for today</span></button><button class="tile" data-act="calc"><small>Free this month</small><b class="num'+(sf.free<0?' neg2':'')+'">'+moneyS(sf.free)+'</b><span class="tsub">after '+inrR(sf.pending+sf.reserve)+' set aside</span></button></div>'+
   qaddHTML()+'<div class="quick"><button data-act="open-add"><span class="circ">'+ico('plus')+'</span>Add expense</button><button data-go="scan"><span class="circ">'+ico('camera')+'</span>Scan bill</button><button data-go="subs"><span class="circ">'+ico('refresh')+'</span>Subscriptions</button><button data-reset="activity"><span class="circ">'+ico('activity')+'</span>Insights</button></div>'+
@@ -1910,6 +1979,7 @@ function localSignIn(email,name){
 }
 function afterLogin(){
   stack=[{n:'home'}];gid=(MG()[0]||{}).id||'';tab='exp';actMenu=false;startEvents();render();
+  if(INVITE&&MODE==='server'){loadInvite().then(render)}
   if(JOIN){var has=(S.invitesForMe||[]).some(function(s){return s.gid===JOIN});toast(has?'You have an invitation. Tap Join group.':G(JOIN)?'You are already in this group.':'Sign in with the Google email that was invited.');JOIN='';try{history.replaceState(null,'',location.pathname)}catch(e){}}
   if(PENDING)openFromLink();
   checkSpot();
@@ -1958,7 +2028,7 @@ function initGoogleButton(){
   if(window.google&&window.google.accounts)draw();else loadScript('https://accounts.google.com/gsi/client',draw);
 }
 
-V.signin=function(){
+function signButtons(){
   var btn,note;
   if(MODE==='server'){
     var any=CFG.googleClientId||CFG.emailSignIn||CFG.devAuth;
@@ -1972,6 +2042,10 @@ V.signin=function(){
     if(!isDemo())btn='<button class="btn gbtn" data-act="google">Get started</button>';
     note=isDemo()?'Demo mode: sample people and groups. The picker is simulated.':'Your data stays on this device. Run the Hisaab server to share groups with friends.';
   }
+  return {btn:btn,note:note};
+}
+V.signin=function(){
+  var sb=signButtons(),btn=sb.btn,note=sb.note;
   return '<div class="scroll signwrap"><div class="signhero"><div class="logo-big">'+(LOGO.indexOf('data:image')===0?'<img src="'+LOGO+'" alt="Hisaab">':'H')+'</div><h1>Hisaab</h1><p>Your money, clearly. Track what you spend, keep to a budget, and split with friends when you need to.</p></div><ul class="sign-points"><li>'+ico('shield')+'<span><b>'+((CFG&&CFG.emailSignIn)?'Google or email, never a password':'Google sign-in, never a password')+'</b>'+((CFG&&CFG.emailSignIn)?'Sign in with Google, or with a one-time code we email you.':'Sign in with your Google account. We never see a password.')+'</span></li><li>'+ico('wallet')+'<span><b>Your wallet is yours alone</b>Only you can see your personal spending and history.</span></li><li>'+ico('users')+'<span><b>Split only when you want to</b>Invite friends by email to share a trip or flat. Hosts control who joins.</span></li></ul></div><div class="foot">'+btn+'<p class="fine">'+note+'</p></div>';
 };
 
@@ -1980,9 +2054,61 @@ V.members=function(){
   return appbar('Members')+'<div class="scroll"><div class="card" style="display:flex;gap:12px;align-items:center;margin-top:6px"><span class="cat" style="background:var(--blue-soft);color:var(--blue)">'+ico('shield')+'</span><div class="t"><b>'+(host?'You are the host':'Host: '+esc(nm(g.host)))+'</b><span style="white-space:normal">'+(host?'Only you can add or remove people.':'Only the host can add or remove people.')+'</span></div></div>'+
   '<div class="sect">'+g.members.length+' in this group</div>'+g.members.map(function(m){var v=n[m];return '<div class="rowi">'+av(m)+'<div class="t"><b>'+esc(nm(m))+(m===g.host?' <span class="tag b">Host</span>':'')+'</b><span class="mono" style="font-size:calc(12px*var(--fs))">'+esc(PEOPLE[m].email||'')+'</span></div><div class="amt num '+(v>0?'pos':v<0?'neg':'mut')+'"'+(v===0?' style="font-size:calc(13px*var(--fs));font-weight:600;letter-spacing:0"':'')+'>'+(v===0?'settled':inr(v,1))+'</div>'+(host&&m!==ME?'<button class="ib" data-rm="'+m+'" aria-label="Remove '+esc(nm(m))+'">'+ico('trash','mut')+'</button>':'<span style="width:42px;flex:none"></span>')+'</div>'}).join('')+
   (inv.length?'<div class="sect">Waiting to join</div>'+inv.map(function(iv){return '<div class="rowi"><span class="av c4" style="opacity:.85">'+ico('mail')+'</span><div class="t"><b class="mono" style="font-size:calc(13px*var(--fs))">'+esc(iv.email)+'</b><span>Must sign in with this Google email</span></div>'+(host?''+(MODE==='server'?'<button class="btn sec sm" data-act="copy-link" style="height:34px">Copy link</button>':'')+'<button class="ib" data-act="inv-cancel" data-em="'+esc(iv.email)+'" aria-label="Cancel invite">'+ico('trash','mut')+'</button>':'<span class="tag a">Pending</span>')+'</div>'}).join(''):'')+
-  (host?'<div class="sect">Add someone by email</div><div class="field"><input id="inv-email" type="email" placeholder="friend@gmail.com" autocomplete="off" aria-label="Email address"><button class="btn sec sm" data-act="invite">Send invite</button></div><p class="mut" style="font-size:calc(12px*var(--fs));margin:10px 0 0;line-height:1.5">They join after signing in with Google using this exact email. Nobody can be added without it.</p>'+(MODE==='server'?'<button class="btn ghost" style="margin-top:12px" data-act="copy-link">'+ico('link')+'Copy invite link</button>':'')+'':
+  (host&&MODE==='server'?linkPanel(g):'')+
+  (host?'<div class="sect">Or add someone by email</div><div class="field"><input id="inv-email" type="email" placeholder="friend@gmail.com" autocomplete="off" aria-label="Email address"><button class="btn sec sm" data-act="invite">Send invite</button></div><p class="mut" style="font-size:calc(12px*var(--fs));margin:10px 0 0;line-height:1.5">They join after signing in with Google using this exact email. Nobody can be added without it.</p>'+'':
    '<div class="card" style="margin-top:20px;display:flex;gap:12px;align-items:center">'+ico('lock','')+'<span style="font-size:calc(14px*var(--fs));color:var(--ink-2)">Ask '+esc(nm(g.host))+' to add more people. Members cannot invite or remove anyone.</span></div>')+'</div>';
 };
+
+/* ---------- invite link landing page ---------- */
+var INVITE='',INV=null,invBusy=false;
+try{INVITE=sessionStorage.getItem('hisaab-invite')||''}catch(e){}
+function endInvite(){INVITE='';INV=null;try{sessionStorage.removeItem('hisaab-invite')}catch(e){}}
+function loadInvite(){
+  if(!INVITE||MODE!=='server')return Promise.resolve();
+  return api('GET','/api/invite/preview?t='+encodeURIComponent(INVITE)).then(function(r){INV=(r.status===200&&r.json&&r.json.status)?r.json:{status:'error'}});
+}
+function leftTxt(ms){var m=Math.max(0,Math.round(ms/60000)),h=Math.floor(m/60);return h>=1?h+' h'+(m%60?' '+(m%60)+' min':''):m+' min'}
+V.invitepage=function(){
+  var st=INV.status,host=INV.host?esc(INV.host):'The host',g=INV.group||{},sb=!SESSION?signButtons():null,brand='<div class="invbrand">'+(LOGO.indexOf('data:image')===0?'<img src="'+LOGO+'" alt="">':'')+'Hisaab</div>',
+      pages={
+       expired:['calendar','bad','This link has expired','Invite links stop working 24 hours after they are made. Ask '+host+' for a fresh one and you will be in within a minute.'],
+       used:['check','done','This link was already used','One-time links work for one person only. Ask '+host+' to send you a new link.'],
+       off:['lock','stop',host+' turned this link off','The host closed this invite. Ask '+host+' for a new link if you still want to join.'],
+       invalid:['link','bad','This link does not look right','It may have been cut off or mistyped. Open the whole link again, or ask for it to be sent again.'],
+       full:['users','bad','This group is full','There is no room for more people in this group right now. Ask '+host+' to make space.'],
+       error:['refresh','bad','Could not check this link','Check your connection and try again.']
+      },body;
+  if(st==='active'||st==='member'){
+    var icn=g.ico&&document.getElementById(g.ico)?g.ico:'users',left=INV.expires?leftTxt(INV.expires-Date.now()):'';
+    if(st==='member')body='<div class="invic done">'+ico('check')+'</div><h1>You are already in '+esc(g.name||'this group')+'</h1><p>Nothing to do. Your invite link was not used up.</p><div class="btns"><button class="btn" data-act="inv-open">Open group</button></div>';
+    else body='<div class="invic">'+ico(icn)+'</div><h1>Join '+esc(g.name)+'?</h1><p>'+host+' invited you to share expenses in this group.'+(g.members?' '+g.members+(g.members===1?' person is':' people are')+' in it.':'')+'</p>'+
+      '<div class="btns">'+(SESSION?'<button class="btn" data-act="inv-join"'+(invBusy?' disabled':'')+'>'+(invBusy?'Joining...':'Join group')+'</button><button class="btn ghost" data-act="inv-skip">Not now</button>':
+        sb.btn+'<p class="meta" style="margin-top:6px">'+sb.note+'</p>')+'</div>'+
+      '<div class="meta">'+(INV.kind==='once'?'One-time link. It stops working once someone joins.':'24-hour link.')+(left?' Works for another '+left+'.':'')+'</div>';
+  }else{
+    var pg=pages[st]||pages.error;
+    body='<div class="invic '+pg[1]+'">'+ico(pg[0])+'</div><h1>'+pg[2]+'</h1><p>'+pg[3]+'</p><div class="btns">'+(st==='error'?'<button class="btn" data-act="inv-retry">Try again</button>':'')+'<button class="btn '+(st==='error'?'ghost':'')+'" data-act="inv-skip">'+(SESSION?'Go to my groups':'Open Hisaab')+'</button></div>';
+  }
+  return '<div class="scroll invwrap">'+brand+'<div class="invcard">'+body+'</div></div>';
+};
+function joinViaLink(){
+  if(invBusy||!INVITE)return;invBusy=true;render();
+  api('POST','/api/op',{op:'linkJoin',payload:{token:INVITE}}).then(function(res){
+    invBusy=false;
+    if(res.status===200&&res.json&&res.json.ok){var nm0=(INV&&INV.group&&INV.group.name)||'the group',already=res.json.result&&res.json.result.already,g0=res.json.result&&res.json.result.gid;setView(res.json.state);endInvite();gid=g0||(MG()[0]||{}).id||'';stack=[{n:'home'},{n:'group'}];tab='exp';animateNext=true;render();toast(already?'You are already in '+nm0:'You joined '+nm0);return}
+    if(res.status===401){signedOut();return}
+    INV={status:(res.json&&res.json.reason)||(res.status===0?'error':'error'),host:INV&&INV.host,group:INV&&INV.group};render();
+  });
+}
+function linkUrl(l){return location.origin+'/?invite='+encodeURIComponent(l.token)}
+function linkPanel(g){
+  var L=(g.links||[]).slice().sort(function(a,b){return b.created-a.created}),live=L.filter(function(x){return x.status==='active'}),dead=L.filter(function(x){return x.status!=='active'}).slice(0,3),now=Date.now();
+  function row(l){var on=l.status==='active',who=l.usedBy?nm(l.usedBy):'',sub=on?'<span class="live">Live, '+leftTxt(l.expires-now)+' left'+(l.kind==='day'&&l.uses?' · '+l.uses+' joined':'')+'</span>':'<span>'+({used:'Used'+(who?' by '+esc(who):''),expired:'Expired',off:'Turned off'}[l.status]||'Closed')+'</span>';
+    return '<div class="lrow'+(on?'':' dead')+'"><div class="t"><b>'+(l.kind==='once'?'One-time link':'24-hour link')+'</b>'+sub+'</div>'+(on?'<div class="lb"><button data-act="link-share" data-id="'+l.id+'">Share</button><button data-act="link-copy" data-id="'+l.id+'">Copy</button><button class="off" data-act="link-off" data-id="'+l.id+'" aria-label="Turn this link off">Off</button></div>':'')+'</div>'}
+  return '<div class="sect">Invite with a link</div><div class="card linkbox"><p>Send a link on WhatsApp or anywhere. Whoever opens it signs in and joins. Links stop working after 24 hours, and you can switch one off any time.</p>'+
+    '<div class="linkbtns"><button class="btn" data-act="link-new" data-k="once">'+ico('link')+'One-time link</button><button class="btn sec" data-act="link-new" data-k="day">'+ico('calendar')+'24-hour link</button></div>'+
+    '<p style="margin:10px 0 0;font-size:calc(12px*var(--fs))"><b>One-time</b> works for one person and then dies. <b>24-hour</b> works for anyone who has it until it expires.</p>'+
+    live.concat(dead).map(row).join('')+'</div>'}
 V.newgroup=function(){
   var d=newG;
   return appbar('New group')+'<div class="scroll"><label class="field"><input id="ng-name" placeholder="Group name, e.g. Manali trip" maxlength="30" aria-label="Group name" value="'+esc(d.name)+'"></label>'+
@@ -2051,6 +2177,7 @@ document.getElementById('app').addEventListener('click',function(e){
   if(d.budSet){var bi0=document.getElementById('bud-in');if(bi0){bi0.value=d.budSet;bi0.focus({preventScroll:true})}return}
   if(!a)return;
   if(a==='bud-edit'){budEdit=!budEdit;render();if(budEdit){var bi=document.getElementById('bud-in');if(bi){bi.focus({preventScroll:true});bi.select()}}return}
+  if(a==='bud-first'){var rw=(document.getElementById('bud-in').value||'').replace(/[₹,\s]/g,''),er1=document.getElementById('bud-err');if(!/^\d{1,9}(\.\d{1,2})?$/.test(rw)||parseFloat(rw)<1||parseFloat(rw)>100000000){if(er1)er1.textContent='Enter an amount between ₹1 and ₹10,00,00,000.';return}var pz=Math.round(parseFloat(rw)*100);commit('personalBudget',{budget:pz}).then(function(r){if(r.ok){closeSheet();render();toast('Budget set to '+inr(pz))}});return}
   if(a==='bud-save'){var raw=(document.getElementById('bud-in').value||'').replace(/[₹,\s]/g,''),er=document.getElementById('bud-err');if(!/^\d{1,9}(\.\d{1,2})?$/.test(raw)||parseFloat(raw)<1||parseFloat(raw)>100000000){if(er)er.textContent='Enter an amount between ₹1 and ₹10,00,00,000.';return}var paise=Math.round(parseFloat(raw)*100);commit('personalBudget',{budget:paise}).then(function(r){if(r.ok){budEdit=false;render();toast('Budget set to '+inr(paise))}});return}
   if(a==='google'||a==='switch'){openAcct()}
   else if(a==='email-start'){openAcct('email')}
@@ -2067,6 +2194,15 @@ document.getElementById('app').addEventListener('click',function(e){
     if(!EMAIL_RE.test(em2)){toast('That email address looks wrong');return}
     commit('invite',{gid:gid,email:em2}).then(function(r){if(r.ok){render();toast('Invite saved for '+em2+(MODE==='server'?'. Share the invite link so they can join.':''))}})}
   else if(a==='inv-cancel'){commit('cancelInvite',{gid:gid,email:d.em}).then(function(r){if(r.ok){render();toast('Invite cancelled')}})}
+  else if(a==='link-new'){commit('linkCreate',{gid:gid,kind:d.k}).then(function(r){if(r.ok){render();toast('Link ready. Tap Share or Copy.')}})}
+  else if(a==='link-copy'||a==='link-share'){var lk=((G(gid)||{}).links||[]).filter(function(x){return x.id===d.id})[0];if(!lk||!lk.token){toast('That link is no longer live');refreshNow();return}
+    var lu=linkUrl(lk),gn=(G(gid)||{}).name||'a group',txt='Join "'+gn+'" on Hisaab. '+(lk.kind==='once'?'This link works once.':'This link works for 24 hours.');
+    if(a==='link-share'&&navigator.share){navigator.share({title:'Join '+gn+' on Hisaab',text:txt,url:lu}).catch(function(){})}else copyText(lu,'Link copied')}
+  else if(a==='link-off'){commit('linkRevoke',{gid:gid,id:d.id}).then(function(r){if(r.ok){render();toast('Link turned off. It no longer works.')}})}
+  else if(a==='inv-join'){joinViaLink()}
+  else if(a==='inv-retry'){loadInvite().then(render)}
+  else if(a==='inv-open'){var g9=INV&&INV.gid;endInvite();if(g9){gid=g9;stack=[{n:'home'},{n:'group'}];tab='exp'}render()}
+  else if(a==='inv-skip'){endInvite();stack=[{n:'home'}];animateNext=true;render()}
   else if(a==='copy-link'){var url=location.origin+location.pathname+'?join='+encodeURIComponent(gid);try{navigator.clipboard.writeText(url).then(function(){toast('Invite link copied')},function(){toast(url)})}catch(_){toast(url)}}
   else if(a==='inv-accept'||a==='inv-decline'){var nmG=((S.invitesForMe||[]).filter(function(s){return s.gid===d.g})[0]||{}).name||'the group';
     commit(a==='inv-accept'?'acceptInvite':'declineInvite',{gid:d.g}).then(function(r){if(r.ok){render();toast(a==='inv-accept'?'You joined '+nmG:'Invite declined')}})}
@@ -2079,7 +2215,8 @@ document.getElementById('app').addEventListener('click',function(e){
   else if(a==='leave-group'){commit('leaveGroup',{gid:gid}).then(function(r){if(r.ok){toast('You left the group');reset('home')}})}
 });
 document.getElementById('app').addEventListener('input',function(e){if(e.target.id==='em-code'){e.target.value=e.target.value.replace(/\D/g,'').slice(0,6);if(e.target.value.length===6)emailVerify()}});
-document.getElementById('app').addEventListener('keydown',function(e){if(e.key!=='Enter')return;var m={'inv-email':'invite','ng-email':'ng-addem','acct-email':'acct-go','loc-email':'local-go','loc-name':'local-go','name-in':'save-name','em-addr':'em-send','em-code':'em-verify','bud-in':'bud-save'}[e.target.id];if(m){e.preventDefault();var b=document.querySelector('[data-act="'+m+'"]');if(b)b.click()}});
+document.getElementById('acct').addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target&&e.target.id==='bud-in'&&needBudget()){e.preventDefault();var b=document.getElementById('acct').querySelector('[data-act="bud-first"]');if(b)b.click()}});
+document.getElementById('app').addEventListener('keydown',function(e){if(e.key!=='Enter')return;var m={'inv-email':'invite','ng-email':'ng-addem','acct-email':'acct-go','loc-email':'local-go','loc-name':'local-go','name-in':'save-name','em-addr':'em-send','em-code':'em-verify','bud-in':(needBudget()?'bud-first':'bud-save')}[e.target.id];if(m){e.preventDefault();var b=document.querySelector('[data-act="'+m+'"]');if(b)b.click()}});
 
 V.activity=function(){
   var cs={},tot=0;function inP(e){return period==='a'||inMonth(e)}
@@ -2296,15 +2433,17 @@ V.wipe=function(){
 function isDark(){var r=document.documentElement,t=r.getAttribute('data-theme');return t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches)}
 function render(){
   var top=stack[stack.length-1];if(!(top.n==='scan'&&scanSt.stage==='camera'))stopCam();
-  var key=(SESSION?top.n:'signin')+'|'+JSON.stringify(top.p||{})+'|'+gid+'|'+tab+'|'+scanSt.stage,oldSc=scr.querySelector('.scroll'),keep=(key===lastKey&&oldSc)?oldSc.scrollTop:0;lastKey=key;
+  var landing=!!(INVITE&&INV&&MODE==='server'),key=(landing?'invite':SESSION?top.n:'signin')+'|'+invBusy+'|'+(INV&&INV.status)+'|'+JSON.stringify(top.p||{})+'|'+gid+'|'+tab+'|'+scanSt.stage,oldSc=scr.querySelector('.scroll'),keep=(key===lastKey&&oldSc)?oldSc.scrollTop:0;lastKey=key;
   if(animateNext){scr.style.animation='none';void scr.offsetWidth;scr.style.animation='';animateNext=false}
-  try{scr.innerHTML=SESSION?(V[top.n]||V.home)(top.p||{}):V.signin();}catch(err){console.error(err);if(window.hisaabCrash)window.hisaabCrash(String(err&&err.stack||err).slice(0,600));return}
+  try{scr.innerHTML=landing?V.invitepage():SESSION?(V[top.n]||V.home)(top.p||{}):V.signin();}catch(err){console.error(err);if(window.hisaabCrash)window.hisaabCrash(String(err&&err.stack||err).slice(0,600));return}
   if(keep){var newSc=scr.querySelector('.scroll');if(newSc)newSc.scrollTop=keep}
   if(!SESSION&&MODE==='server')initGoogleButton();
   if(SESSION&&top.n==='subform')updSub();
   if(SESSION&&top.n==='editexp')updEdit();
   if(SESSION&&top.n==='goalform')updGoal();
-  if(SESSION&&top.n==='home'&&!momentsChecked){momentsChecked=true;setTimeout(checkMoments,1400)}
+  if(landing)return;
+  if(SESSION&&top.n==='home'&&needBudget()&&!budAsked){setTimeout(function(){if(needBudget()&&SESSION)openBudgetSetup()},250)}
+  if(SESSION&&top.n==='home'&&!momentsChecked&&!needBudget()){momentsChecked=true;setTimeout(checkMoments,1400)}
   if(top.n==='scan'&&scanSt.stage==='camera'&&camStream){var cv=document.getElementById('cam');if(cv){cv.srcObject=camStream;var pl=cv.play&&cv.play();if(pl&&pl.catch)pl.catch(function(){})}}
   document.documentElement.setAttribute('data-theme',SET.theme==='dark'?'dark':'light');document.body.classList.toggle('large',!!SET.large);document.body.classList.toggle('calm',!!SET.calm);
 }
@@ -2660,21 +2799,7 @@ function goals(){return PW().goals||[]}
 function moneyS(p){return p<0?'−'+inrR(-p):inrR(p)}
 var MOOD={comfortable:'happy',steady:'idle','new':'idle',tight:'worried',stretch:'worried','over-today':'sad',over:'sad'};
 var MOODNAME={idle:'calm',happy:'happy',worried:'worried',sad:'sad',celebrate:'celebrating'};
-var EMB=0;
-/* the status emblem: the logo coin plus a small badge for how things stand (no character) */
-function emblem(mood,size){
-  var id='em'+(++EMB),tint=mood==='worried'?'#ffcf70':mood==='sad'?'#d3d6dc':'#ffe08a',mid=mood==='worried'?'#f0a830':mood==='sad'?'#aeb3bd':'#f4b942',low=mood==='worried'?'#b9770f':mood==='sad'?'#7d8492':'#c98a1e',ink=mood==='sad'?'#5c6370':'#8f5606',
-      badge={happy:['#12a150','<path d="M-6 0l4.2 4.4L6.4-4.4" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>'],
-             worried:['#ea8a00','<path d="M0-6.4V1.2" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/><circle cx="0" cy="6" r="2.1" fill="#fff"/>'],
-             sad:['#e5483f','<path d="M0-6V4.4M-5 .2L0 5.2 5 .2" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>']}[mood],
-      spark='';
-  if(mood==='celebrate'){for(var i=0;i<5;i++)spark+='<path class="tw" style="animation-delay:'+(i*.25)+'s" d="M'+[16,104,100,22,60][i]+' '+[30,28,76,84,6][i]+'l1.8 4 4 1.8-4 1.8-1.8 4-1.8-4-4-1.8 4-1.8z" fill="#ffd966"/>'}
-  return '<svg class="bd m-'+mood+'" viewBox="0 0 120 120" width="'+size+'" height="'+size+'" role="img" aria-label="Status: '+(MOODNAME[mood]||'calm')+'"><defs><radialGradient id="'+id+'" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="'+tint+'"/><stop offset=".55" stop-color="'+mid+'"/><stop offset="1" stop-color="'+low+'"/></radialGradient></defs>'+
-  '<ellipse cx="60" cy="108" rx="30" ry="5" fill="#000" opacity=".16"/><g class="all"><circle cx="60" cy="58" r="44" fill="url(#'+id+')" stroke="'+low+'" stroke-width="3"/><circle cx="60" cy="58" r="35" fill="none" stroke="'+low+'" stroke-width="2.4" opacity=".55"/>'+
-  '<path d="M26 42Q33 24 52 18" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".5"/>'+
-  '<g transform="translate(60 58) scale(24)"><path d="M-.28 -.4H.28M-.28 -.15H.28M-.28 -.4H-.02C.3 -.4 .3 .1 -.02 .1H-.28L.2 .6" fill="none" stroke="'+ink+'" stroke-width=".2" stroke-linecap="round" stroke-linejoin="round"/></g>'+
-  (badge?'<g transform="translate(94 94)"><circle r="16" fill="'+badge[0]+'" stroke="#fff" stroke-width="4"/>'+badge[1]+'</g>':'')+'</g>'+spark+'</svg>';
-}
+/* no mascot and no coin: status is carried by words and colour */
 function buddyMsg(sf){
   var wd=['Sundays','Mondays','Tuesdays','Wednesdays','Thursdays','Fridays','Saturdays'][sf.weekday],note=sf.dayHeavy?' '+wd+' run higher for you.':sf.dayLight?' '+wd+' are usually quiet.':'';
   if(sf.status==='over')return 'This month is fully spoken for. Go easy for the rest of it.';
@@ -2692,7 +2817,7 @@ function confettiHTML(){var cols=['#f65c4b','#ffd966','#2f5be0','#0d8a74','#c924
 function coinsHTML(){var h='';for(var i=0;i<7;i++)h+='<b class="mcoin" style="--cx:'+Math.round(Math.random()*160-80)+'px;animation-delay:'+(i*.14).toFixed(2)+'s">₹</b>';return '<div class="coins" aria-hidden="true">'+h+'</div>'}
 function showMoment(o){
   var el=document.getElementById('moment'),bar=o.bar!==undefined?'<div class="mbar"><i style="width:'+Math.max(2,Math.min(100,o.bar))+'%"></i></div>':'';
-  el.innerHTML='<div class="mcard m-'+o.mood+'">'+(o.confetti?confettiHTML():'')+(o.coins?coinsHTML():'')+'<div class="mbuddy">'+emblem(o.mood,o.big?150:120)+'</div><h2>'+esc(o.title)+'</h2><p>'+o.text+'</p>'+bar+(o.lines?'<ul class="mlines">'+o.lines.map(function(l){return '<li>'+l+'</li>'}).join('')+'</ul>':'')+
+  el.innerHTML='<div class="mcard m-'+o.mood+'">'+(o.confetti?confettiHTML():'')+''+'<h2>'+esc(o.title)+'</h2><p>'+o.text+'</p>'+bar+(o.lines?'<ul class="mlines">'+o.lines.map(function(l){return '<li>'+l+'</li>'}).join('')+'</ul>':'')+
     '<div class="btns" style="margin-top:14px">'+(o.cta?'<button class="btn" data-m-act>'+o.cta+'</button>':'')+'<button class="btn '+(o.cta?'ghost':'')+'" data-m-close>'+(o.close||'Got it')+'</button></div></div>';
   momentCb=o.onCta||null;clearTimeout(momentTimer);el.classList.add('on');if(o.auto)momentTimer=setTimeout(closeMoment,o.auto)}
 function closeMoment(){clearTimeout(momentTimer);var el=document.getElementById('moment');el.classList.remove('on');setTimeout(function(){if(!el.classList.contains('on'))el.innerHTML=''},300)}
@@ -2732,7 +2857,7 @@ function alertAfter(before){
 function openCalc(){
   var sf=safeNow(0),row=function(l,v,cls,sub){return '<div class="crow'+(cls?' '+cls:'')+'"><span>'+l+(sub?'<small>'+sub+'</small>':'')+'</span><b class="num">'+v+'</b></div>'};
   var verdict={comfortable:'Comfortable. Your limit is above what you usually spend on a day.',steady:'Steady. Your limit is close to what you usually spend on a day.',tight:'Tight. Your limit is below your usual day'+(sf.cutPct?', so spending about '+sf.cutPct+'% less than usual keeps you on budget':'')+'.',stretch:'A real stretch. Your limit is far below your usual day'+(sf.cutPct?' (you would need to cut about '+sf.cutPct+'%)':'')+'.',over:'The free money for this month is used up.','over-today':'You are past today\'s limit.','new':'Not enough history yet to compare with your usual day.'}[sf.status];
-  openAcctSheet('<div class="grab"></div><div class="calchead">'+emblem(MOOD[sf.status]||'idle',64)+'<div><h2>Safe to spend today</h2><div class="calcbig num'+(sf.left<0?' neg':'')+'">'+moneyS(sf.left)+'</div><small class="mut">left of a '+inrR(sf.limit)+' limit</small></div></div>'+
+  openAcctSheet('<div class="grab"></div><div class="calchead"><div><h2>Safe to spend today</h2><div class="calcbig num'+(sf.left<0?' neg':'')+'">'+moneyS(sf.left)+'</div><small class="mut">left of a '+inrR(sf.limit)+' limit</small></div></div>'+
   '<div class="calc">'+row('Monthly budget',inrR(sf.budget))+row('Spent so far this month','−'+inrR(sf.spentBefore),'','before today')+
   (sf.assumed>0?row('Days before you started tracking','−'+inrR(sf.assumed),'','counted at a fair share, '+sf.untrackedDays+' days'):'')+
   row('Subscriptions still due','−'+inrR(sf.pending))+row('Set aside for goals','−'+inrR(sf.reserve))+
@@ -2829,6 +2954,13 @@ function uploadProof(data){
   return api('POST','/api/proof',{data:data}).then(function(r){if(r.status===200&&r.json&&r.json.id)return r.json.id;throw new Error((r.json&&r.json.error)||(r.status===0?'Cannot reach the server.':'Upload failed. Try again.'))});
 }
 var proofDraft=null,undoArm=null;
+var budAsked=false;
+function needBudget(){var w=PW();return !!(w&&w.budgetSet===false)}
+function openBudgetSetup(){budAsked=true;openAcctSheet('<div class="grab"></div><h2>What is your monthly budget?</h2><p class="mut" style="margin:2px 0 4px;font-size:calc(13px*var(--fs));line-height:1.5">Hisaab uses this to work out how much you can safely spend each day. You decide the number, and you can change it any time.</p>'+
+  '<label for="bud-in" class="lab" style="margin:12px 0 8px">Monthly budget in rupees</label><div class="field" style="margin-top:0"><span class="mut" style="font-weight:600">₹</span><input id="bud-in" inputmode="decimal" autocomplete="off" maxlength="12" placeholder="e.g. 20000" aria-label="Monthly budget in rupees"></div>'+
+  '<div class="row wrap" style="margin-top:10px">'+[10000,20000,30000,50000].map(function(v){return '<button class="chip" data-bud-set="'+v+'">'+inr(v*100)+'</button>'}).join('')+'</div>'+
+  '<p id="bud-err" class="neg" role="alert" style="font-size:calc(12px*var(--fs));margin:8px 2px 0;min-height:16px"></p><button class="btn" data-act="bud-first" style="margin-top:6px">Continue</button>');
+  setTimeout(function(){var bi=document.getElementById('bud-in');if(bi)bi.focus({preventScroll:true})},350)}
 function openAcctSheet(html){acct.innerHTML=html;acct.classList.add('on');scrim.classList.add('on')}
 function askProof(x,amt){proofDraft={x:x,amt:amt,data:'',kb:0,busy:false,err:''};drawProof()}
 function drawProof(){
@@ -3112,14 +3244,16 @@ function startLocal(){
   var id=em&&Core.personByEmail(LS,em);if(id){ME=id;refreshLocal();gid=(MG()[0]||{}).id||''}
   hashRoute();render();if(/^#sheet/.test(location.hash)&&SESSION)openSheet();
 }
-try{var qp=new URLSearchParams(location.search);JOIN=qp.get('join')||'';if(qp.get('g'))PENDING={g:qp.get('g'),pay:qp.get('pay')||''}}catch(e){}
+try{var qp=new URLSearchParams(location.search);var iv0=qp.get('invite');if(iv0){INVITE=iv0.slice(0,80);try{sessionStorage.setItem('hisaab-invite',INVITE)}catch(e){}history.replaceState(null,'',location.pathname)}JOIN=qp.get('join')||'';if(qp.get('g'))PENDING={g:qp.get('g'),pay:qp.get('pay')||''}}catch(e){}
 if(location.protocol==='file:'){startLocal()}
 else api('GET','/api/config').then(function(r){
   if(r.status!==200||!r.json||typeof r.json.devAuth==='undefined'){startLocal();return}
   MODE='server';CFG=r.json;
+  return loadInvite().then(function(){
   if(!r.json.signedIn){render();return}
   return api('GET','/api/state').then(function(s){
     if(s.status===200&&s.json&&s.json.state){setView(s.json.state);gid=(MG()[0]||{}).id||'';startEvents();if(JOIN||PENDING)afterLogin();else{render();checkSpot()}}else render();
+  });
   });
 });
 })();

@@ -137,6 +137,11 @@ function createApp(opts = {}) {
       if (p === '/api/health' && req.method === 'GET') return send(res, 200, { ok: true });
       if (p === '/api/config' && req.method === 'GET') return send(res, 200, { googleClientId: o.googleClientId, devAuth: o.devAuth, emailSignIn, emailMode: emailSignIn ? (emailMode === 'dev-mailbox' && !o.devAuth ? 'console' : emailMode) : 'off', signedIn: !!sessionUser(req), live: !o.store });
 
+      if (p === '/api/invite/preview' && req.method === 'GET') {                  // what the invite landing page shows; safe to call signed out
+        if (limited(ip, 'invite', 40)) return send(res, 429, { error: 'Too many tries. Wait a minute.' });
+        const r = Core.linkInfo(db.state, url.searchParams.get('t') || '', Date.now(), sessionUser(req));
+        return send(res, 200, Object.assign({ ok: true }, r), { 'Cache-Control': 'no-store' });
+      }
       if (p === '/api/auth/google' && req.method === 'POST') {
         if (limited(ip, 'auth', o.authRateLimit)) return send(res, 429, { error: 'Too many sign-in attempts.' });
         let b; try { b = await readBody(req); } catch (e) { return send(res, e.code, { error: e.msg }); }
@@ -216,8 +221,8 @@ function createApp(opts = {}) {
           if (pl.proof) { const bl = PROOF_RE.test(pl.proof) ? await blobs.getBlob(pl.proof) : null; if (!bl || bl.u !== user) return send(res, 400, { ok: false, error: 'That screenshot was not found. Attach it again.' }); if (proofUsed(pl.proof)) return send(res, 400, { ok: false, error: 'That screenshot was already used for another payment.' }); }
           else if (o.requireProof) return send(res, 400, { ok: false, error: 'Attach a screenshot of the payment first.' });
         }
-        const r = Core.applyOp(db.state, user, b.op, pl, { now: Date.now(), requireProof: o.requireProof });
-        if (!r.ok) return send(res, r.code, { ok: false, error: r.error });
+        const r = Core.applyOp(db.state, user, b.op, pl, { now: Date.now(), requireProof: o.requireProof, token: () => crypto.randomBytes(18).toString('base64url') });
+        if (!r.ok) return send(res, r.code, { ok: false, error: r.error, reason: r.reason });
         save();
         if (b.op === 'undoPayment' && r.result && r.result.proof) { const pid = r.result.proof; later(() => blobs.delBlob(pid)); }
         const g1 = Core.G(db.state, pl.gid || (r.result && r.result.gid));

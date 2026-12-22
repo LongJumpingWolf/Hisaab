@@ -9,6 +9,7 @@
 - **Safe to spend today.** Budget minus what you have spent, subscriptions still due and money set aside for goals, spread over the days left in line with your own weekday habits. Tap it to see every line of the working.
 - **Type to add.** `zomato 349 dinner yesterday upi` or `paanch sau ka petrol`. A 3,700-term dictionary (merchants, dishes, services, Hinglish) with typo tolerance, runs on the device.
 - **Subscriptions and rent.** Monthly, weekly or yearly payments are logged automatically on their due date.
+- **Invite links** for groups: the host makes a one-time link (dies after one person joins) or a 24-hour link, can switch any link off, and anyone with a dead link sees a clear page (expired, already used, turned off, group full, invalid).
 - **Saving goals** with a monthly set-aside, alerts when a purchase hurts today, the month or a goal.
 - **Monthly statement** as a bento screen and a real vector PDF (selectable text), plus CSV.
 - **Groups** for trips and flats: split equally, by amount, percent, shares or itemised; settle over UPI with a confirmation step.

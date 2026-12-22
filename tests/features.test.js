@@ -76,3 +76,61 @@ test('personalWipe deletes the whole personal wallet, only with confirmation', (
   assert.ok(op('personalWipe', { confirm: true }).ok); const w = C.wallet(t0.s, t0.u);
   assert.deepEqual([w.expenses.length, w.recurring.length, w.goals.length, w.budget], [0, 0, 0, 2000000]);
 });
+
+test('a new account starts without a chosen budget; setting one marks it as chosen', () => {
+  const t = setup();
+  assert.equal(C.viewFor(t.s, t.u, t.now).personal.budgetSet, false);
+  assert.ok(op(t, 'personalBudget', { budget: 2500000 }).ok);
+  const v = C.viewFor(t.s, t.u, t.now).personal;
+  assert.equal(v.budgetSet, true); assert.equal(v.budget, 2500000);
+});
+
+/* ---------- invite links ---------- */
+function linkSetup() {
+  const s = C.newState(), now = new Date(2026, 5, 15, 12).getTime();
+  const host = C.ensurePerson(s, { email: 'host@x.com', name: 'Host Person' }), a = C.ensurePerson(s, { email: 'a@x.com', name: 'A' }), b = C.ensurePerson(s, { email: 'b@x.com', name: 'B' });
+  const g = C.applyOp(s, host, 'createGroup', { name: 'Trip', ico: 'plane' }, { now }).result.gid;
+  const mk = kind => C.applyOp(s, host, 'linkCreate', { gid: g, kind }, { now });
+  const join = (u, token, at) => C.applyOp(s, u, 'linkJoin', { token }, { now: at == null ? now : at });
+  return { s, host, a, b, g, mk, join, now };
+}
+test('a one-time link admits one person and is dead afterwards', () => {
+  const t = linkSetup(), l = t.mk('once'); assert.ok(l.ok);
+  assert.equal(C.linkInfo(t.s, l.result.token, t.now).status, 'active');
+  assert.ok(t.join(t.a, l.result.token).ok);
+  assert.ok(C.G(t.s, t.g).members.includes(t.a));
+  const second = t.join(t.b, l.result.token); assert.equal(second.ok, false); assert.equal(second.reason, 'used');
+  assert.equal(C.linkInfo(t.s, l.result.token, t.now).status, 'used');
+  assert.ok(!C.G(t.s, t.g).members.includes(t.b));
+});
+test('a 24-hour link admits several people until it expires', () => {
+  const t = linkSetup(), l = t.mk('day');
+  assert.ok(t.join(t.a, l.result.token).ok); assert.ok(t.join(t.b, l.result.token, t.now + 23 * 3600e3).ok);
+  const c = C.ensurePerson(t.s, { email: 'c@x.com', name: 'C' }), late = t.join(c, l.result.token, t.now + 24 * 3600e3 + 1);
+  assert.equal(late.ok, false); assert.equal(late.reason, 'expired');
+});
+test('the host can switch a link off, and only the host', () => {
+  const t = linkSetup(), l = t.mk('day');
+  assert.equal(C.applyOp(t.s, t.a, 'linkRevoke', { gid: t.g, id: 'x' }, { now: t.now }).ok, false);
+  const id = C.viewFor(t.s, t.host, t.now).groups[0].links[0].id;
+  assert.ok(C.applyOp(t.s, t.host, 'linkRevoke', { gid: t.g, id }, { now: t.now }).ok);
+  const r = t.join(t.a, l.result.token); assert.equal(r.ok, false); assert.equal(r.reason, 'off');
+  assert.equal(C.linkInfo(t.s, l.result.token, t.now).status, 'off');
+});
+test('bad tokens, members and non-hosts are handled', () => {
+  const t = linkSetup(), l = t.mk('once');
+  assert.equal(t.join(t.a, 'nope').reason, 'invalid'); assert.equal(t.join(t.a, 'x'.repeat(30)).reason, 'invalid');
+  assert.ok(t.join(t.host, l.result.token).result.already);                       // the host following their own link does not burn it
+  assert.equal(C.linkInfo(t.s, l.result.token, t.now).status, 'active');
+  assert.equal(C.applyOp(t.s, t.a, 'linkCreate', { gid: t.g, kind: 'once' }, { now: t.now }).ok, false);
+  assert.equal(t.mk('forever').ok, false);
+});
+test('only the host sees link tokens, and a dead link shows no token', () => {
+  const t = linkSetup(), l = t.mk('once'); t.join(t.a, l.result.token);
+  assert.deepEqual(C.viewFor(t.s, t.a, t.now).groups[0].links, []);
+  const dead = C.viewFor(t.s, t.host, t.now).groups[0].links[0]; assert.equal(dead.status, 'used'); assert.equal(dead.token, '');
+});
+test('the live link limit is enforced', () => {
+  const t = linkSetup(); for (let i = 0; i < C.LIM.links; i++) assert.ok(t.mk('day').ok);
+  assert.equal(t.mk('day').ok, false);
+});

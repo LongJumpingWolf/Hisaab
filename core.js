@@ -14,10 +14,10 @@
   var UPI_RE = /^[A-Za-z0-9._\-]{2,64}@[A-Za-z0-9.\-]{2,40}$/;
   var IMG_RE = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/;
   var FREQ = ['monthly', 'weekly', 'yearly'], METHODS = ['UPI', 'Card', 'Cash', 'Other'];
-  var LIM = { groupsPerUser: 50, members: 50, pendingInvites: 50, expenses: 5000, personal: 5000, receipt: 300000, items: 40, recurring: 60, goals: 20, goalLog: 200 };
+  var LIM = { groupsPerUser: 50, members: 50, pendingInvites: 50, links: 10, expenses: 5000, personal: 5000, receipt: 300000, items: 40, recurring: 60, goals: 20, goalLog: 200 };
   var GOAL_ICONS = ['plane', 'house', 'phone', 'cart', 'shield', 'heart', 'bolt', 'wallet'];
 
-  function fail(code, error) { return { ok: false, code: code, error: error }; }
+  function fail(code, error, reason) { var r = { ok: false, code: code, error: error }; if (reason) r.reason = reason; return r; }
   function ok(result) { return { ok: true, result: result || {} }; }
   function isInt(x, min, max) { return typeof x === 'number' && isFinite(x) && Math.floor(x) === x && x >= min && x <= max; }
   function clean(x, max) { return typeof x === 'string' ? x.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max) : ''; }
@@ -153,7 +153,7 @@
   function G(state, id) { for (var i = 0; i < state.groups.length; i++) if (state.groups[i].id === id) return state.groups[i]; return null; }
   function personByEmail(state, email) { email = normEmail(email); for (var k in state.people) if ((state.people[k].email || '').toLowerCase() === email) return k; return null; }
   function wallet(state, user) {
-    if (!state.personalBy[user]) state.personalBy[user] = { budget: 2000000, expenses: [], recurring: [], goals: [] };
+    if (!state.personalBy[user]) state.personalBy[user] = { budget: 2000000, budgetSet: false, expenses: [], recurring: [], goals: [] };
     var w = state.personalBy[user]; if (!w.recurring) w.recurring = []; if (!w.goals) w.goals = []; return w;
   }
 
@@ -219,6 +219,23 @@
     state.people[id] = { n: name, email: email, c: 'c' + (Object.keys(state.people).length % 5), upi: '', picture: prof.picture || '', sub: prof.sub || '' };
     return id;
   }
+
+  /* ---------- invite links: one-time or 24-hour, host can switch them off ----------
+     A link is a random token the host shares. kind 'once' dies the moment someone joins with it, kind 'day' admits anyone who
+     holds it until it expires. Both expire 24 hours after they are made, and the host can turn either off at any time. */
+  var LINK_MS = 24 * 60 * 60 * 1000, TOKEN_RE = /^[A-Za-z0-9_-]{16,64}$/;
+  function linkList(g) { return g.links || (g.links = []); }
+  function makeToken(env) { if (env && typeof env.token === 'function') return env.token(); var a = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789', t = ''; for (var i = 0; i < 24; i++) t += a.charAt(Math.floor(Math.random() * a.length)); return t; }
+  function linkStatus(l, now) { if (l.revoked) return 'off'; if (l.kind === 'once' && l.usedBy) return 'used'; if (now >= l.expires) return 'expired'; return 'active'; }
+  function findLink(s, token) { if (typeof token !== 'string' || !TOKEN_RE.test(token)) return null; for (var i = 0; i < s.groups.length; i++) { var L = s.groups[i].links || []; for (var j = 0; j < L.length; j++) if (L[j].token === token) return { g: s.groups[i], l: L[j] }; } return null; }
+  /* what the landing page may show to whoever holds the link: a status, and for a live link the group's name */
+  function linkInfo(s, token, now, user) {
+    var f = findLink(s, token); if (!f) return { status: 'invalid' };
+    var st = linkStatus(f.l, now), host = s.people[f.g.host], hostName = host ? String(host.n || '').split(' ')[0] : '';
+    if (st === 'active' && user && isMember(f.g, user)) return { status: 'member', gid: f.g.id, host: hostName, group: { name: f.g.name, ico: f.g.ico } };
+    if (st === 'active' && f.g.members.length >= LIM.members) st = 'full';
+    var out = { status: st, host: hostName }; if (st === 'active') { out.group = { name: f.g.name, ico: f.g.ico, members: f.g.members.length }; out.expires = f.l.expires; out.kind = f.l.kind; } return out;
+  }
   function isMember(g, u) { return g.members.indexOf(u) > -1; }
   function userEmail(state, u) { return state.people[u] ? state.people[u].email : ''; }
 
@@ -256,7 +273,7 @@
       var ico = ICONS.indexOf(p.ico) > -1 ? p.ico : 'plane', seen = {}, me = userEmail(s, u), emails = [];
       var raw = Array.isArray(p.emails) ? p.emails : [];
       for (var i = 0; i < raw.length && emails.length < LIM.pendingInvites; i++) { var em = normEmail(raw[i]); if (!validEmail(em)) return fail(400, 'One of the emails is not valid.'); if (em === me || seen[em]) continue; seen[em] = 1; emails.push(em); }
-      var g = { id: 'g' + (s.nextId++), name: name, ico: ico, host: u, members: [u], invites: emails.map(function (em) { return { email: em, status: 'pending', by: u }; }), expenses: [], payments: [], created: env.now };
+      var g = { id: 'g' + (s.nextId++), name: name, ico: ico, host: u, members: [u], invites: emails.map(function (em) { return { email: em, status: 'pending', by: u }; }), expenses: [], payments: [], links: [], created: env.now };
       s.groups.push(g); return ok({ gid: g.id });
     },
     addExpense: function (s, u, p, env) {
@@ -337,6 +354,36 @@
       if (g.host !== u) return fail(403, 'Only the host can cancel invites.');
       var em = normEmail(p.email), n = g.invites.length; g.invites = g.invites.filter(function (i) { return i.email !== em; });
       return g.invites.length === n ? fail(404, 'No such invite.') : ok();
+    },
+    linkCreate: function (s, u, p, env) {
+      var g = G(s, p.gid); if (!g || !isMember(g, u)) return fail(404, 'Group not found.');
+      if (g.host !== u) return fail(403, 'Only the host can make invite links.');
+      if (p.kind !== 'once' && p.kind !== 'day') return fail(400, 'Choose a one-time link or a 24-hour link.');
+      var L = linkList(g), live = L.filter(function (x) { return linkStatus(x, env.now) === 'active'; }).length;
+      if (live >= LIM.links) return fail(400, 'You already have ' + LIM.links + ' live links. Turn one off first.');
+      if (g.members.length >= LIM.members) return fail(400, 'This group is full.');
+      var l = { id: 'l' + (s.nextId++), token: makeToken(env), kind: p.kind, by: u, created: env.now, expires: env.now + LINK_MS, revoked: false, usedBy: null, uses: [] };
+      L.push(l); if (L.length > 40) { var keep = L.filter(function (x) { return linkStatus(x, env.now) === 'active'; }).concat(L.filter(function (x) { return linkStatus(x, env.now) !== 'active'; }).slice(-10)); g.links = keep; }
+      return ok({ id: l.id, token: l.token });
+    },
+    linkRevoke: function (s, u, p, env) {
+      var g = G(s, p.gid); if (!g || !isMember(g, u)) return fail(404, 'Group not found.');
+      if (g.host !== u) return fail(403, 'Only the host can turn links off.');
+      var l = linkList(g).filter(function (x) { return x.id === p.id; })[0]; if (!l) return fail(404, 'That link no longer exists.');
+      l.revoked = true; l.revokedAt = env.now; return ok();
+    },
+    linkJoin: function (s, u, p, env) {
+      var f = findLink(s, p.token); if (!f) return fail(404, 'This invite link is not valid.', 'invalid');
+      var st = linkStatus(f.l, env.now);
+      if (st === 'off') return fail(410, 'The host turned this link off.', 'off');
+      if (st === 'used') return fail(410, 'This link was already used.', 'used');
+      if (st === 'expired') return fail(410, 'This link has expired.', 'expired');
+      if (isMember(f.g, u)) return ok({ gid: f.g.id, already: true });
+      if (f.g.members.length >= LIM.members) return fail(409, 'This group is full.', 'full');
+      f.g.members.push(u); f.l.uses.push({ u: u, at: env.now });
+      if (f.l.kind === 'once') { f.l.usedBy = u; f.l.usedAt = env.now; }
+      var em = userEmail(s, u); f.g.invites = f.g.invites.filter(function (i) { return i.email !== em; });
+      return ok({ gid: f.g.id });
     },
     acceptInvite: function (s, u, p) { return respond(s, u, p, true); },
     declineInvite: function (s, u, p) { return respond(s, u, p, false); },
@@ -429,7 +476,7 @@
       if (p.confirm !== true) return fail(400, 'Confirm to delete your personal data.');
       delete s.personalBy[u]; wallet(s, u); return ok();
     },
-    personalBudget: function (s, u, p) { if (!isInt(p.budget, 100, MAX_AMT)) return fail(400, 'Enter a budget between ₹1 and ₹10,00,00,000.'); wallet(s, u).budget = p.budget; return ok(); },
+    personalBudget: function (s, u, p) { if (!isInt(p.budget, 100, MAX_AMT)) return fail(400, 'Enter a budget between ₹1 and ₹10,00,00,000.'); var bw = wallet(s, u); bw.budget = p.budget; bw.budgetSet = true; return ok(); },
     setName: function (s, u, p) {
       var n = clean(p.name, 40); if (!n) return fail(400, 'Enter your name.');
       s.people[u].n = n; s.people[u].nameEdited = true; return ok();
@@ -513,11 +560,12 @@
       var vis = visibleParts(g, user, aged, now);
       groups.push({ id: g.id, name: g.name, ico: g.ico, host: g.host, created: g.created, members: g.members.slice(),
         invites: g.invites.map(function (i) { return g.host === user ? { email: i.email, status: i.status, by: i.by } : { email: i.email, status: i.status }; }),
-        expenses: vis.expenses, payments: vis.payments, nets: nets(g), pairs: vis.pairs, spot: vis.spot, full: g.host === user });
+        expenses: vis.expenses, payments: vis.payments, nets: nets(g), pairs: vis.pairs, spot: vis.spot, full: g.host === user,
+        links: g.host === user ? (g.links || []).map(function (l) { var st = linkStatus(l, now); return { id: l.id, kind: l.kind, created: l.created, expires: l.expires, status: st, token: st === 'active' ? l.token : '', usedBy: l.usedBy || '', uses: (l.uses || []).length }; }) : [] });
     });
     state.groups.forEach(function (g) { if (isMember(g, user)) return; g.invites.forEach(function (i) { if (i.email === email && i.status === 'pending') { seen[g.host] = 1; stubs.push({ gid: g.id, name: g.name, ico: g.ico, host: g.host, members: g.members.length }); } }); });
     var people = {}; Object.keys(seen).forEach(function (id) { var p = state.people[id]; if (p) people[id] = { n: p.n, email: p.email, c: p.c, upi: p.upi || '', picture: p.picture || '' }; });
-    var w = wallet(state, user), personal = { budget: w.budget, expenses: aged(w.expenses), recurring: w.recurring.map(function (r) { var c = {}; for (var k in r) c[k] = r[k]; return c; }), goals: w.goals.map(function (g) { var c = {}; for (var k in g) c[k] = g[k]; c.log = (g.log || []).slice(-60); return c; }) };
+    var w = wallet(state, user), personal = { budget: w.budget, budgetSet: w.budgetSet !== false, expenses: aged(w.expenses), recurring: w.recurring.map(function (r) { var c = {}; for (var k in r) c[k] = r[k]; return c; }), goals: w.goals.map(function (g) { var c = {}; for (var k in g) c[k] = g[k]; c.log = (g.log || []).slice(-60); return c; }) };
     return { me: user, people: people, groups: groups, invitesForMe: stubs, personal: personal, serverTime: now };
   }
   function coMembers(state, user) {                  // everyone who shares a group with user (they should hear about profile changes)
@@ -527,6 +575,6 @@
     var ids = g.members.slice(); g.invites.forEach(function (i) { var p = personByEmail(state, i.email); if (p && ids.indexOf(p) < 0) ids.push(p); }); return ids;
   }
 
-  return { DAY: DAY, MAX_AMT: MAX_AMT, CATS: CATS, ICONS: ICONS, MODES: MODES, EMAIL_RE: EMAIL_RE, UPI_RE: UPI_RE, LIM: LIM, eq: eq, nets: nets, plan: plan, newState: newState, G: G,
+  return { DAY: DAY, MAX_AMT: MAX_AMT, CATS: CATS, ICONS: ICONS, MODES: MODES, EMAIL_RE: EMAIL_RE, UPI_RE: UPI_RE, LIM: LIM, eq: eq, nets: nets, plan: plan, newState: newState, G: G, linkInfo: linkInfo, linkStatus: linkStatus, LINK_MS: LINK_MS,
     personByEmail: personByEmail, pairNet: pairNet, pairCounts: pairCounts, maskAmt: maskAmt, topDebt: topDebt, EMOJIS: EMOJIS, ensurePerson: ensurePerson, wallet: wallet, applyOp: applyOp, tick: tick, GOAL_ICONS: GOAL_ICONS, goalPlan: goalPlan, goalsReserve: goalsReserve, goalStatus: goalStatus, goalMonthDone: goalMonthDone, safeSpend: safeSpend, METHODS: METHODS, analyzeMonth: analyzeMonth, pendingThisMonth: pendingThisMonth, forecastMonth: forecastMonth, weekdayPattern: weekdayPattern, underStreak: underStreak, firstDue: firstDue, monthlyEquivalent: monthly, FREQ: FREQ, viewFor: viewFor, audience: audience, coMembers: coMembers, normEmail: normEmail, validEmail: validEmail, clean: clean };
 });
