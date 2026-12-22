@@ -13,7 +13,7 @@
   var EMAIL_RE = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/;
   var UPI_RE = /^[A-Za-z0-9._\-]{2,64}@[A-Za-z0-9.\-]{2,40}$/;
   var IMG_RE = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/;
-  var FREQ = ['monthly', 'weekly', 'yearly'];
+  var FREQ = ['monthly', 'weekly', 'yearly'], METHODS = ['UPI', 'Card', 'Cash', 'Other'];
   var LIM = { groupsPerUser: 50, members: 50, pendingInvites: 50, expenses: 5000, personal: 5000, receipt: 300000, items: 40, recurring: 60 };
 
   function fail(code, error) { return { ok: false, code: code, error: error }; }
@@ -41,6 +41,73 @@
       if (!c.v) cr.shift(); if (!d.v) db.shift();
     }
     return out;
+  }
+
+
+  /* ---------- analytics (pure functions; month boundaries use the device's local time) ----------
+     items: [{ ts, amt, cat, k: 'personal' | 'share', method?, rec? (true for subscriptions), title? }], amt in paise, spending only */
+  function monthRange(y, m) { return [new Date(y, m, 1).getTime(), new Date(y, m + 1, 1).getTime()]; }
+  function analyzeMonth(items, y, m, now) {
+    now = now || Date.now(); var r = monthRange(y, m), from = r[0], to = r[1], dim = new Date(y, m + 1, 0).getDate(), pr = monthRange(y, m - 1);
+    var cur = items.filter(function (i) { return i.ts >= from && i.ts < to; }), total = 0, subs = 0, cats = {}, meth = {}, daily = [], i;
+    for (i = 0; i < dim; i++) daily.push(0);
+    cur.forEach(function (it) {
+      total += it.amt; if (it.rec) subs += it.amt;
+      var c = cats[it.cat] || (cats[it.cat] = { k: it.cat, v: 0, n: 0 }); c.v += it.amt; c.n++;
+      var mk = it.method || (it.k === 'share' ? 'Group share' : 'Not tagged'), mm = meth[mk] || (meth[mk] = { k: mk, v: 0, n: 0 }); mm.v += it.amt; mm.n++;
+      daily[new Date(it.ts).getDate() - 1] += it.amt;
+    });
+    var prev = 0; items.forEach(function (it) { if (it.ts >= pr[0] && it.ts < pr[1]) prev += it.amt; });
+    var elapsed = now >= from && now < to ? new Date(now).getDate() : now >= to ? dim : 1, peak = 0;
+    for (i = 1; i < dim; i++) if (daily[i] > daily[peak]) peak = i;
+    function byV(a, b) { return b.v - a.v; }
+    return { from: from, to: to, days: dim, elapsed: elapsed, total: total, subs: subs, count: cur.length, avgPerDay: Math.round(total / Math.max(1, elapsed)),
+      cats: Object.keys(cats).map(function (k) { return cats[k]; }).sort(byV), methods: Object.keys(meth).map(function (k) { return meth[k]; }).sort(byV), daily: daily,
+      top: cur.slice().sort(function (a, b) { return b.amt - a.amt; }).slice(0, 5), prevTotal: prev, deltaPct: prev > 0 ? Math.round((total - prev) / prev * 100) : null,
+      peakDay: daily[peak] > 0 ? peak + 1 : 0, isCurrent: now >= from && now < to };
+  }
+  function pendingThisMonth(list, now) {                       // active recurring payments still to be charged before the month ends
+    now = now || Date.now(); var d = new Date(now), end = monthRange(d.getFullYear(), d.getMonth())[1], t = 0;
+    (list || []).forEach(function (it) { if (!it.active) return; var n = it.next, g = 0; while (n < end && g++ < 40) { if (n > now) t += it.amt; n = advance(it, n); } });
+    return t;
+  }
+  function forecastMonth(items, budget, pending, now) {        // where the month is heading if the pace holds
+    now = now || Date.now(); var d = new Date(now), a = analyzeMonth(items, d.getFullYear(), d.getMonth(), now), daysLeft = a.days - a.elapsed;
+    var perDay = a.elapsed > 0 ? Math.round((a.total - a.subs) / a.elapsed) : 0, projected = a.total + perDay * daysLeft + (pending || 0);
+    return { ready: a.elapsed >= 3 && a.count >= 3, projected: projected, spent: a.total, pending: pending || 0, perDay: perDay, daysLeft: daysLeft, diff: budget - projected, budget: budget };
+  }
+  function weekdayPattern(items, now) {                        // "Fridays cost 2.1x a Tuesday", only when there is enough data to mean it
+    now = now || Date.now(); var from = now - 56 * DAY, sums = [0, 0, 0, 0, 0, 0, 0], n = 0;
+    items.forEach(function (it) { if (it.ts >= from && it.ts <= now && !it.rec) { sums[new Date(it.ts).getDay()] += it.amt; n++; } });
+    if (n < 12) return null; var hi = 0, lo = -1, k;
+    for (k = 0; k < 7; k++) { if (sums[k] > sums[hi]) hi = k; if (sums[k] > 0 && (lo < 0 || sums[k] < sums[lo])) lo = k; }
+    if (lo < 0 || hi === lo) return null; var ratio = sums[hi] / sums[lo]; return ratio >= 1.4 ? { hi: hi, lo: lo, ratio: Math.round(ratio * 10) / 10 } : null;
+  }
+  function underStreak(items, budget, now) {                   // consecutive days (up to yesterday) at or under a fair daily share of the budget
+    now = now || Date.now(); var per = {}, streak = 0, d0 = new Date(now); d0.setHours(0, 0, 0, 0);
+    items.forEach(function (it) { if (it.rec) return; var d = new Date(it.ts); d.setHours(0, 0, 0, 0); per[d.getTime()] = (per[d.getTime()] || 0) + it.amt; });
+    for (var i = 1; i <= 90; i++) { var day = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() - i), lim = budget / new Date(day.getFullYear(), day.getMonth() + 1, 0).getDate(); if ((per[day.getTime()] || 0) > lim) break; streak++; }
+    return streak;
+  }
+
+  /* ---------- type it like a text: "zomato 349 dinner yesterday upi" ---------- */
+  var QCATS = { food: 'chai tea coffee lunch dinner breakfast brunch snack snacks zomato swiggy pizza burger biryani restaurant cafe meal thali dosa maggi juice ice cream', transport: 'auto uber ola metro bus cab taxi fuel petrol diesel rapido train ticket parking toll', groceries: 'grocery groceries blinkit zepto bigbasket vegetables fruits milk kirana supermarket', fun: 'movie movies cinema netflix game games concert party pub bar', bills: 'electricity wifi broadband recharge bill bills water gas dth', health: 'medicine medicines pharmacy doctor gym hospital clinic', shopping: 'amazon flipkart myntra clothes shirt shoes shopping mall', stay: 'hotel hostel airbnb stay', rent: 'rent' };
+  function parseQuick(text, now) {
+    now = now || Date.now(); var raw = clean(text, 140); if (!raw) return null; var t = ' ' + raw.toLowerCase().replace(/[,](?=\d{3})/g, '') + ' ', daysAgo = 0, method = '', m;
+    if ((m = /\b(\d{1,3}) days? ago\b/.exec(t))) { daysAgo = +m[1]; t = t.replace(m[0], ' '); }
+    else if (/\bday before yesterday\b/.test(t)) { daysAgo = 2; t = t.replace(/day before yesterday/, ' '); }
+    else if (/\byesterday\b/.test(t)) { daysAgo = 1; t = t.replace(/yesterday/, ' '); }
+    else if (/\btoday\b/.test(t)) t = t.replace(/today/, ' ');
+    if (/\b(upi|gpay|phonepe|paytm|bhim)\b/.test(t)) { method = 'UPI'; t = t.replace(/\b(upi|gpay|phonepe|paytm|bhim)\b/g, ' '); }
+    else if (/\b(card|credit|debit)\b/.test(t)) { method = 'Card'; t = t.replace(/\b(credit card|debit card|card|credit|debit)\b/g, ' '); }
+    else if (/\bcash\b/.test(t)) { method = 'Cash'; t = t.replace(/\bcash\b/, ' '); }
+    var re = /(₹|rs\.?|inr)?\s*(\d+(?:\.\d{1,2})?)\s*(k|thousand)?(?![\w])/g, best = null, x;
+    while ((x = re.exec(t))) { var cand = { s: x.index, e: re.lastIndex, v: parseFloat(x[2]) * (x[3] ? 1000 : 1), sym: !!x[1] }; if (!best || (cand.sym && !best.sym)) best = cand; if (best.sym) break; }
+    if (!best || !(best.v > 0)) return null; var amt = Math.round(best.v * 100); if (amt < 1 || amt > MAX_AMT) return null;
+    var rest = (t.slice(0, best.s) + ' ' + t.slice(best.e)).replace(/\b(for|on|at|paid|via|using|with|spent|bought|the|a|an|to|in|of)\b/g, ' ').replace(/\s+/g, ' ').trim();
+    var cat = 'other', words = rest.split(' '), done = false; Object.keys(QCATS).forEach(function (k) { if (done) return; var list = ' ' + QCATS[k] + ' '; for (var i = 0; i < words.length; i++) if (words[i] && list.indexOf(' ' + words[i] + ' ') > -1) { cat = k; done = true; return; } });
+    var title = rest ? rest.charAt(0).toUpperCase() + rest.slice(1) : ''; if (!title) title = cat.charAt(0).toUpperCase() + cat.slice(1);
+    return { amt: amt, title: title.slice(0, 60), cat: cat, method: method, ts: now - daysAgo * DAY, daysAgo: daysAgo };
   }
 
   /* ---------- state ---------- */
@@ -79,12 +146,17 @@
       if (!it.active) return; var n = 0;
       while (it.next <= now && n < 24) {
         if (w.expenses.length >= LIM.personal) return;
-        w.expenses.push({ id: state.nextId++, title: it.title, cat: it.cat, amt: it.amt, ts: it.next, receipt: null, rid: it.id });
+        var ex = { id: state.nextId++, title: it.title, cat: it.cat, amt: it.amt, ts: it.next, receipt: null, rid: it.id }; if (it.method) ex.method = it.method; w.expenses.push(ex);
         it.last = it.next; it.next = advance(it, it.next); n++; changed = true;
       }
       if (it.next <= now) it.next = firstDue(it, now);          // away for ages: skip the rest instead of flooding the wallet
     });
     return changed;
+  }
+  function parseWhen(p, env) {                                // optional date for backdating: the past only, up to 5 years
+    if (p.ts === undefined || p.ts === null) return { ok: true, ts: env.now };
+    if (!isInt(p.ts, env.now - 5 * 365 * DAY, env.now + 6 * 3600000)) return fail(400, 'Pick a date in the past, within 5 years.');
+    return { ok: true, ts: p.ts };
   }
   function parseSchedule(p, cur) {                            // validated schedule fields, or a failure
     var title = clean(p.title, 60); if (!title) return fail(400, 'Give it a name, like Netflix or Rent.');
@@ -92,7 +164,7 @@
     var freq = FREQ.indexOf(p.freq) > -1 ? p.freq : 'monthly', day = p.day, month = 0;
     if (freq === 'weekly') { if (!isInt(day, 0, 6)) return fail(400, 'Pick a day of the week.'); }
     else { if (!isInt(day, 1, 31)) return fail(400, 'Pick a day of the month, 1 to 31.'); if (freq === 'yearly') { month = p.month; if (!isInt(month, 0, 11)) return fail(400, 'Pick a month.'); } }
-    return { ok: true, v: { title: title, cat: CATS.indexOf(p.cat) > -1 ? p.cat : 'bills', amt: p.amt, freq: freq, day: day, month: month } };
+    return { ok: true, v: { title: title, cat: CATS.indexOf(p.cat) > -1 ? p.cat : 'bills', amt: p.amt, freq: freq, day: day, month: month, method: METHODS.indexOf(p.method) > -1 ? p.method : '' } };
   }
   function ensurePerson(state, prof) {                        // prof: {email,name,picture,sub}
     var email = normEmail(prof.email), id = personByEmail(state, email);
@@ -255,19 +327,28 @@
       var w = wallet(s, u); if (w.expenses.length >= LIM.personal) return fail(400, 'Your wallet is full.');
       var title = clean(p.title, 60); if (!title) return fail(400, 'Give the expense a title.'); if (!isInt(p.amt, 1, MAX_AMT)) return fail(400, 'Enter a valid amount.');
       var receipt = ''; if (p.receipt) { if (typeof p.receipt !== 'string' || p.receipt.length > LIM.receipt || !IMG_RE.test(p.receipt)) return fail(400, 'Receipt photo is not valid.'); receipt = p.receipt; }
-      var e = { id: s.nextId++, title: title, cat: CATS.indexOf(p.cat) > -1 ? p.cat : 'other', amt: p.amt, ts: env.now, receipt: receipt || null }; w.expenses.push(e); return ok({ id: e.id });
+      var when = parseWhen(p, env); if (!when.ok) return when;
+      var e = { id: s.nextId++, title: title, cat: CATS.indexOf(p.cat) > -1 ? p.cat : 'other', amt: p.amt, ts: when.ts, receipt: receipt || null };
+      if (METHODS.indexOf(p.method) > -1) e.method = p.method; w.expenses.push(e); return ok({ id: e.id });
+    },
+    personalUpdate: function (s, u, p, env) {                 // fix a title, amount, category, payment mode or date
+      var w = wallet(s, u), e = w.expenses.filter(function (x) { return x.id === p.id; })[0]; if (!e) return fail(404, 'Not found.');
+      var title = clean(p.title, 60); if (!title) return fail(400, 'Give the expense a title.'); if (!isInt(p.amt, 1, MAX_AMT)) return fail(400, 'Enter a valid amount.');
+      var when = parseWhen(p, env); if (!when.ok) return when;
+      e.title = title; e.amt = p.amt; e.cat = CATS.indexOf(p.cat) > -1 ? p.cat : e.cat; e.ts = p.ts === undefined || p.ts === null ? e.ts : when.ts;
+      if (METHODS.indexOf(p.method) > -1) e.method = p.method; else delete e.method; return ok();
     },
     personalDelete: function (s, u, p) { var w = wallet(s, u), n = w.expenses.length; w.expenses = w.expenses.filter(function (e) { return e.id !== p.id; }); return w.expenses.length === n ? fail(404, 'Not found.') : ok(); },
     recurringAdd: function (s, u, p, env) {
       var w = wallet(s, u); if (w.recurring.length >= LIM.recurring) return fail(400, 'You have too many recurring payments.');
       var r = parseSchedule(p); if (!r.ok) return r;
-      var it = { id: s.nextId++, title: r.v.title, cat: r.v.cat, amt: r.v.amt, freq: r.v.freq, day: r.v.day, month: r.v.month, active: true, created: env.now, next: 0 };
+      var it = { id: s.nextId++, title: r.v.title, cat: r.v.cat, amt: r.v.amt, freq: r.v.freq, day: r.v.day, month: r.v.month, method: r.v.method, active: true, created: env.now, next: 0 };
       it.next = firstDue(it, env.now); w.recurring.push(it); tick(s, u, env.now); return ok({ id: it.id });
     },
     recurringUpdate: function (s, u, p, env) {                // price rises, renamed, moved: changes future charges only
       var w = wallet(s, u), it = w.recurring.filter(function (x) { return x.id === p.id; })[0]; if (!it) return fail(404, 'Not found.');
       var r = parseSchedule(p); if (!r.ok) return r; var moved = it.freq !== r.v.freq || it.day !== r.v.day || it.month !== r.v.month;
-      it.title = r.v.title; it.cat = r.v.cat; it.amt = r.v.amt; it.freq = r.v.freq; it.day = r.v.day; it.month = r.v.month;
+      it.title = r.v.title; it.cat = r.v.cat; it.amt = r.v.amt; it.freq = r.v.freq; it.day = r.v.day; it.month = r.v.month; it.method = r.v.method;
       if (moved) it.next = firstDue(it, env.now); tick(s, u, env.now); return ok();
     },
     recurringToggle: function (s, u, p, env) {                // pause keeps the schedule; resuming never back-charges the paused months
@@ -376,5 +457,5 @@
   }
 
   return { DAY: DAY, MAX_AMT: MAX_AMT, CATS: CATS, ICONS: ICONS, MODES: MODES, EMAIL_RE: EMAIL_RE, UPI_RE: UPI_RE, LIM: LIM, eq: eq, nets: nets, plan: plan, newState: newState, G: G,
-    personByEmail: personByEmail, pairNet: pairNet, pairCounts: pairCounts, maskAmt: maskAmt, topDebt: topDebt, EMOJIS: EMOJIS, ensurePerson: ensurePerson, wallet: wallet, applyOp: applyOp, tick: tick, firstDue: firstDue, monthlyEquivalent: monthly, FREQ: FREQ, viewFor: viewFor, audience: audience, coMembers: coMembers, normEmail: normEmail, validEmail: validEmail, clean: clean };
+    personByEmail: personByEmail, pairNet: pairNet, pairCounts: pairCounts, maskAmt: maskAmt, topDebt: topDebt, EMOJIS: EMOJIS, ensurePerson: ensurePerson, wallet: wallet, applyOp: applyOp, tick: tick, METHODS: METHODS, analyzeMonth: analyzeMonth, pendingThisMonth: pendingThisMonth, forecastMonth: forecastMonth, weekdayPattern: weekdayPattern, underStreak: underStreak, parseQuick: parseQuick, firstDue: firstDue, monthlyEquivalent: monthly, FREQ: FREQ, viewFor: viewFor, audience: audience, coMembers: coMembers, normEmail: normEmail, validEmail: validEmail, clean: clean };
 });

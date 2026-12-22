@@ -38,19 +38,19 @@ Legend: `[x]` shipped on this branch, `[ ]` to decide or build.
 
 The core currently supports only `personalAdd`, `personalDelete`, `personalBudget`. These are the biggest holes:
 
-- [ ] **Edit an expense** (title, amount, category). Today you can only delete and re-add. *Must have.*
-- [ ] **Choose a date / backdate.** Entries are stamped "now" and can't be corrected. *Must have.*
+- [x] **Edit an expense** (title, amount, category, payment mode, date and time) from the Spending history.
+- [x] **Choose a date / backdate** in Add expense (Today, Yesterday, or pick a date); the past only, up to 5 years.
 - [ ] **Notes and tags** on an expense (optional field, searchable).
 - [ ] **Per-category budgets** (e.g. Food ₹6,000) with the same green/amber/red states as the overall budget.
 - [ ] **Calendar-month view** and month picker (see section 0). Includes previous-month comparison ("12% less than last month").
-- [ ] **Safe to spend per day** (budget left ÷ days left). Strong, simple, personal.
+- [x] **Safe to spend per day** on Home, and a live "safe per day A to B" line while adding an expense.
 - [x] **Recurring expenses and subscriptions** (rent, Netflix, SIP): monthly, weekly or yearly; due charges are logged automatically on their date; pause, resume, edit, delete; "Coming up" on Home; catch-up if you were away. Engine in `core.js` (`tick`), tests in `tests/recurring.test.js`.
 - [ ] **Income entries** (if decided): salary, pocket money, refunds; savings rate in Insights.
 - [ ] **Savings goals / buckets** (trip fund, laptop) with progress.
 - [ ] **Search and filters** for your own history (category, date range, amount, text).
-- [ ] **Undo** after delete (toast with Undo for 5 seconds).
-- [ ] **Quick-add shortcuts:** repeat last expense, favourite items ("Chai ₹20"), amount-first keypad.
-- [ ] **Export:** CSV in addition to the existing PDF; import from CSV.
+- [x] **Undo** after delete (toast with Undo for 5 seconds), also after a type-to-add.
+- [x] **Type-to-add:** "zomato 349 dinner yesterday upi" is parsed (amount, category, mode, date). [ ] Repeat-last and favourites still to do.
+- [x] **Export:** monthly statement as PDF and CSV. [ ] CSV import still to do.
 - [ ] **Receipt vault:** attach photo to personal expenses (field already exists) and browse them.
 - [ ] **Weekly summary** screen/notification: spent, top category, vs last week.
 - [ ] **Reminders:** "log today's spending" at a chosen time (opt-in).
@@ -94,3 +94,22 @@ The core currently supports only `personalAdd`, `personalDelete`, `personalBudge
 1. **Phase 2 (trust the data):** edit expense, backdate, undo delete, search/filter.
 2. **Phase 3 (feel personal):** calendar month, per-category budgets, safe-to-spend, recurring.
 3. **Phase 4 (growth):** person-to-person ledger, weekly summary, CSV export/import, goals.
+
+---
+
+## 9. Phase 3 (this pass): statement, forecast, type-to-add
+
+Weighting decided up front, so effort matched importance:
+
+| Weight | Feature | Notes |
+|---|---|---|
+| Flagship | Monthly **Statement**: in-app report, PDF, CSV | Month picker, total, daily average, vs last month, category split, payment-mode split, day-by-day chart with budget line, biggest expenses, every transaction with date and time, totals |
+| Flagship | **Type-to-add** on Home | Rules-based parser (`Core.parseQuick`), confirm card, two Enters to save |
+| Flagship | **Month-end forecast** | Pace of non-subscription spend plus recurring charges still due (`Core.forecastMonth`) |
+| Solid | Pattern cards in Insights | Daily spend vs last month, weekday pattern, under-budget streak, biggest expense, average |
+| Solid | **Payment mode** (UPI, Card, Cash, Other) | On expenses, subscriptions, statement and CSV |
+| Solid | Edit and backdate | `personalUpdate`, `personalAdd` with `ts` |
+| Quiet | Undo toast | Restores the expense with its original date |
+| Quiet | Mode breakdown, CSV | Part of the statement |
+
+Not built yet (lower weight): per-category budgets, search/filter in Spending, notes on expenses, favourites and repeat-last, CSV import, share-sheet for the PDF, text-selectable PDF (pages are images so the rupee sign prints everywhere).
