@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hisaab buddy: Paisa</title>
+<style>
+:root{--coral:#ea4535;--ink:#17140f;--paper:#f6f3ee;--mut:#6b655c;--line:#e7e1d8}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 "Segoe UI",system-ui,sans-serif;padding:36px 20px 90px}
+.wrap{max-width:1120px;margin:0 auto}h1{font-size:40px;letter-spacing:-.025em;margin:0}h2{font-size:13px;letter-spacing:.09em;text-transform:uppercase;color:var(--mut);margin:44px 0 14px}
+.lead{color:var(--mut);max-width:68ch;margin:6px 0 0;font-size:17px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.st{border-radius:26px;padding:22px 18px 16px;text-align:center;position:relative;min-height:330px;display:flex;flex-direction:column;justify-content:flex-end}
+.st.a{background:#fff;border:1px solid var(--line)}.st.b{background:linear-gradient(160deg,#ff6a58,#d93626);color:#fff}.st.c{background:#17140f;color:#fff}.st.d{background:#ffe9c9}.st.e{background:#e8eef7}.st.f{background:#fff;border:1px solid var(--line)}
+.st svg{width:62%;margin:0 auto;display:block;overflow:visible;image-rendering:pixelated}
+.bubble{position:absolute;top:16px;left:50%;transform:translateX(-50%);background:#fff;color:var(--ink);border:3px solid var(--ink);padding:6px 12px;font:800 15px/1.2 ui-monospace,Consolas,monospace;white-space:nowrap;border-radius:4px;box-shadow:4px 4px 0 var(--ink)}
+.bubble:after{content:"";position:absolute;left:50%;bottom:-11px;width:12px;height:12px;background:#fff;border:3px solid var(--ink);border-top:0;border-left:0;transform:translateX(-50%) rotate(45deg)}
+.lab{font:800 12px ui-monospace,Consolas,monospace;letter-spacing:.1em;text-transform:uppercase;margin-top:14px;opacity:.7}
+.row{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.pane{border-radius:22px;padding:22px;display:flex;align-items:flex-end;gap:24px;justify-content:center}
+.pane.w{background:#fff;border:1px solid var(--line)}.pane.c{background:linear-gradient(160deg,#ff6a58,#d93626)}.pane.d{background:#17140f}
+.pane figure{margin:0;text-align:center;font-size:11px;font-weight:600;opacity:.75}.pane.c figure,.pane.d figure{color:#fff}.pane figure svg{display:block;margin:0 auto 4px;image-rendering:pixelated}
+.chat{display:flex;gap:12px;align-items:flex-end}
+.bub2{background:#fff;color:var(--ink);border-radius:16px 16px 16px 4px;padding:10px 14px;font-weight:600;font-size:14px;max-width:220px;box-shadow:0 8px 20px -10px rgba(0,0,0,.4)}
+.why{display:grid;grid-template-columns:repeat(2,1fr);gap:12px 26px}.why div{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px}.why b{display:block;margin-bottom:2px}.why span{color:var(--mut);font-size:14px}
+@media(max-width:860px){.grid,.row,.why{grid-template-columns:1fr}}
+
+/* ---------- animation: everything is on a 17x17 cell grid, so 1px == one pixel of the sprite ---------- */
+svg .box{transform-box:fill-box;transform-origin:center}
+@keyframes bob{0%,49%{transform:translateY(0)}50%,100%{transform:translateY(-1px)}}
+@keyframes blink{0%,90%,100%{transform:scaleY(1)}93%,97%{transform:scaleY(.1)}}
+@keyframes coinbob{0%,60%{transform:translateY(0)}61%,100%{transform:translateY(-1px)}}
+@keyframes jump{0%,100%{transform:translateY(0)}30%{transform:translateY(-3px)}50%{transform:translateY(-4px)}75%{transform:translateY(-1px)}}
+@keyframes flip{0%,100%{transform:translateY(-3px) scaleX(1)}25%{transform:translateY(-5px) scaleX(.2)}50%{transform:translateY(-6px) scaleX(1)}75%{transform:translateY(-4px) scaleX(.2)}}
+@keyframes shiver{0%,100%{transform:translateX(0)}25%{transform:translateX(-.5px)}75%{transform:translateX(.5px)}}
+@keyframes f1{0%,49%{opacity:1}50%,100%{opacity:0}}@keyframes f2{0%,49%{opacity:0}50%,100%{opacity:1}}
+@keyframes legA{0%,49%{transform:translateY(0)}50%,100%{transform:translateY(-1px)}}@keyframes legB{0%,49%{transform:translateY(-1px)}50%,100%{transform:translateY(0)}}
+@keyframes sway{0%,100%{transform:translateX(0)}50%{transform:translateX(1px)}}
+@keyframes drop{0%,40%{opacity:0;transform:translateY(-1px)}50%{opacity:1}100%{opacity:1;transform:translateY(2px)}}
+@keyframes twinkle{0%,100%{opacity:1}50%{opacity:0}}
+@keyframes zz{0%{opacity:0;transform:translate(0,2px)}40%{opacity:1}100%{opacity:0;transform:translate(1px,-3px)}}
+@keyframes pop{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-1px) scale(1.15)}}
+.calm .char{animation:bob 1.2s steps(1) infinite}.calm .eyes{animation:blink 4s infinite}.calm .coin{animation:coinbob 1.2s steps(1) infinite}
+.worry .char{animation:shiver .5s steps(1) infinite}.worry .coin{transform:translate(.5px,1px) rotate(-12deg)}
+.cheer .char{animation:jump .9s steps(5) infinite}.cheer .coin{animation:flip .9s steps(5) infinite}
+.cheer .fa{animation:f1 .45s steps(1) infinite}.cheer .fb{animation:f2 .45s steps(1) infinite}
+.cheer .spk{animation:twinkle .45s steps(1) infinite}
+.worry .drop{animation:drop 1.3s steps(3) infinite}
+.sleep .char{animation:bob 2.4s steps(1) infinite}.sleep .z{animation:zz 2.4s steps(4) infinite}.sleep .z2{animation-delay:.8s}.sleep .z3{animation-delay:1.6s}
+.walk .char{animation:bob .4s steps(1) infinite}.walk .la{animation:legA .4s steps(1) infinite}.walk .lb{animation:legB .4s steps(1) infinite}.walk .eyes{animation:blink 3s infinite}.walk .coin{animation:coinbob .4s steps(1) infinite}
+.alert .char{animation:shiver .25s steps(1) infinite}.alert .coin{animation:coinbob .5s steps(1) infinite}.alert .bang{animation:pop .5s steps(2) infinite}
+@media (prefers-reduced-motion:reduce){svg *{animation:none!important}}
+</style></head><body><div class="wrap">
+<h1>Meet Paisa</h1>
+<p class="lead">A tiny pixel creature in Hisaab coral, built the way terminal mascots are: a few blocks, a lot of attitude. It has a coin slot on its head and eats the rupee coin you save. Everything below is live and animated, drawn on a 17 by 17 pixel grid with no images, so it is a few hundred bytes of SVG.</p>
+<div class="grid" id="g1" style="margin-top:26px"></div>
+<h2>More states</h2>
+<div class="grid" id="g2"></div>
+<h2>Holds up small, on any background</h2>
+<div class="row" id="sizes"></div>
+<h2>In the app</h2>
+<div class="row" id="app"></div>
+<h2>Design decisions</h2>
+<div class="why">
+<div><b>Few parts, strong silhouette</b><span>One wide block, two stub arms, four legs, a coin on top. It is recognisable as a black shape and stays crisp at 28px because every pixel is a whole pixel.</span></div>
+<div><b>The coin slot is the idea</b><span>It is a piggy bank in mascot form. Coin sits in the slot while you are on track, flips and drops in when you hit a goal, and tilts out when you overspend.</span></div>
+<div><b>Personality from tiny changes</b><span>Calm bobs and blinks. Worry shivers with a sweat drop and a low frown. Cheer jumps, flips the coin and waves both arms. Sleep puts its eyes down and floats a Z. All from moving a few pixels.</span></div>
+<div><b>Brand-matched</b><span>The body is the exact Hisaab coral with a one-step highlight and shade, the coin is the logo coin with a pixel rupee sign, and the eyes are the same ink as the text.</span></div>
+<div><b>Cheap to ship</b><span>No raster files, no extra libraries. One SVG per state, animated by CSS with stepped timing so it stays pixel-crisp, and it switches off when the phone asks for reduced motion.</span></div>
+<div><b>Room to grow</b><span>Because it is a pixel grid, new states (counting coins, holding a bill, wearing a party hat) are a few edited rows each. Seasonal outfits for Diwali or a birthday are cheap.</span></div>
+</div></div>
+<script>
+var PAL={c:'#ea4535',h:'#ff7a68',d:'#c42f20',k:'#17140f',w:'#ffffff',p:'#ff9e92',o:'#ff6a58',G:'#ffe08a',g:'#f4b942',O:'#c98a1e',R:'#8f5606',b:'#7cc4f2',y:'#f4b942',z:'#9aa3b2'};
+function px(rows,ox,oy){var s='';rows.forEach(function(r,y){for(var x=0;x<r.length;x++){var ch=r[x];if(ch!=='.'&&PAL[ch])s+='<rect x="'+(x+(ox||0))+'" y="'+(y+(oy||0))+'" width="1" height="1" fill="'+PAL[ch]+'"/>'}});return s}
+function cells(list,ch,ox,oy){return list.map(function(p){return '<rect x="'+(p[0]+(ox||0))+'" y="'+(p[1]+(oy||0))+'" width="1" height="1" fill="'+PAL[ch]+'"/>'}).join('')}
+function outline(list,own){var set={},o=[];list.forEach(function(p){set[p[0]+','+p[1]]=1});
+  list.forEach(function(p){[[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){var q=[p[0]+d[0],p[1]+d[1]],k=q[0]+','+q[1];if(!set[k]&&q[1]<=16){set[k]=2;o.push(q)}})});return cells(o,'k')}
+function bodyList(){var l=[];BODY.forEach(function(r,y){for(var x=0;x<r.length;x++)if(r[x]!=='.')l.push([x,y])});return l}
+function mir(list){return list.map(function(p){return [16-p[0],p[1]]})}
+var BODY=(function(){var r=[];for(var i=0;i<17;i++)r.push('.................');
+  r[7]='...hhhhhhhhhhh...';for(var y=8;y<=12;y++)r[y]='..h'+'ccccccccccc'+'d..';r[13]='...ddddddddddd...';return r})();
+var COIN=['..GGGgg..','.GGggggO.','GggRRRRoO','GgggggRoO','GggRRRRoO','GggggRgoO','.gggggRo.'];
+var LEGS=[[4,14],[4,15],[6,14],[6,15],[10,14],[10,15],[12,14],[12,15]];
+function legs(a){return cells(LEGS.filter(function(p){return a?(p[0]===4||p[0]===10):(p[0]===6||p[0]===12)}),'d')}
+function eyes(m){var L=[5,6],R=[10,11],s='';
+  if(m==='cheer')return cells([[5,9],[4,10],[6,10],[10,9],[9,10],[11,10]],'k');
+  if(m==='sleep')return cells([[5,10],[6,10],[10,10],[11,10]],'k');
+  var y=m==='worry'?10:9;
+  s+=cells([[5,y],[6,y],[5,y+1],[6,y+1],[10,y],[11,y],[10,y+1],[11,y+1]],'k')+cells([[5,y],[10,y]],'w');
+  if(m==='worry')s+=cells([[4,9],[5,8],[6,8],[12,9],[11,8],[10,8]],'k');
+  if(m==='alert')s=cells([[5,9],[6,9],[5,10],[6,10],[10,9],[11,9],[10,10],[11,10]],'k')+cells([[5,9],[10,9]],'w');
+  return s}
+function mouth(m){
+  if(m==='cheer')return cells([[6,11],[7,11],[8,11],[9,11],[10,11],[7,12],[8,12],[9,12]],'k')+cells([[8,12]],'o');
+  if(m==='worry')return cells([[7,12],[8,12],[9,12],[6,13],[10,13]],'k');
+  if(m==='sleep')return cells([[7,12],[8,12],[9,12]],'k');
+  if(m==='alert')return cells([[7,11],[8,11],[9,11],[7,12],[9,12],[8,12]],'k').replace('','');
+  return cells([[6,11],[10,11],[7,12],[8,12],[9,12]],'k')}
+function arms(m){
+  var low=[[0,10],[1,10],[0,11],[1,11]],lowW=[[0,11],[1,11],[0,12],[1,12]],
+      up=[[0,6],[1,6],[0,7],[1,7],[1,8],[1,9]],out=[[0,8],[1,8],[0,9],[1,9],[1,10]];
+  function pair(a,col){return outline(a.concat([]))+outline(mir(a))+cells(a,col)+cells(mir(a),col)}
+  if(m==='cheer')return '<g class="fa">'+pair(up,'c')+'</g><g class="fb">'+pair(out,'c')+'</g>';
+  if(m==='worry')return pair(lowW,'c')+cells([[0,12],[1,12],[15,12],[16,12]],'d');
+  return pair(low,'c')+cells([[0,11],[1,11],[15,11],[16,11]],'d')}
+function extras(m){var s='';
+  if(m==='worry')s='<g class="drop">'+cells([[15,3],[15,4],[14,5],[15,5]],'b')+cells([[15,5]],'w')+'</g>';
+  if(m==='cheer')s='<g class="spk">'+cells([[1,1],[0,2],[1,2],[2,2],[1,3]],'y')+cells([[15,0],[14,1],[15,1],[16,1],[15,2]],'y')+'</g><g class="spk" style="animation-delay:.2s">'+cells([[3,4],[14,15]],'p')+cells([[16,5],[2,13]],'y')+'</g>';
+  if(m==='sleep')s='<g class="z">'+cells([[13,3],[14,3],[15,3],[14,4],[13,5],[14,5],[15,5]],'z')+'</g><g class="z z2">'+cells([[15,0],[16,0],[16,1],[15,2],[16,2]],'z')+'</g>';
+  if(m==='alert')s='<g class="bang">'+cells([[8,0],[8,1],[8,2],[8,3],[8,5]],'y').replace(/y/g,'y')+'</g>';
+  return s}
+function sprite(m,uid){var cls=m==='walk'?'walk':m,mm=m==='walk'?'calm':m;
+  var body=px(BODY),slot=cells([[6,7],[7,7],[8,7],[9,7],[10,7]],'k'),cheeks=cells([[4,11],[12,11]],'p');
+  var shadow='<rect x="3" y="16" width="11" height="1" fill="#000" opacity=".16"/>';
+  var cornerShade=m==='sleep'?'':'';
+  var coinG='<g class="box coin">'+(m==='alert'?'':'')+px(COIN,4,0)+'</g>';
+  var legg=m==='walk'?'<g class="la">'+legs(true)+'</g><g class="lb">'+legs(false)+'</g>':legs(true)+legs(false);
+  var legOut=cells(LEGS.filter(function(p){return p[1]===15}).map(function(p){return [p[0],16]}),'k');
+  var out='<svg viewBox="-1 -3 19 21" shape-rendering="crispEdges" class="'+cls+'" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Paisa, '+m+'">'+shadow+
+   '<g class="char">'+outline(bodyList())+legOut+legg+arms(mm)+body+slot+coinG+'<g class="box eyes">'+eyes(mm==='alert'?'alert':mm)+'</g>'+cheeks+mouth(mm)+'</g>'+extras(m)+'</svg>';
+  return out}
+function st(m,k,lab,say){return '<div class="st '+k+'">'+(say?'<div class="bubble">'+say+'</div>':'')+sprite(m)+'<div class="lab">'+lab+'</div></div>'}
+document.getElementById('g1').innerHTML=st('calm','a','Calm','Hi! ₹420 left today')+st('worry','b','Over budget','Uh oh...')+st('cheer','d','Goal reached','₹30,000 saved!');
+document.getElementById('g2').innerHTML=st('sleep','c','Night, nothing due','zzz')+st('walk','e','Syncing / loading','on my way')+st('alert','f','Bill due tomorrow','Rent in 1 day');
+function sz(m,px){return '<figure>'+sprite(m).replace('<svg ','<svg width="'+px+'" height="'+Math.round(px*21/19)+'" ')+px+'px</figure>'}
+document.getElementById('sizes').innerHTML=['w','c','d'].map(function(k){return '<div class="pane '+k+'">'+sz('calm',120)+sz('calm',72)+sz('calm',44)+sz('calm',28)+'</div>'}).join('');
+document.getElementById('app').innerHTML=[['calm','Left today: ₹420. Steady so far.'],['worry','That one pushed you over today. The next two days will be lighter.'],['cheer','Goal reached. ₹30,000 saved!']].map(function(a){return '<div class="pane c"><div class="chat">'+sprite(a[0]).replace('<svg ','<svg width="86" height="95" style="flex:none" ')+'<div class="bub2">'+a[1]+'</div></div></div>'}).join('');
+</script></body></html>
