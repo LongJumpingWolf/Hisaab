@@ -420,8 +420,12 @@
       var title = clean(p.title, 60); if (!title) return fail(400, 'Give the expense a title.'); if (!isInt(p.amt, 1, MAX_AMT)) return fail(400, 'Enter a valid amount.');
       var receipt = ''; if (p.receipt) { if (typeof p.receipt !== 'string' || p.receipt.length > LIM.receipt || !IMG_RE.test(p.receipt)) return fail(400, 'Receipt photo is not valid.'); receipt = p.receipt; }
       var when = parseWhen(p, env); if (!when.ok) return when;
+      var goal = null;
+      if (p.goalId !== undefined && p.goalId !== null) { goal = w.goals.filter(function (x) { return x.id === p.goalId; })[0]; if (!goal) return fail(404, 'Savings goal not found.'); }
       var e = { id: s.nextId++, title: title, cat: CATS.indexOf(p.cat) > -1 ? p.cat : 'other', amt: p.amt, ts: when.ts, receipt: receipt || null };
-      if (METHODS.indexOf(p.method) > -1) e.method = p.method; w.expenses.push(e); return ok({ id: e.id });
+      if (METHODS.indexOf(p.method) > -1) e.method = p.method;
+      if (goal) { e.goalId = goal.id; goal.saved -= p.amt; goal.log.push({ ts: when.ts, amt: -p.amt }); if (goal.log.length > LIM.goalLog) goal.log = goal.log.slice(-LIM.goalLog); goal.done = 0; }
+      w.expenses.push(e); return ok({ id: e.id, goalId: goal ? goal.id : null, saved: goal ? goal.saved : null });
     },
     personalUpdate: function (s, u, p, env) {                 // fix a title, amount, category, payment mode or date
       var w = wallet(s, u), e = w.expenses.filter(function (x) { return x.id === p.id; })[0]; if (!e) return fail(404, 'Not found.');
@@ -465,7 +469,6 @@
     goalContribute: function (s, u, p, env) {                 // add money to a goal (or take some back out with a negative amount)
       var w = wallet(s, u), g = w.goals.filter(function (x) { return x.id === p.id; })[0]; if (!g) return fail(404, 'Not found.');
       if (!isInt(p.amt, -MAX_AMT, MAX_AMT) || p.amt === 0) return fail(400, 'Enter an amount.');
-      if (p.amt < 0 && -p.amt > g.saved) return fail(400, 'You only have ₹' + Math.round(g.saved / 100).toLocaleString('en-IN') + ' saved in this goal.');
       if (g.saved + p.amt > MAX_AMT) return fail(400, 'That is too large.');
       var was = g.done > 0; g.saved += p.amt; g.log.push({ ts: env.now, amt: p.amt }); if (g.log.length > LIM.goalLog) g.log = g.log.slice(-LIM.goalLog);
       var achieved = false; if (g.saved >= g.target) { if (!g.done) { g.done = env.now; achieved = !was; } } else g.done = 0;
