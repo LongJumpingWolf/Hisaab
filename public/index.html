@@ -1449,7 +1449,8 @@ button.tile:active{transform:scale(.97)}
       var w = wallet(s, u), e = w.expenses.filter(function (x) { return x.id === p.id; })[0]; if (!e) return fail(404, 'Not found.');
       var title = clean(p.title, 60); if (!title) return fail(400, 'Give the expense a title.'); if (!isInt(p.amt, 1, MAX_AMT)) return fail(400, 'Enter a valid amount.');
       var when = parseWhen(p, env); if (!when.ok) return when;
-      e.title = title; e.amt = p.amt; e.cat = CATS.indexOf(p.cat) > -1 ? p.cat : e.cat; e.ts = p.ts === undefined || p.ts === null ? e.ts : when.ts;
+      var oldAmt = e.amt; e.title = title; e.amt = p.amt; e.cat = CATS.indexOf(p.cat) > -1 ? p.cat : e.cat; e.ts = p.ts === undefined || p.ts === null ? e.ts : when.ts;
+      if (e.goalId) { var goal = w.goals.filter(function (x) { return x.id === e.goalId; })[0]; if (goal && oldAmt !== p.amt) { var delta = oldAmt - p.amt; goal.saved += delta; goal.log.push({ ts: when.ts, amt: delta }); if (goal.log.length > LIM.goalLog) goal.log = goal.log.slice(-LIM.goalLog); if (goal.saved < goal.target) goal.done = 0; else if (!goal.done) goal.done = env.now; } }
       if (METHODS.indexOf(p.method) > -1) e.method = p.method; else delete e.method; return ok();
     },
     personalDelete: function (s, u, p) { var w = wallet(s, u), e = w.expenses.filter(function (x) { return x.id === p.id; })[0]; if (!e) return fail(404, 'Not found.'); if (e.goalId) { var goal = w.goals.filter(function (x) { return x.id === e.goalId; })[0]; if (goal) { goal.saved += e.amt; goal.log.push({ ts: Date.now(), amt: e.amt }); if (goal.log.length > LIM.goalLog) goal.log = goal.log.slice(-LIM.goalLog); if (goal.saved < goal.target) goal.done = 0; else if (!goal.done) goal.done = Date.now(); } } w.expenses = w.expenses.filter(function (x) { return x.id !== p.id; }); return ok(); },
@@ -2498,7 +2499,7 @@ document.getElementById('app').addEventListener('click',function(e){
   if(d.qCat){qaD.cat=d.qCat;drawQuick();return}
   if(d.qGoal){qaD.goalId=+d.qGoal;drawQuick();return}
   if(d.qMeth){qaD.method=qaD.method===d.qMeth?'':d.qMeth;drawQuick();return}
-  if(d.qEdit!==undefined){var q0=qaD;closeSheet();openSheet({amt:String(q0.amt/100),title:q0.title,cat:q0.cat,method:q0.method,daysAgo:q0.daysAgo,ts:q0.ts});return}
+  if(d.qEdit!==undefined){var q0=qaD;closeSheet();openSheet({amt:String(q0.amt/100),title:q0.title,cat:q0.cat,method:q0.method,daysAgo:q0.daysAgo,ts:q0.ts,goalId:q0.fromSavings?q0.goalId:undefined});return}
   if(d.qSave!==undefined){var q1=qaD,b1=safeNow(0);commit('personalAdd',{title:q1.title,cat:q1.cat,amt:q1.amt,method:q1.method||undefined,ts:q1.daysAgo>0?q1.ts:undefined,goalId:q1.fromSavings?q1.goalId:undefined}).then(function(r){if(r.ok){closeSheet();var nid=r.result&&r.result.id;render();toastUndo((q1.fromSavings?'Spent from savings':'Added '+q1.title)+' · '+inr(q1.amt),function(){commit('personalDelete',{id:nid}).then(function(){render();toast('Removed and savings restored')})});if(q1.daysAgo===0&&!q1.fromSavings)alertAfter(b1)}});return}
   var a=d.act;if(!a)return;
   if(a==='menu'){actMenu=!actMenu;render()}
@@ -2607,7 +2608,7 @@ function localInput(ts){var d=new Date(ts),z=function(n){return (n<10?'0':'')+n}
 var editD=null,undoFn=null;
 function toastUndo(m,fn){var t=document.getElementById('toast');undoFn=fn;t.innerHTML=esc(m)+'<button type="button" class="tact">Undo</button>';t.classList.add('on','act');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('on','act');undoFn=null},5200)}
 document.getElementById('toast').addEventListener('click',function(e){if(e.target.classList.contains('tact')&&undoFn){var f=undoFn;undoFn=null;this.classList.remove('on','act');f()}});
-function undoPersonal(x){return function(){commit('personalAdd',{title:x.title,cat:x.cat,amt:x.amt,method:x.method||undefined,ts:x.ts,receipt:x.receipt||undefined}).then(function(r){if(r.ok){render();toast('Restored')}})}}
+function undoPersonal(x){return function(){commit('personalAdd',{title:x.title,cat:x.cat,amt:x.amt,method:x.method||undefined,ts:x.ts,receipt:x.receipt||undefined,goalId:x.goalId||undefined}).then(function(r){if(r.ok){render();toast('Restored')}})}}
 V.editexp=function(){
   var d=editD;
   return appbar('Edit expense')+'<div class="scroll"><div class="amtin cor"><span>₹</span><input id="ee-amt" inputmode="decimal" placeholder="0" aria-label="Amount" value="'+esc(d.amt)+'"></div>'+
@@ -3127,7 +3128,7 @@ function openSheet(pre){
   closeMenu();
   var top=stack[stack.length-1].n;if(!G(gid)&&MG().length)gid=MG()[0].id;
   var d0=top==='group'?gid:'me';if(pre&&pre.items&&d0==='me')d0=(G(gid)?gid:(MG()[0]||{}).id)||'me';if(d0!=='me'&&!G(d0))d0='me';
-  F={dest:d0,cat:(pre&&pre.cat)||'food',payer:ME,incl:[],mode:'equal',raw:{},items:[],extra:'',receipt:(pre&&pre.receipt)||null,method:(pre&&pre.method)||'',whenKey:'today',dateStr:''};setDest(d0);
+  F={dest:d0,cat:(pre&&pre.cat)||'food',payer:ME,incl:[],mode:'equal',raw:{},items:[],extra:'',receipt:(pre&&pre.receipt)||null,method:(pre&&pre.method)||'',goalId:(pre&&pre.goalId)||0,whenKey:'today',dateStr:''};setDest(d0);
   if(pre&&pre.daysAgo===1)F.whenKey='yday';else if(pre&&pre.daysAgo>1&&pre.ts){F.whenKey='date';F.dateStr=isoDay(pre.ts)}
   if(pre&&pre.items&&d0!=='me'){F.mode='items';F.extra=pre.extra||'';F.items=pre.items.map(function(x){return{n:x.n,p:String(x.p),who:F.incl.slice()}})}
   drawSheet(pre||{});sheet.classList.add('on');scrim.classList.add('on');setTimeout(function(){var a=document.getElementById('f-amt');if(a)a.focus()},300);
@@ -3230,7 +3231,7 @@ sheet.addEventListener('input',function(e){var t=e.target.dataset;
 sheet.addEventListener('submit',function(e){
   e.preventDefault();var c=compute(),t=document.getElementById('f-title').value.trim();if(c.err||!t)return;
   var recv=safeImg(F.receipt)||'';
-  if(F.dest==='me'){var b0=safeNow(0),today0=whenTs()===undefined;commit('personalAdd',{title:t,cat:F.cat,amt:c.amt,receipt:recv,method:F.method||undefined,ts:whenTs()}).then(function(r){if(r.ok){lastDest='me';closeSheet();reset('home');toast('Added to your wallet');if(today0)alertAfter(b0)}});return}
+  if(F.dest==='me'){var b0=safeNow(0),today0=whenTs()===undefined;commit('personalAdd',{title:t,cat:F.cat,amt:c.amt,receipt:recv,method:F.method||undefined,ts:whenTs(),goalId:F.goalId||undefined}).then(function(r){if(r.ok){lastDest='me';closeSheet();reset('home');toast('Added to your wallet');if(today0)alertAfter(b0)}});return}
   var raw=F.mode==='equal'?null:F.mode==='items'?{items:F.items,extra:F.extra}:F.raw;
   commit('addExpense',{gid:gid,title:t,cat:F.cat,amt:c.amt,payer:F.payer,sh:c.sh,mode:F.mode,raw:raw,receipt:recv}).then(function(r){if(r.ok){lastDest=gid;closeSheet();if(stack[stack.length-1].n!=='group'){go('group')}tab='exp';render();toast('Expense added')}});
 });
