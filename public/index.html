@@ -1438,8 +1438,12 @@ button.tile:active{transform:scale(.97)}
       var title = clean(p.title, 60); if (!title) return fail(400, 'Give the expense a title.'); if (!isInt(p.amt, 1, MAX_AMT)) return fail(400, 'Enter a valid amount.');
       var receipt = ''; if (p.receipt) { if (typeof p.receipt !== 'string' || p.receipt.length > LIM.receipt || !IMG_RE.test(p.receipt)) return fail(400, 'Receipt photo is not valid.'); receipt = p.receipt; }
       var when = parseWhen(p, env); if (!when.ok) return when;
+      var goal = null;
+      if (p.goalId !== undefined && p.goalId !== null) { goal = w.goals.filter(function (x) { return x.id === p.goalId; })[0]; if (!goal) return fail(404, 'Savings goal not found.'); }
       var e = { id: s.nextId++, title: title, cat: CATS.indexOf(p.cat) > -1 ? p.cat : 'other', amt: p.amt, ts: when.ts, receipt: receipt || null };
-      if (METHODS.indexOf(p.method) > -1) e.method = p.method; w.expenses.push(e); return ok({ id: e.id });
+      if (METHODS.indexOf(p.method) > -1) e.method = p.method;
+      if (goal) { e.goalId = goal.id; goal.saved -= p.amt; goal.log.push({ ts: when.ts, amt: -p.amt }); if (goal.log.length > LIM.goalLog) goal.log = goal.log.slice(-LIM.goalLog); goal.done = 0; }
+      w.expenses.push(e); return ok({ id: e.id, goalId: goal ? goal.id : null, saved: goal ? goal.saved : null });
     },
     personalUpdate: function (s, u, p, env) {                 // fix a title, amount, category, payment mode or date
       var w = wallet(s, u), e = w.expenses.filter(function (x) { return x.id === p.id; })[0]; if (!e) return fail(404, 'Not found.');
@@ -1483,7 +1487,6 @@ button.tile:active{transform:scale(.97)}
     goalContribute: function (s, u, p, env) {                 // add money to a goal (or take some back out with a negative amount)
       var w = wallet(s, u), g = w.goals.filter(function (x) { return x.id === p.id; })[0]; if (!g) return fail(404, 'Not found.');
       if (!isInt(p.amt, -MAX_AMT, MAX_AMT) || p.amt === 0) return fail(400, 'Enter an amount.');
-      if (p.amt < 0 && -p.amt > g.saved) return fail(400, 'You only have ₹' + Math.round(g.saved / 100).toLocaleString('en-IN') + ' saved in this goal.');
       if (g.saved + p.amt > MAX_AMT) return fail(400, 'That is too large.');
       var was = g.done > 0; g.saved += p.amt; g.log.push({ ts: env.now, amt: p.amt }); if (g.log.length > LIM.goalLog) g.log = g.log.slice(-LIM.goalLog);
       var achieved = false; if (g.saved >= g.target) { if (!g.done) { g.done = env.now; achieved = !was; } } else g.done = 0;
@@ -2493,9 +2496,10 @@ document.getElementById('app').addEventListener('click',function(e){
   if(d.cover){SET.cover=d.cover;saveSet();render();return}
   if(d.stmt){var sm=stmt.m+(+d.stmt),sy=stmt.y;if(sm<0){sm=11;sy--}else if(sm>11){sm=0;sy++}stmt={y:sy,m:sm};render();return}
   if(d.qCat){qaD.cat=d.qCat;drawQuick();return}
+  if(d.qGoal){qaD.goalId=+d.qGoal;drawQuick();return}
   if(d.qMeth){qaD.method=qaD.method===d.qMeth?'':d.qMeth;drawQuick();return}
   if(d.qEdit!==undefined){var q0=qaD;closeSheet();openSheet({amt:String(q0.amt/100),title:q0.title,cat:q0.cat,method:q0.method,daysAgo:q0.daysAgo,ts:q0.ts});return}
-  if(d.qSave!==undefined){var q1=qaD,b1=safeNow(0);commit('personalAdd',{title:q1.title,cat:q1.cat,amt:q1.amt,method:q1.method||undefined,ts:q1.daysAgo>0?q1.ts:undefined}).then(function(r){if(r.ok){closeSheet();var nid=r.result&&r.result.id;render();toastUndo('Added '+q1.title+' · '+inr(q1.amt),function(){commit('personalDelete',{id:nid}).then(function(){render();toast('Removed')})});if(q1.daysAgo===0)alertAfter(b1)}});return}
+  if(d.qSave!==undefined){var q1=qaD,b1=safeNow(0);commit('personalAdd',{title:q1.title,cat:q1.cat,amt:q1.amt,method:q1.method||undefined,ts:q1.daysAgo>0?q1.ts:undefined,goalId:q1.fromSavings?q1.goalId:undefined}).then(function(r){if(r.ok){closeSheet();var nid=r.result&&r.result.id;render();toastUndo((q1.fromSavings?'Spent from savings':'Added '+q1.title)+' · '+inr(q1.amt),function(){commit('personalDelete',{id:nid}).then(function(){render();toast('Removed and savings restored')})});if(q1.daysAgo===0&&!q1.fromSavings)alertAfter(b1)}});return}
   var a=d.act;if(!a)return;
   if(a==='menu'){actMenu=!actMenu;render()}
   else if(a==='open-add'){openSheet()}
@@ -2619,7 +2623,7 @@ function updEdit(){var sv=document.getElementById('ee-save'),pv=document.getElem
   if(pv){pv.className='preview'+(isFinite(ts)&&ts>Date.now()+3600000?' bad':'');pv.innerHTML=isFinite(ts)?(ts>Date.now()+3600000?'That time has not happened yet.':'Recorded as <b>'+dateStr(ts)+', '+timeStr(ts)+'</b>'+(editD.method?' · paid by '+editD.method:'')+'.'):'Pick a date and time.'}}
 
 /* ---------- analytics inputs ---------- */
-function spendItems(){var out=[];PW().expenses.forEach(function(e){out.push({k:'personal',ts:e.ts,amt:e.amt,cat:e.cat,method:e.method||'',rec:!!e.rid,title:e.title})});
+function spendItems(){var out=[];PW().expenses.forEach(function(e){if(e.goalId)return;out.push({k:'personal',ts:e.ts,amt:e.amt,cat:e.cat,method:e.method||'',rec:!!e.rid,title:e.title})});
   (S.groups||[]).forEach(function(g){g.expenses.forEach(function(e){if(e.sh&&e.sh[ME])out.push({k:'share',ts:e.ts,amt:e.sh[ME],cat:e.cat,title:e.title,group:g.name})})});return out}
 var CATCOL=['#db3929','#2f5be0','#7c3aed','#0d8a74','#b45309','#c9246f','#0e7490','#64748b'];
 function monthName(y,m){return new Date(y,m,1).toLocaleDateString('en-IN',{month:'long',year:'numeric'})}
@@ -2782,12 +2786,14 @@ function drawQuick(){var d=qaD;
   openAcctSheet('<div class="grab"></div><h2>Add this?</h2><div class="qcard"><div class="qamt num">'+inr(d.amt)+'</div><div class="qttl">'+esc(d.title)+'</div><div class="qmeta">'+qWhen(d)+(d.method?' · '+d.method:'')+(d.summed?' · amounts added up':'')+'</div></div>'+(d.tags&&d.tags.length?'<div class="qtags">'+d.tags.map(function(t){return '<span>#'+esc(t)+'</span>'}).join('')+'</div>':'')+(d.confidence<0.45?'<p class="qguess">I am not sure about the category. Check it below.</p>':'')+
   '<div class="lab">Category</div><div class="row">'+CATS.map(function(c){return '<button type="button" class="chip" data-q-cat="'+c.id+'" aria-pressed="'+(d.cat===c.id)+'">'+ico(c.i)+c.l+'</button>'}).join('')+'</div>'+
   '<div class="lab">Paid with</div><div class="row wrap">'+methodChips(d.method,'data-q-meth')+'</div>'+
+  (d.fromSavings?'<div class="lab">Deduct from savings goal</div>'+(goals().length?'<div class="row wrap">'+goals().map(function(g){return '<button type="button" class="chip" data-q-goal="'+g.id+'" aria-pressed="'+(String(d.goalId)===String(g.id))+'">'+esc(g.name)+'</button>'}).join('')+'</div>':'<p class="qguess">Create a savings goal first, then use the savings keyword.</p>'):'')+
   '<div class="btns" style="margin-top:18px"><button type="button" class="btn ghost" data-q-edit>Edit details</button><button type="button" class="btn" id="q-save" data-q-save>Save</button></div>');
   var sb=document.getElementById('q-save');if(sb)setTimeout(function(){sb.focus({preventScroll:true})},60)}
 function quickSubmit(txt){
   var r=window.HisaabSmart?HisaabSmart.parse(txt,Date.now()):null;
   if(!r){toast('Type what you spent, like "chai 20"');return}
   if(!r.hasAmount){closeSheet();openSheet({title:r.title,cat:r.cat,method:r.method,daysAgo:r.daysAgo,ts:r.ts});toast('Got "'+r.title+'". How much was it?');return}
+  if(r.fromSavings){var gs=goals();r.goalId=gs.length?gs[0].id:0}
   qaD=r;drawQuick()}
 
 /* ---------- safe to spend (smart), goals, and the status emblem ---------- */
