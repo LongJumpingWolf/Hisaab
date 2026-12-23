@@ -2878,7 +2878,7 @@ function openCalc(){
 var goalD=null,gcD=null;
 function goalMonthsLeft(dateStr){var e=new Date(dateStr+'T12:00:00'),d=new Date();return Math.max(1,(e.getFullYear()-d.getFullYear())*12+e.getMonth()-d.getMonth()+1)}
 function goalCard(g){
-  var now=Date.now(),st=Core.goalStatus(g,now),plan=Core.goalPlan(g,now),pct=Math.min(100,g.target?g.saved/g.target*100:0),done=Core.goalMonthDone(g,now);
+  var now=Date.now(),st=Core.goalStatus(g,now),plan=Core.goalPlan(g,now),pct=Math.max(0,Math.min(100,g.target?g.saved/g.target*100:0)),done=Core.goalMonthDone(g,now);
   var tag=g.saved<0?'<span class="tag r">Needs replenishing</span>':({done:'<span class="tag g">Reached</span>',missed:'<span class="tag r">Missed the date</span>','on-track':'<span class="tag g">On track</span>',behind:'<span class="tag a">Behind</span>',open:''}[st]);
   var meta=g.done?'Reached on '+dateStr(g.done):(g.deadline?'By '+new Date(g.deadline).toLocaleDateString('en-IN',{month:'short',year:'numeric'})+' · set aside '+inr(plan)+' a month':(g.monthly?'Set aside '+inr(plan)+' a month':'No monthly amount, add money any time'));
   return '<div class="goalcard '+st+'"><div class="gtop"><span class="gico c3">'+ico(g.icon||'wallet')+'</span><div class="t"><b>'+esc(g.name)+'</b><span>'+meta+'</span></div>'+tag+'</div>'+
