@@ -314,6 +314,8 @@
     var dt = readDate(s, now); s = ' ' + dt.s + ' ';
     s = s.replace(/[^a-z0-9₹.×*+ ]+/g, ' ').replace(/(?<!\d)\.|\.(?!\d)/g, ' ').replace(/\s+/g, ' ');
     var md = readMethod(s.trim()); s = md.s;
+    var fromSavings = /(?:^| )(?:from\s+)?(?:savings?|saved|saving|save|goal|goals)(?:\s+(?:fund|pot|money|account))?(?= |$)/i.test(s);
+    if (fromSavings) s = s.replace(/(?:^| )(?:from\s+)?(?:savings?|saved|saving|save|goal|goals)(?:\s+(?:fund|pot|money|account))?(?= |$)/gi, ' ').replace(/\s+/g, ' ').trim();
     var toks = numberWords(tokenize(s));
     var amt = pickAmount(toks), used = {}, i;
     if (amt) { for (i = amt.from; i <= amt.to; i++) used[i] = 1; if (amt.parts) amt.all.forEach(function (c) { for (var q = c.i; q <= c.end; q++) used[q] = 1; }); toks.forEach(function (t, k) { if (typeof t === 'string' && CURR[t] === 1) used[k] = 1; }); }
@@ -351,7 +353,7 @@
     var tags = Object.keys(tagw).sort(function (a, b) { return tagw[b] - tagw[a]; }).slice(0, 4);
     var da = dt.daysAgo === null ? 0 : Math.max(0, Math.min(dt.daysAgo, 1800));
     var paise = amt ? Math.round(amt.amt * 100) : 0; if (paise > MAX_AMT) paise = 0;
-    return { amt: paise, hasAmount: paise > 0, title: title.slice(0, 60), cat: cat, tags: tags, method: md.method, ts: now - da * DAY, daysAgo: da, confidence: Math.round(conf * 100) / 100, matched: matched, summed: !!(amt && amt.summed) };
+    return { amt: paise, hasAmount: paise > 0, title: title.slice(0, 60), cat: cat, tags: tags, method: md.method, ts: now - da * DAY, daysAgo: da, confidence: Math.round(conf * 100) / 100, matched: matched, summed: !!(amt && amt.summed), fromSavings: fromSavings };
   }
 
   return { parse: parse, lexiconSize: function () { return LEX.length; }, categories: function () { var c = {}; LEX.forEach(function (e) { c[e.cat] = (c[e.cat] || 0) + 1; }); return c; }, _norm: norm };
