@@ -134,3 +134,17 @@ test('the live link limit is enforced', () => {
   const t = linkSetup(); for (let i = 0; i < C.LIM.links; i++) assert.ok(t.mk('day').ok);
   assert.equal(t.mk('day').ok, false);
 });
+
+
+test('savings-funded expenses deduct from the selected goal, allow negative balance, and restore on delete', () => {
+  const t = setup();
+  const gid = op(t, 'goalAdd', { name: 'Laptop', target: 100000 }).result.id;
+  op(t, 'goalContribute', { id: gid, amt: 50000 });
+  const eid = op(t, 'personalAdd', { title: 'Laptop accessory', amt: 70000, cat: 'shopping', method: 'UPI', goalId: gid }).result.id;
+  let g = C.wallet(t.s, t.u).goals[0];
+  assert.equal(g.saved, -20000);
+  assert.equal(C.wallet(t.s, t.u).expenses[0].goalId, gid);
+  assert.equal(op(t, 'personalDelete', { id: eid }).ok, true);
+  g = C.wallet(t.s, t.u).goals[0];
+  assert.equal(g.saved, 50000);
+});
