@@ -1452,7 +1452,7 @@ button.tile:active{transform:scale(.97)}
       e.title = title; e.amt = p.amt; e.cat = CATS.indexOf(p.cat) > -1 ? p.cat : e.cat; e.ts = p.ts === undefined || p.ts === null ? e.ts : when.ts;
       if (METHODS.indexOf(p.method) > -1) e.method = p.method; else delete e.method; return ok();
     },
-    personalDelete: function (s, u, p) { var w = wallet(s, u), n = w.expenses.length; w.expenses = w.expenses.filter(function (e) { return e.id !== p.id; }); return w.expenses.length === n ? fail(404, 'Not found.') : ok(); },
+    personalDelete: function (s, u, p) { var w = wallet(s, u), e = w.expenses.filter(function (x) { return x.id === p.id; })[0]; if (!e) return fail(404, 'Not found.'); if (e.goalId) { var goal = w.goals.filter(function (x) { return x.id === e.goalId; })[0]; if (goal) { goal.saved += e.amt; goal.log.push({ ts: Date.now(), amt: e.amt }); if (goal.log.length > LIM.goalLog) goal.log = goal.log.slice(-LIM.goalLog); if (goal.saved < goal.target) goal.done = 0; else if (!goal.done) goal.done = Date.now(); } } w.expenses = w.expenses.filter(function (x) { return x.id !== p.id; }); return ok(); },
     recurringAdd: function (s, u, p, env) {
       var w = wallet(s, u); if (w.recurring.length >= LIM.recurring) return fail(400, 'You have too many recurring payments.');
       var r = parseSchedule(p); if (!r.ok) return r;
@@ -2787,7 +2787,7 @@ function drawQuick(){var d=qaD;
   '<div class="lab">Category</div><div class="row">'+CATS.map(function(c){return '<button type="button" class="chip" data-q-cat="'+c.id+'" aria-pressed="'+(d.cat===c.id)+'">'+ico(c.i)+c.l+'</button>'}).join('')+'</div>'+
   '<div class="lab">Paid with</div><div class="row wrap">'+methodChips(d.method,'data-q-meth')+'</div>'+
   (d.fromSavings?'<div class="lab">Deduct from savings goal</div>'+(goals().length?'<div class="row wrap">'+goals().map(function(g){return '<button type="button" class="chip" data-q-goal="'+g.id+'" aria-pressed="'+(String(d.goalId)===String(g.id))+'">'+esc(g.name)+'</button>'}).join('')+'</div>':'<p class="qguess">Create a savings goal first, then use the savings keyword.</p>'):'')+
-  '<div class="btns" style="margin-top:18px"><button type="button" class="btn ghost" data-q-edit>Edit details</button><button type="button" class="btn" id="q-save" data-q-save>Save</button></div>');
+  '<div class="btns" style="margin-top:18px"><button type="button" class="btn ghost" data-q-edit>Edit details</button><button type="button" class="btn" id="q-save" data-q-save '+(d.fromSavings&&(!goals().length||!d.goalId)?'disabled':'')+'>Save</button></div>');
   var sb=document.getElementById('q-save');if(sb)setTimeout(function(){sb.focus({preventScroll:true})},60)}
 function quickSubmit(txt){
   var r=window.HisaabSmart?HisaabSmart.parse(txt,Date.now()):null;
@@ -2878,11 +2878,11 @@ var goalD=null,gcD=null;
 function goalMonthsLeft(dateStr){var e=new Date(dateStr+'T12:00:00'),d=new Date();return Math.max(1,(e.getFullYear()-d.getFullYear())*12+e.getMonth()-d.getMonth()+1)}
 function goalCard(g){
   var now=Date.now(),st=Core.goalStatus(g,now),plan=Core.goalPlan(g,now),pct=Math.min(100,g.target?g.saved/g.target*100:0),done=Core.goalMonthDone(g,now);
-  var tag={done:'<span class="tag g">Reached</span>',missed:'<span class="tag r">Missed the date</span>','on-track':'<span class="tag g">On track</span>',behind:'<span class="tag a">Behind</span>',open:''}[st];
+  var tag=g.saved<0?'<span class="tag r">Needs replenishing</span>':({done:'<span class="tag g">Reached</span>',missed:'<span class="tag r">Missed the date</span>','on-track':'<span class="tag g">On track</span>',behind:'<span class="tag a">Behind</span>',open:''}[st]);
   var meta=g.done?'Reached on '+dateStr(g.done):(g.deadline?'By '+new Date(g.deadline).toLocaleDateString('en-IN',{month:'short',year:'numeric'})+' · set aside '+inr(plan)+' a month':(g.monthly?'Set aside '+inr(plan)+' a month':'No monthly amount, add money any time'));
   return '<div class="goalcard '+st+'"><div class="gtop"><span class="gico c3">'+ico(g.icon||'wallet')+'</span><div class="t"><b>'+esc(g.name)+'</b><span>'+meta+'</span></div>'+tag+'</div>'+
-   '<div class="gnums"><b class="num">'+inr(g.saved)+'</b><span>of '+inr(g.target)+' · '+Math.round(pct)+'%</span></div><div class="gbar"><i style="width:'+pct+'%"></i></div>'+
-   (done>0?'<div class="gmeta">'+inr(done)+' added this month</div>':'')+
+   '<div class="gnums"><b class="num">'+(g.saved<0?'−'+inr(-g.saved):inr(g.saved))+'</b><span>of '+inr(g.target)+' · '+Math.round(pct)+'%</span></div><div class="gbar"><i style="width:'+pct+'%"></i></div>'+
+   (g.saved<0?'<div class="gmeta" style="color:var(--red)">Spent '+inr(-g.saved)+' beyond this goal. Add money to bring it back above zero.</div>':(done>0?'<div class="gmeta">'+inr(done)+' net added this month</div>':''))+
    '<div class="btns" style="margin-top:12px"><button class="btn sm" data-goal-add="'+g.id+'" style="flex:1">'+ico('plus')+'Add money</button><button class="btn ghost sm" data-goal-edit="'+g.id+'">'+ico('pencil')+'Edit</button></div></div>';
 }
 function goalsRowsHome(){
