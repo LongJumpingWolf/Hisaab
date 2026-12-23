@@ -434,7 +434,7 @@
       e.title = title; e.amt = p.amt; e.cat = CATS.indexOf(p.cat) > -1 ? p.cat : e.cat; e.ts = p.ts === undefined || p.ts === null ? e.ts : when.ts;
       if (METHODS.indexOf(p.method) > -1) e.method = p.method; else delete e.method; return ok();
     },
-    personalDelete: function (s, u, p) { var w = wallet(s, u), n = w.expenses.length; w.expenses = w.expenses.filter(function (e) { return e.id !== p.id; }); return w.expenses.length === n ? fail(404, 'Not found.') : ok(); },
+    personalDelete: function (s, u, p) { var w = wallet(s, u), e = w.expenses.filter(function (x) { return x.id === p.id; })[0]; if (!e) return fail(404, 'Not found.'); if (e.goalId) { var goal = w.goals.filter(function (x) { return x.id === e.goalId; })[0]; if (goal) { goal.saved += e.amt; goal.log.push({ ts: Date.now(), amt: e.amt }); if (goal.log.length > LIM.goalLog) goal.log = goal.log.slice(-LIM.goalLog); if (goal.saved < goal.target) goal.done = 0; else if (!goal.done) goal.done = Date.now(); } } w.expenses = w.expenses.filter(function (x) { return x.id !== p.id; }); return ok(); },
     recurringAdd: function (s, u, p, env) {
       var w = wallet(s, u); if (w.recurring.length >= LIM.recurring) return fail(400, 'You have too many recurring payments.');
       var r = parseSchedule(p); if (!r.ok) return r;
