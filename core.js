@@ -431,7 +431,8 @@
       var w = wallet(s, u), e = w.expenses.filter(function (x) { return x.id === p.id; })[0]; if (!e) return fail(404, 'Not found.');
       var title = clean(p.title, 60); if (!title) return fail(400, 'Give the expense a title.'); if (!isInt(p.amt, 1, MAX_AMT)) return fail(400, 'Enter a valid amount.');
       var when = parseWhen(p, env); if (!when.ok) return when;
-      e.title = title; e.amt = p.amt; e.cat = CATS.indexOf(p.cat) > -1 ? p.cat : e.cat; e.ts = p.ts === undefined || p.ts === null ? e.ts : when.ts;
+      var oldAmt = e.amt; e.title = title; e.amt = p.amt; e.cat = CATS.indexOf(p.cat) > -1 ? p.cat : e.cat; e.ts = p.ts === undefined || p.ts === null ? e.ts : when.ts;
+      if (e.goalId) { var goal = w.goals.filter(function (x) { return x.id === e.goalId; })[0]; if (goal && oldAmt !== p.amt) { var delta = oldAmt - p.amt; goal.saved += delta; goal.log.push({ ts: when.ts, amt: delta }); if (goal.log.length > LIM.goalLog) goal.log = goal.log.slice(-LIM.goalLog); if (goal.saved < goal.target) goal.done = 0; else if (!goal.done) goal.done = env.now; } }
       if (METHODS.indexOf(p.method) > -1) e.method = p.method; else delete e.method; return ok();
     },
     personalDelete: function (s, u, p) { var w = wallet(s, u), e = w.expenses.filter(function (x) { return x.id === p.id; })[0]; if (!e) return fail(404, 'Not found.'); if (e.goalId) { var goal = w.goals.filter(function (x) { return x.id === e.goalId; })[0]; if (goal) { goal.saved += e.amt; goal.log.push({ ts: Date.now(), amt: e.amt }); if (goal.log.length > LIM.goalLog) goal.log = goal.log.slice(-LIM.goalLog); if (goal.saved < goal.target) goal.done = 0; else if (!goal.done) goal.done = Date.now(); } } w.expenses = w.expenses.filter(function (x) { return x.id !== p.id; }); return ok(); },
